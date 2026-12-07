@@ -16,7 +16,7 @@
     "qa": "npm test && (npm run test:browser; node qa/support/report.mjs)"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "happy-dom": "^21.0.4",
     "htm": "3.1.1",
     "motion": "11.18.2",
@@ -25,7 +25,7 @@
     "react-dom": "18.3.1",
     "tailwindcss": "^3.4.17",
     "three": "0.180.0",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "zzfx": "1.4.0"
   }
 }
