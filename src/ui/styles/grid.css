@@ -97,6 +97,8 @@ body {
     mix-blend-mode: overlay;
 }
 
+.start-menu { background: radial-gradient(ellipse at 50% 45%, rgba(5, 6, 10, 0.05) 0%, rgba(5, 6, 10, 0.55) 55%, rgba(0, 0, 0, 0.92) 100%) !important; overflow: hidden; }
+
 .death-screen,
 .start-menu {
     position: fixed;
@@ -748,3 +750,116 @@ button:not(:disabled):active { scale: 0.97; }
 .portal-count div { display: flex; align-items: baseline; gap: 4px; }
 .portal-count dd { color: #e4e4e7; font-size: 10px; font-weight: 800; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .cine-echo { color: #52525b; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; margin: 0; animation: fade-in 0.6s ease-out; }
+
+/* ===== PANTALLA INICIAL ===== */
+.menu-stack { position: relative; z-index: 2; }
+.title-ambience { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+
+/* Grieta del Monolito: late detrás del título, como en el icono */
+.title-rift { position: absolute; left: 50%; top: 50%; width: min(70vw, 520px); height: min(70vh, 560px); transform: translate(-50%, -54%);
+    background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.22) 0%, rgba(34, 211, 238, 0.06) 35%, transparent 65%);
+    animation: rift-beat 6s ease-in-out infinite; }
+.title-rift span { position: absolute; left: 50%; top: 8%; bottom: 8%; width: 3px; transform: translateX(-50%);
+    background: linear-gradient(to bottom, transparent, #a5f3fc 20%, #22d3ee 50%, #a5f3fc 80%, transparent);
+    clip-path: polygon(40% 0, 100% 12%, 0 25%, 100% 38%, 20% 52%, 100% 66%, 0 80%, 80% 92%, 50% 100%, 0 100%, 0 0);
+    filter: drop-shadow(0 0 6px #22d3ee) drop-shadow(0 0 18px rgba(34, 211, 238, 0.6)); opacity: 0.55;
+    animation: rift-flicker 4.3s steps(1) infinite; }
+@keyframes rift-beat { 0%, 100% { opacity: 0.65; transform: translate(-50%, -54%) scale(0.96); } 8% { opacity: 1; transform: translate(-50%, -54%) scale(1.03); } 16% { opacity: 0.75; } 22% { opacity: 0.95; } }
+@keyframes rift-flicker { 0%, 100% { opacity: 0.55; } 47% { opacity: 0.2; } 49% { opacity: 0.8; } 51% { opacity: 0.35; } 70% { opacity: 0.6; } }
+
+/* Brasas que suben del núcleo */
+.title-embers .ember { position: absolute; bottom: -10px; border-radius: 1px; opacity: 0; animation: ember-rise linear infinite; }
+.ember.amber { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.9); }
+.ember.cyan { background: #67e8f9; box-shadow: 0 0 6px rgba(34, 211, 238, 0.9); }
+@keyframes ember-rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 0.9; } 70% { opacity: 0.5; } 100% { transform: translate(var(--drift), -105vh); opacity: 0; } }
+
+/* Barrido de escaneo y líneas de monitor */
+.title-scan { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px); }
+.title-scan::after { content: ''; position: absolute; left: 0; right: 0; height: 18vh; top: -20vh;
+    background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.06), transparent); animation: scan-sweep 7s linear infinite; }
+@keyframes scan-sweep { to { transform: translateY(140vh); } }
+
+/* Marco de visor */
+.title-frame b { position: absolute; width: 28px; height: 28px; border-color: rgba(34, 211, 238, 0.45); border-style: solid; border-width: 0; }
+.title-frame b:nth-child(1) { top: 18px; left: 18px; border-top-width: 2px; border-left-width: 2px; }
+.title-frame b:nth-child(2) { top: 18px; right: 18px; border-top-width: 2px; border-right-width: 2px; }
+.title-frame b:nth-child(3) { bottom: 18px; left: 18px; border-bottom-width: 2px; border-left-width: 2px; }
+.title-frame b:nth-child(4) { bottom: 18px; right: 18px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* Lecturas del sector y registro de arranque */
+.title-readout { position: absolute; top: 26px; right: 56px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+    font-size: 10px; letter-spacing: 0.22em; color: rgba(161, 161, 170, 0.75); }
+.title-clock { color: #22d3ee; font-variant-numeric: tabular-nums; animation: soft-blink 2s ease-in-out infinite; }
+@keyframes soft-blink { 50% { opacity: 0.55; } }
+.title-boot { position: absolute; left: 56px; bottom: 44px; display: flex; flex-direction: column; gap: 5px; font-size: 10px; letter-spacing: 0.16em; color: rgba(161, 161, 170, 0.7); }
+.title-boot li { display: flex; gap: 10px; opacity: 0; }
+.title-boot li::before { content: '>'; color: #22d3ee; }
+.title-boot li span { min-width: 21ch; }
+.title-boot em { font-style: normal; color: #34d399; }
+.title-boot em.dim { color: #71717a; }
+.title-boot em.warn { color: #f59e0b; animation: warn-blink 1.1s steps(1) infinite; }
+@keyframes warn-blink { 50% { color: #ef4444; } }
+.start-menu.active .title-boot li { animation: boot-line 0.35s ease-out forwards; animation-delay: calc(0.3s + var(--i) * 0.35s); }
+@keyframes boot-line { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+/* Título: cada letra entra con interferencia y después tiembla de vez en cuando */
+.menu-title { position: relative; text-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
+.menu-letter { position: relative; display: inline-block; }
+.start-menu.active .menu-letter { animation: letter-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both, letter-glitch 7s steps(1) infinite;
+    animation-delay: calc(0.15s + var(--i) * 0.08s), calc(2.5s + var(--i) * 0.6s); }
+@keyframes letter-in {
+    0% { opacity: 0; transform: translateY(-14px) scaleY(1.6); filter: blur(6px); color: #22d3ee; }
+    40% { opacity: 1; text-shadow: -3px 0 #ef4444, 3px 0 #22d3ee; }
+    70% { transform: translateY(1px) scaleY(0.95); }
+    100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes letter-glitch {
+    0%, 96%, 100% { transform: none; text-shadow: inherit; }
+    97% { transform: translate(-2px, 1px) skewX(-8deg); text-shadow: -2px 0 #ef4444, 2px 0 #22d3ee; }
+    98% { transform: translate(2px, -1px); text-shadow: 2px 0 #f59e0b, -2px 0 #22d3ee; }
+}
+.menu-rule { height: 1px; width: min(320px, 70vw); margin-left: auto; margin-right: auto;
+    background: linear-gradient(90deg, transparent, #22d3ee, transparent); transform: scaleX(0); box-shadow: 0 0 10px rgba(34, 211, 238, 0.7); }
+.start-menu.active .menu-rule { animation: rule-draw 0.9s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+@keyframes rule-draw { to { transform: scaleX(1); } }
+.menu-sub { opacity: 0; }
+.start-menu.active .menu-sub { animation: fade-up 0.6s 1.2s ease-out forwards; }
+.menu-caret { color: #22d3ee; margin-left: 2px; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Botones: entran escalonados y un barrido de luz los recorre al pasar */
+.menu-buttons > * { position: relative; opacity: 0; overflow: hidden; }
+.start-menu.active .menu-buttons > * { animation: fade-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.start-menu.active .menu-buttons > *:nth-child(1) { animation-delay: 1.45s; }
+.start-menu.active .menu-buttons > *:nth-child(2) { animation-delay: 1.55s; }
+.start-menu.active .menu-buttons > *:nth-child(3) { animation-delay: 1.65s; }
+.start-menu.active .menu-buttons > *:nth-child(4) { animation-delay: 1.75s; }
+.start-menu.active .menu-buttons > *:nth-child(5) { animation-delay: 1.85s; }
+.start-menu.active .menu-buttons > *:nth-child(6) { animation-delay: 1.95s; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.menu-buttons > *::after { content: ''; position: absolute; inset: 0; transform: translateX(-110%); pointer-events: none;
+    background: linear-gradient(100deg, transparent 30%, rgba(165, 243, 252, 0.16) 50%, transparent 70%); transition: transform 0.5s ease; }
+.menu-buttons > *:hover::after, .menu-buttons > *:focus-visible::after { transform: translateX(110%); }
+.menu-buttons > *:focus-visible { outline: 1px solid #22d3ee; outline-offset: 3px; }
+.menu-primary { box-shadow: 0 0 0 rgba(34, 211, 238, 0); }
+.start-menu.active .menu-buttons > .menu-primary.menu-primary { animation: fade-up 0.5s 1.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, primary-breathe 2.8s 2.2s ease-in-out infinite; }
+@keyframes primary-breathe { 50% { box-shadow: 0 0 22px rgba(34, 211, 238, 0.35), inset 0 0 12px rgba(34, 211, 238, 0.15); border-color: rgba(34, 211, 238, 0.8); } }
+
+@media (max-width: 640px) {
+    .title-readout { top: 22px; right: 26px; }
+    .title-boot { left: 26px; bottom: 30px; font-size: 9px; }
+    .title-boot li span { min-width: 19ch; }
+    .title-frame b { width: 20px; height: 20px; }
+    .title-frame b:nth-child(1), .title-frame b:nth-child(2) { top: 12px; }
+    .title-frame b:nth-child(3), .title-frame b:nth-child(4) { bottom: 12px; }
+    .title-frame b:nth-child(1), .title-frame b:nth-child(3) { left: 12px; }
+    .title-frame b:nth-child(2), .title-frame b:nth-child(4) { right: 12px; }
+}
+@media (max-height: 640px) { .title-boot { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .title-rift, .title-rift span, .title-embers, .title-scan::after, .title-clock, .title-boot em.warn, .menu-caret { animation: none !important; }
+    .title-embers { display: none; }
+    .start-menu.active .menu-letter, .start-menu.active .menu-rule, .start-menu.active .menu-sub,
+    .start-menu.active .menu-buttons > *, .start-menu.active .title-boot li { animation: none !important; opacity: 1; transform: none; }
+}

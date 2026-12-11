@@ -23,11 +23,12 @@ import { GameplayScreen } from '../screens/gameplay/GameplayScreen.js';
 import { LoreScreen } from '../screens/lore/LoreScreen.js';
 import { LevelContainer } from '../containers/LevelContainer.js';
 import { GameModal, useGameModal } from './GameModal.js';
-import { toggleFullScreen, isFullScreen } from '../utils/fullscreen.js';
+import { toggleFullScreen, isFullScreen, enterFullScreenOnTouch } from '../utils/fullscreen.js';
 import { calculateRank } from '../../utils/systemUtils.js';
 
 import { LevelSelectorModal } from './LevelSelectorModal.js';
 import { Backdrop3D } from './Backdrop3D.js';
+import { TitleAmbience } from './TitleScreen.js';
 import { FeelLayer, fxReduced, setFxReduced } from './FeelLayer.js';
 import { soundOn, setSoundOn } from '../juice.js';
 import { AchievementToast, AchievementsPanel } from './AchievementsUI.js';
@@ -400,16 +401,20 @@ export const Layout = () => {
 
             <!-- Overlay de Pantalla de Inicio -->
             <div className=${`start-menu ${isStartMenu ? 'active' : ''}`} inert=${isStartMenu ? undefined : ''}>
-                <div className="flex flex-col items-center space-y-12">
+                <${TitleAmbience} active=${isStartMenu} />
+                <div className="menu-stack flex flex-col items-center space-y-12">
                     <div className="text-center space-y-4">
-                        <h1 className="menu-title font-bold text-zinc-100 opacity-90">NAKASTHU</h1>
-                        <p className="text-[11px] text-zinc-400 tracking-[0.2em] uppercase px-4">SISTEMA DE GESTIÓN DE BIOMASA v.15.0</p>
+                        <h1 className="menu-title font-bold text-zinc-100" aria-label="NAKASTHU">
+                            ${'NAKASTHU'.split('').map((ch, i) => html`<span key=${i} className="menu-letter" style=${{ '--i': i }} data-ch=${ch} aria-hidden="true">${ch}</span>`)}
+                        </h1>
+                        <div className="menu-rule" aria-hidden="true"></div>
+                        <p className="menu-sub text-[11px] text-zinc-400 tracking-[0.2em] uppercase px-4">SISTEMA DE GESTIÓN DE BIOMASA v.15.0<span className="menu-caret" aria-hidden="true">_</span></p>
                     </div>
                     
-                    <div className="flex flex-col gap-4 w-64 max-w-[80vw]">
+                    <div className="menu-buttons flex flex-col gap-4 w-64 max-w-[80vw]">
                         ${savedGame && html`
                             <button
-                                onClick=${() => gameSequencer.jumpToStep(savedGame.currentStep)}
+                                onClick=${() => { enterFullScreenOnTouch(); gameSequencer.jumpToStep(savedGame.currentStep); }}
                                 className="group relative border border-emerald-500/40 bg-emerald-950/20 px-8 py-3 hover:bg-emerald-500/20 transition-all"
                             >
                                 <span className="text-emerald-400 font-mono text-sm tracking-widest uppercase">Continuar Partida</span>
@@ -418,9 +423,10 @@ export const Layout = () => {
                         `}
                         <button 
                             onClick=${() => {
+            enterFullScreenOnTouch();
             bus.emit('GAME_START');
         }}
-                            className="group relative border border-cyan-500/40 bg-cyan-950/20 px-8 py-3 hover:bg-cyan-500/30 transition-all"
+                            className="menu-primary group relative border border-cyan-500/40 bg-cyan-950/20 px-8 py-3 hover:bg-cyan-500/30 transition-all"
                         >
                             <span className="text-cyan-400 font-mono text-sm tracking-widest uppercase">Iniciar Juego</span>
                             <div className="absolute inset-0 border border-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity animate-pulse"></div>

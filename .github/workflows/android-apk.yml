@@ -38,11 +38,32 @@ jobs:
           # Icono del Monolito (resources/) en todas las densidades
           npx --yes @capacitor/assets@4 generate --android --assetPath resources
           npx cap sync android
+          # Pantalla completa inmersiva (sin barras del sistema)
+          cp android-src/MainActivity.java android/app/src/main/java/io/github/yosoymitxel/nakasthu/MainActivity.java
       - name: Compilar APK
         working-directory: android
         run: |
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../nakasthu.apk
+      # Prueba visual en un emulador Android: la captura queda en el log (no bloquea la release)
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir el APK en un emulador
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          script: |
+            adb install -r nakasthu.apk
+            adb shell am start -n io.github.yosoymitxel.nakasthu/.MainActivity
+            sleep 30
+            adb exec-out screencap -p > emulador.png
+            echo "@@PNG emulador.png" && base64 -w0 emulador.png && echo && echo "@@END"
       - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
