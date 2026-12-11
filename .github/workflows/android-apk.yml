@@ -43,6 +43,11 @@ jobs:
       - name: Compilar APK
         working-directory: android
         run: |
+          # Misma firma en cada build: el APK nuevo se instala encima del anterior
+          mkdir -p ~/.android && cp ../android-src/debug.keystore ~/.android/debug.keystore
+          # Versión creciente para que Android lo tome como actualización
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
+          grep -E "versionCode|versionName" app/build.gradle
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../nakasthu.apk
       # Prueba visual en un emulador Android: la captura queda en el log (no bloquea la release)
@@ -59,6 +64,7 @@ jobs:
           target: google_apis
           disable-animations: false
           script: |
+            adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall || true
             adb install -r nakasthu.apk
             adb shell am start -n io.github.yosoymitxel.nakasthu/.MainActivity
             sleep 30
