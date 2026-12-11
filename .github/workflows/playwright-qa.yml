@@ -37,6 +37,12 @@ jobs:
         run: |
           node qa/support/report.mjs || true
           cat test-results/QA_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Capturas del Pozo en el log
+        if: always()
+        run: |
+          for f in $(find test-results -name 'pozo-*.png' | sort); do
+            echo "@@PNG $f"; base64 -w0 "$f"; echo; echo "@@END"
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
