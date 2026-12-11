@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.yosoymitxel.nakasthu",
+  "appName": "Nakasthu",
+  "webDir": "android-www",
+  "android": { "backgroundColor": "#07080c" }
+}

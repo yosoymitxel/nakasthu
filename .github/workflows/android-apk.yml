@@ -1,0 +1,55 @@
+name: APK Android
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**', 'qa/**', '__tests__/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nakasthu-apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    name: APK offline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Copia el juego y baja modelos 3D, sonidos, texturas y addons de three para que no use red
+      - name: Empaquetar el juego sin dependencias de red
+        run: node tools/build-offline.mjs android-www
+      - run: npx playwright install --with-deps chromium
+      - name: Probar que carga sin red
+        run: node tools/check-offline.mjs android-www
+      - name: Capturas sin red en el log
+        if: always()
+        run: |
+          for f in offline-*.png; do [ -f "$f" ] && { echo "@@PNG $f"; base64 -w0 "$f"; echo; echo "@@END"; }; done; true
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Proyecto Android con Capacitor
+        run: |
+          npm install --no-save @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9
+          npx cap add android
+          npx cap sync android
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../nakasthu.apk
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            gh release create "$GITHUB_REF_NAME" nakasthu.apk --title "Nakasthu $GITHUB_REF_NAME" --generate-notes
+          else
+            gh release delete apk --yes --cleanup-tag || true
+            gh release create apk nakasthu.apk --target "$GITHUB_SHA" --latest \
+              --title "APK Android (última de main)" \
+              --notes "APK sin conexión generado desde ${GITHUB_SHA::7}. Es de depuración: Android pide permitir apps de origen desconocido para instalarlo."
+          fi

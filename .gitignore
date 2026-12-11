@@ -160,3 +160,8 @@ playwright-report/
 test-results/
 qa/.cache/
 qa/playwright-results.json
+
+# APK (se generan en CI)
+android-www/
+/android/
+offline-*.png
