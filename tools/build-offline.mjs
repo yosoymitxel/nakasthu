@@ -105,19 +105,35 @@ const map = index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1];
 index = index.replace(/'sha256-[^']+'/, `'sha256-${createHash('sha256').update(map).digest('base64')}'`);
 await writeFile(indexFile, index);
 
-// Sonidos, texturas y cualquier otra URL de esos hosts en el código copiado
+// Sonidos, texturas y cualquier otra URL de esos hosts en el código copiado.
+// Son adornos: si un host no los entrega, el APK sale sin ellos en vez de fallar.
+const skipped = [];
+const tryDownload = url => download(url).then(() => true, e => (skipped.push(`${url} (${e.message})`), false));
 for (const file of await walk(OUT)) {
     if (!TEXT.test(file) || file.includes(`${path.sep}offline${path.sep}`)) continue;
     let code = await readFile(file, 'utf8');
     const urls = assets(code);
     if (!urls.length) continue;
+    if (file.endsWith('AudioConfig.json')) {
+        const config = JSON.parse(code);
+        for (const [id, sound] of Object.entries(config)) {
+            if (!URL_RE.test(sound.src)) continue;
+            URL_RE.lastIndex = 0;
+            if (await tryDownload(sound.src)) sound.src = localPath(sound.src);
+            else delete config[id]; // sin entrada, Audio.play() no suena
+        }
+        URL_RE.lastIndex = 0;
+        await writeFile(file, JSON.stringify(config, null, 4));
+        continue;
+    }
     for (const url of urls) {
-        await download(url);
+        const local = await tryDownload(url) ? localPath(url) : 'data:,';
         // En el JS, `bg-[url('…')]` es un nombre de clase: se deja igual y se reescribe su regla en el CSS
-        code = code.split(url).map((part, i, all) => i < all.length - 1 && file.endsWith('.js') && part.endsWith("bg-[url('") ? part + url : part + (i < all.length - 1 ? localPath(url) : '')).join('');
+        code = code.split(url).map((part, i, all) => i === all.length - 1 ? part : part + (file.endsWith('.js') && part.endsWith("bg-[url('") ? url : local)).join('');
     }
     await writeFile(file, code);
 }
+if (skipped.length) console.warn(`Sin descargar (el APK sale sin estos adornos):\n  ${skipped.join('\n  ')}`);
 
 const left = [];
 for (const f of (await walk(OUT)).filter(f => TEXT.test(f))) {
