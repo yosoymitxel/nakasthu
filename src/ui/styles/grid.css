@@ -321,6 +321,8 @@ body {
    fila mientras no hay emergencia; cuando la hay, crece y el sujeto le cede sitio. */
 @media (min-width: 821px) {
     .main-layout-grid {
+        /* la última fila es la consola de emergencia en calma: lo justo para que sus controles quepan */
+        grid-template-rows: minmax(128px, auto) repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr);
         grid-template-areas:
             "L_TOP    L_TOP    C_HEADER C_HEADER C_HEADER C_HEADER C_HEADER C_HEADER C_HEADER R_TOP  R_TOP  R_TOP"
             "L_UPPER  L_UPPER  C_MAIN   C_MAIN   C_MAIN   C_MAIN   C_MAIN   C_MAIN   C_MAIN   R_DOCK R_DOCK R_DOCK"
@@ -330,6 +332,7 @@ body {
             "L_BOTTOM L_BOTTOM C_FOOTER C_FOOTER C_FOOTER C_FOOTER C_FOOTER C_FOOTER C_FOOTER R_DOCK R_DOCK R_DOCK";
     }
     .main-layout-grid[data-emergency="1"] {
+        grid-template-rows: minmax(128px, auto) repeat(5, minmax(0, 1fr));
         grid-template-areas:
             "L_TOP    L_TOP    C_HEADER C_HEADER C_HEADER C_HEADER C_HEADER C_HEADER C_HEADER R_TOP  R_TOP  R_TOP"
             "L_UPPER  L_UPPER  C_MAIN   C_MAIN   C_MAIN   C_MAIN   C_MAIN   C_MAIN   C_MAIN   R_DOCK R_DOCK R_DOCK"

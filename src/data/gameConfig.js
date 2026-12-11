@@ -85,7 +85,7 @@ export const CONFIG = {
         CAOS_EVERY: 1000,      // cada tanto residuo extraído, la grieta empuja hacia el CAOS
         INTRO_STEP: 6,
         INTRO: [
-            { sender: 'ORVAL DREXLER', text: 'Operador: la grieta supura energía. Abra el Pozo, junto a Disturbios, y bombee. Cada extractor que instale lo paga el casco en estabilidad. Cada gota que saquemos la ensancha un poco más.' },
+            { sender: 'ORVAL DREXLER', text: 'Operador: la grieta supura energía. Abra el Pozo en el Monitor y bombee. Cada extractor que instale lo paga el casco en estabilidad. Cada gota que saquemos la ensancha un poco más.' },
             { sender: 'KAMIN', text: 'La grieta llora, Inquisidor. Recoge sus lágrimas en el Pozo de ofrendas y viértelas en el altar. Cada gota que bebas es una plegaria, y cada plegaria abre más la puerta.' }
         ]
     },
