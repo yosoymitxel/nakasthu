@@ -95,7 +95,7 @@ export const SidebarRight = ({ getModuleTutorialStatus, unlockedModules = new Se
                         <div className="flex flex-none border-b border-zinc-800" role="tablist">
                             ${BOTTOM_TABS.map(t => html`
                                 <button key=${t.id} role="tab" aria-selected=${bottomTab === t.id} onClick=${() => setBottomTab(t.id)}
-                                    className=${`flex-1 py-1 text-[9px] font-bold uppercase tracking-widest border-b-2 ${bottomTab === t.id ? 'border-amber-500 text-zinc-100' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}>
+                                    className=${`flex-1 py-1 text-[9px] font-bold uppercase tracking-widest border-b-2 ${bottomTab === t.id ? (isSectarian ? 'border-purple-500 text-zinc-100' : 'border-amber-500 text-zinc-100') : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}>
                                     ${t.label(isSectarian)}
                                 </button>
                             `)}
