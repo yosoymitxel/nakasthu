@@ -18,7 +18,23 @@ const { useState, useEffect, useRef, memo } = React;
 const X = CONFIG.EXTRACTION;
 const MODES = [1, 10, 'max'];
 
-const TierRow = ({ tier, owned, residue, mode, sect, onBuy }) => {
+// Ruta técnica en ámbar; la de la Orden en púrpura, como el resto de su interfaz.
+const TONES = {
+    tech: {
+        count: 'text-amber-400', bar: 'bg-amber-600/70', big: 'text-amber-400', hex: '#fbbf24',
+        buy: 'border-amber-600/60 text-amber-300 hover:bg-amber-900/30',
+        pump: 'border-amber-700/60 bg-amber-950/30 text-amber-300 hover:bg-amber-900/40 active:bg-amber-800/40',
+        inject: 'border-amber-500/70 text-amber-200 hover:bg-amber-900/40'
+    },
+    sect: {
+        count: 'text-purple-400', bar: 'bg-purple-600/70', big: 'text-purple-300', hex: '#c084fc',
+        buy: 'border-purple-600/60 text-purple-300 hover:bg-purple-900/30',
+        pump: 'border-purple-700/60 bg-purple-950/30 text-purple-300 hover:bg-purple-900/40 active:bg-purple-800/40',
+        inject: 'border-purple-500/70 text-purple-200 hover:bg-purple-900/40'
+    }
+};
+
+const TierRow = ({ tier, owned, residue, mode, sect, tone, onBuy }) => {
     const n = mode === 'max' ? Math.max(1, maxAffordable(tier.id, owned, residue)) : mode;
     const cost = tierCost(tier.id, owned, n);
     const can = cost <= residue;
@@ -31,12 +47,12 @@ const TierRow = ({ tier, owned, residue, mode, sect, onBuy }) => {
             <div className="min-w-0">
                 <div className="flex items-baseline gap-1.5">
                     <span className="text-[11px] font-bold text-zinc-200 uppercase tracking-wider">${sect ? tier.sectarianName : tier.name}</span>
-                    <span key=${owned} className="feel-pop text-[11px] font-black text-amber-400 tabular-nums">${owned}</span>
+                    <span key=${owned} className=${`feel-pop text-[11px] font-black tabular-nums ${tone.count}`}>${owned}</span>
                     ${mult > 1 && html`<span className="text-[9px] text-emerald-400 font-bold">×${mult}</span>`}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
                     <div className="h-1 flex-1 bg-zinc-900 overflow-hidden" title=${next ? `Con ${next} rinde el doble` : 'Todos los hitos'}>
-                        <div className="h-full bg-amber-600/70 transition-[width] duration-300" style=${{ width: `${Math.round(progress * 100)}%` }}></div>
+                        <div className=${`h-full transition-[width] duration-300 ${tone.bar}`} style=${{ width: `${Math.round(progress * 100)}%` }}></div>
                     </div>
                     <span className="text-[9px] text-zinc-500 tabular-nums whitespace-nowrap">
                         ${next ? `${owned}/${next}` : 'máx'} · ${formatAmount(tier.rate * mult)}/s c/u
@@ -44,7 +60,7 @@ const TierRow = ({ tier, owned, residue, mode, sect, onBuy }) => {
                 </div>
             </div>
             <button
-                className=${`min-w-[4.5rem] px-2 py-1 border text-[10px] font-bold tabular-nums transition-colors ${can ? 'border-amber-600/60 text-amber-300 hover:bg-amber-900/30' : 'border-zinc-800 text-zinc-600 cursor-not-allowed'}`}
+                className=${`min-w-[4.5rem] px-2 py-1 border text-[10px] font-bold tabular-nums transition-colors ${can ? tone.buy : 'border-zinc-800 text-zinc-600 cursor-not-allowed'}`}
                 disabled=${!can}
                 onClick=${(e) => onBuy(tier.id, mode, e.currentTarget)}
                 aria-label=${`Comprar ${n} ${tier.name} por ${cost} de residuo`}
@@ -60,8 +76,8 @@ export const ExtractionWell = memo(() => {
     const extractors = useGameState('extractors') || {};
     const injections = useGameState('injections') || 0;
     const energy = useGameState('energy');
-    const offline = useGameState('offlineResidue') || 0;
     const sect = useGameState('storyPath') === 1;
+    const tone = TONES[sect ? 'sect' : 'tech'];
     const [mode, setMode] = useState(1);
     const pumpRef = useRef(null);
     const wellRef = useRef(null);
@@ -70,7 +86,6 @@ export const ExtractionWell = memo(() => {
     const drain = stabilityDrain(extractors);
     const injectCost = injectionCost(injections);
     const canInject = residue >= injectCost && energy < CONFIG.ENERGY.MAX;
-    const unit = sect ? 'ofrenda' : 'residuo';
 
     useEffect(() => {
         const onMilestone = () => {
@@ -84,17 +99,17 @@ export const ExtractionWell = memo(() => {
     const pump = () => {
         const gain = extraction.pump();
         sfx('pump');
-        floatText(pumpRef.current, `+${formatAmount(gain)}`, '#fbbf24');
+        floatText(pumpRef.current, `+${formatAmount(gain)}`, tone.hex);
         animate(wellRef.current, { scale: [1, 0.97, 1] }, { duration: 0.18 });
     };
     const buy = (id, m, el) => {
         const n = extraction.buy(id, m);
-        if (n > 0) { sfx('scanDone'); floatText(el, `+${n}`, '#fbbf24'); }
+        if (n > 0) { sfx('scanDone'); floatText(el, `+${n}`, tone.hex); }
         else sfx('error');
     };
     const inject = (e) => {
         const el = e.currentTarget;
-        if (extraction.inject()) { sfx('pass'); floatText(el, `+${X.INJECT.ENERGY} energía`, '#fbbf24'); }
+        if (extraction.inject()) { sfx('pass'); floatText(el, `+${X.INJECT.ENERGY} energía`, tone.hex); }
         else sfx('error');
     };
 
@@ -104,7 +119,7 @@ export const ExtractionWell = memo(() => {
                 <button
                     ref=${pumpRef}
                     onClick=${pump}
-                    className="shrink-0 w-16 flex flex-col items-center justify-center border border-amber-700/60 bg-amber-950/30 text-amber-300 hover:bg-amber-900/40 active:bg-amber-800/40"
+                    className=${`shrink-0 w-16 flex flex-col items-center justify-center border ${tone.pump}`}
                     aria-label="Bombear el pozo"
                 >
                     <${Icon} name="drop" className="text-lg" />
@@ -112,19 +127,13 @@ export const ExtractionWell = memo(() => {
                 </button>
                 <div ref=${wellRef} className="flex-1 min-w-0 flex flex-col justify-center">
                     <span className="text-[9px] text-zinc-500 uppercase tracking-widest">${sect ? 'Ofrendas del pozo' : 'Residuo del pozo'}</span>
-                    <span className="text-2xl font-black leading-none text-amber-400 tabular-nums">${formatAmount(residue)}</span>
+                    <span className=${`text-2xl font-black leading-none tabular-nums ${tone.big}`}>${formatAmount(residue)}</span>
                     <span className="text-[10px] text-zinc-400 tabular-nums mt-0.5">
                         +${formatAmount(rate)}/s
                         ${drain > 0 && html`<span className="text-red-400 ml-1.5">−${drain.toLocaleString('es-ES', { maximumFractionDigits: 2 })} estabilidad/s</span>`}
                     </span>
                 </div>
             </div>
-
-            ${offline >= 1 && html`
-                <p className="text-[10px] text-zinc-400 border-l-2 border-amber-700/60 pl-2 leading-snug">
-                    Mientras no estabas, el pozo siguió bebiendo: +${formatAmount(offline)} de ${unit}.
-                </p>
-            `}
 
             <div className="flex items-center justify-between">
                 <span className="text-[9px] text-zinc-500 uppercase tracking-widest">${sect ? 'Instrumentos' : 'Extractores'}</span>
@@ -139,13 +148,13 @@ export const ExtractionWell = memo(() => {
             </div>
 
             <ul className="flex flex-col">
-                ${X.TIERS.map(t => html`<${TierRow} key=${t.id} tier=${t} owned=${extractors[t.id] || 0} residue=${residue} mode=${mode} sect=${sect} onBuy=${buy} />`)}
+                ${X.TIERS.map(t => html`<${TierRow} key=${t.id} tier=${t} owned=${extractors[t.id] || 0} residue=${residue} mode=${mode} sect=${sect} tone=${tone} onBuy=${buy} />`)}
             </ul>
 
             <button
                 onClick=${inject}
                 disabled=${!canInject}
-                className=${`mt-auto flex items-center justify-between gap-2 px-2 py-1.5 border text-[10px] font-bold uppercase tracking-wider ${canInject ? 'border-amber-500/70 text-amber-200 hover:bg-amber-900/40' : 'border-zinc-800 text-zinc-600 cursor-not-allowed'}`}
+                className=${`mt-auto flex items-center justify-between gap-2 px-2 py-1.5 border text-[10px] font-bold uppercase tracking-wider ${canInject ? tone.inject : 'border-zinc-800 text-zinc-600 cursor-not-allowed'}`}
             >
                 <span className="flex items-center gap-1.5"><${Icon} name="zap" tone=${canInject ? 'energy' : 'muted'} /> ${sect ? 'Verter en el altar' : 'Inyectar al núcleo'} +${X.INJECT.ENERGY}</span>
                 <span className="tabular-nums">${formatAmount(injectCost)}</span>

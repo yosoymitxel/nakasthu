@@ -3,12 +3,14 @@
  * El Pozo: capa incremental al estilo de los clickers. Los extractores sacan residuo solos,
  * cuestan C_0 · r^n y duplican su rendimiento en cada hito. El residuo compra energía para
  * el núcleo, y cada extractor carga la estabilidad: extraer más pesa más.
+ * Encaje en la historia: Drexler o Kamin lo presentan en el paso 6; en la ruta de la Orden
+ * bombear suma fe; lo extraído empuja la balanza hacia el CAOS. Vive lo que dura la partida.
  * Regla 2.A: Vanilla JS. Habla con la UI solo por State y Bus.
  */
 import { state } from '../core/State.js';
 import { bus } from '../core/Bus.js';
 import { CONFIG } from '../data/gameConfig.js';
-import { storageGetJSON, storageSet } from '../utils/storage.js';
+import { factionSystem } from './FactionSystem.js';
 
 const X = CONFIG.EXTRACTION;
 const R = X.COST_GROWTH;
@@ -41,59 +43,56 @@ export const stabilityDrain = (ex) => Math.min(X.MAX_STABILITY_DRAIN, loadOf(ex)
 export const injectionCost = (k) => Math.ceil(X.INJECT.BASE_COST * X.INJECT.GROWTH ** k);
 export const pumpYield = (ex) => X.PUMP_BASE + productionRate(ex) * X.PUMP_RATE_SHARE;
 
-/** Lo que rinde el pozo mientras nadie mira: a media eficiencia y con tope de horas. */
-export const offlineGain = (rate, elapsedMs) => {
-    const secs = Math.min(Math.max(0, elapsedMs), X.OFFLINE.MAX_HOURS * 3600_000) / 1000;
-    return rate * secs * X.OFFLINE.EFFICIENCY;
-};
-
-const isValidSave = (d) => d && typeof d === 'object' && Number.isFinite(d.residue) && d.extractors && typeof d.extractors === 'object';
-
 class Extraction {
     constructor() {
-        this.saveTimer = 0;
+        this.caosMarks = 0;
+        this.introduced = false;
         this.init();
     }
 
     init() {
-        this.restore();
-        bus.on('STATE_CHANGE:step', () => { state.injections = 0; });
+        bus.on('STATE_CHANGE:step', (step) => {
+            state.injections = 0;
+            if (step === X.INTRO_STEP) this.introduce();
+        });
         bus.on('DECISION_MADE', ({ subject, action } = {}) => {
             if (action === 'sacrifice' && subject?.isCorrupt) this.add(X.CORRUPT_RESIDUE);
         });
-        if (typeof window !== 'undefined') {
-            window.addEventListener?.('pagehide', () => this.save());
-            window.__NAKASTHU_POZO__ = this;
-        }
+        // Partida nueva (muerte, reinicio, menú): el pozo empieza vacío
+        bus.on('SYSTEM_FORCE_RESET', () => this.reset());
+        if (typeof window !== 'undefined') window.__NAKASTHU_POZO__ = this;
     }
 
-    /** Carga el pozo guardado y le suma lo que extrajo mientras el juego estuvo cerrado. */
-    restore(now = Date.now()) {
-        const saved = storageGetJSON(X.SAVE_KEY, null, isValidSave);
-        if (!saved) return 0;
-        const extractors = { ...emptyExtractors() };
-        for (const t of X.TIERS) extractors[t.id] = Math.max(0, Math.floor(saved.extractors[t.id] || 0));
-        const gain = offlineGain(productionRate(extractors), now - (saved.timestamp || now));
-        state.extractors = extractors;
-        state.residue = Math.max(0, saved.residue) + gain;
-        state.residueTotal = Math.max(0, saved.residueTotal || 0) + gain;
-        state.offlineResidue = gain;
-        return gain;
+    reset() {
+        state.startBatch();
+        state.residue = 0;
+        state.residueTotal = 0;
+        state.extractors = emptyExtractors();
+        state.injections = 0;
+        state.endBatch();
+        this.caosMarks = 0;
+        this.introduced = false;
     }
 
-    save(now = Date.now()) {
-        storageSet(X.SAVE_KEY, JSON.stringify({
-            residue: state.residue || 0,
-            residueTotal: state.residueTotal || 0,
-            extractors: state.extractors || emptyExtractors(),
-            timestamp: now
-        }));
+    /** Quien manda en la ruta presenta el pozo por el canal de comunicaciones, una vez por partida. */
+    introduce() {
+        if (this.introduced) return;
+        this.introduced = true;
+        const line = X.INTRO[state.storyPath === 1 ? 1 : 0];
+        setTimeout(() => bus.emit('DIALOGUE_EMITTED', { ...line, type: 'SYSTEM' }), 2500);
     }
 
     add(amount) {
         if (!(amount > 0)) return;
         state.residue = (state.residue || 0) + amount;
         state.residueTotal = (state.residueTotal || 0) + amount;
+        // Lo que se saca de la grieta la ensancha: empuja la balanza hacia el CAOS
+        const marks = Math.floor(state.residueTotal / X.CAOS_EVERY);
+        if (marks > this.caosMarks) {
+            factionSystem.registerAction('CAOS', marks - this.caosMarks);
+            this.caosMarks = marks;
+            bus.emit('TERMINAL_PRINT', { text: '[POZO] La grieta se ensancha. La balanza se inclina hacia el CAOS.', type: 'SYSTEM' });
+        }
     }
 
     /** Un segundo de pozo: produce residuo y cobra la carga en estabilidad. Lo llama el GameLoop. */
@@ -102,13 +101,12 @@ class Extraction {
         this.add(productionRate(ex) * seconds);
         const drain = stabilityDrain(ex) * seconds;
         if (drain > 0) state.stability = Math.max(0, state.stability - drain);
-        this.saveTimer += seconds;
-        if (this.saveTimer >= 10) { this.saveTimer = 0; this.save(); }
     }
 
     pump() {
         const gain = pumpYield(state.extractors);
         this.add(gain);
+        if (state.storyPath === 1) state.faith = Math.min(100, (state.faith || 0) + X.FAITH_PER_PUMP);
         return gain;
     }
 
@@ -128,7 +126,6 @@ class Extraction {
         state.extractors = { ...ex, [id]: owned + n };
         state.endBatch();
         if (milestoneMultiplier(owned + n) > before) bus.emit('EXTRACTION_MILESTONE', { id, owned: owned + n });
-        this.save();
         return n;
     }
 

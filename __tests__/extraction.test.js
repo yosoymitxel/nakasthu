@@ -1,21 +1,21 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { state } from '../src/core/State.js';
 import { bus } from '../src/core/Bus.js';
 import { CONFIG } from '../src/data/gameConfig.js';
 import {
     extraction, tierCost, maxAffordable, milestoneMultiplier, productionRate,
-    stabilityDrain, injectionCost, offlineGain, formatAmount, emptyExtractors
+    stabilityDrain, injectionCost, formatAmount, emptyExtractors
 } from '../src/systems/Extraction.js';
+import { factionSystem } from '../src/systems/FactionSystem.js';
 
 const X = CONFIG.EXTRACTION;
 
 describe('Pozo de extracción', () => {
     beforeEach(() => {
-        localStorage.clear();
-        state.residue = 0;
-        state.residueTotal = 0;
-        state.extractors = emptyExtractors();
-        state.injections = 0;
+        extraction.reset();
+        factionSystem.reset();
+        state.storyPath = 0;
+        state.faith = 0;
         state.energy = 50;
         state.stability = 100;
     });
@@ -86,29 +86,44 @@ describe('Pozo de extracción', () => {
         expect(state.residue).toBe(X.CORRUPT_RESIDUE);
     });
 
-    it('con el juego cerrado rinde a media eficiencia y con tope de horas', () => {
-        expect(offlineGain(2, 60_000)).toBeCloseTo(2 * 60 * X.OFFLINE.EFFICIENCY);
-        expect(offlineGain(1, 48 * 3600_000)).toBeCloseTo(X.OFFLINE.MAX_HOURS * 3600 * X.OFFLINE.EFFICIENCY);
-        state.extractors = { sonda: 0, bobina: 2, sifon: 0 };
-        state.residue = 10;
-        extraction.save(1_000_000);
-        const gain = extraction.restore(1_000_000 + 100_000);
-        expect(gain).toBeCloseTo(3 * 100 * X.OFFLINE.EFFICIENCY);
-        expect(state.residue).toBeCloseTo(10 + gain);
-        expect(state.offlineResidue).toBeCloseTo(gain);
-    });
-
-    it('un guardado corrupto se ignora', () => {
-        localStorage.setItem(X.SAVE_KEY, '{"residue":"mucho"}');
-        expect(extraction.restore()).toBe(0);
-    });
-
-    it('el reinicio de partida no vacía el pozo', () => {
+    it('los saltos de paso no vacían el pozo; una partida nueva sí', () => {
         state.residue = 321;
         state.extractors = { sonda: 4, bobina: 1, sifon: 0 };
         state.resetState();
         expect(state.residue).toBe(321);
         expect(state.extractors.sonda).toBe(4);
+        bus.emit('SYSTEM_FORCE_RESET');
+        expect(state.residue).toBe(0);
+        expect(state.extractors.sonda).toBe(0);
+    });
+
+    it('en la ruta de la Orden bombear suma fe; en la técnica no', () => {
+        extraction.pump();
+        expect(state.faith).toBe(0);
+        state.storyPath = 1;
+        extraction.pump();
+        expect(state.faith).toBe(X.FAITH_PER_PUMP);
+    });
+
+    it('extraer empuja la balanza hacia el CAOS', () => {
+        extraction.add(X.CAOS_EVERY - 1);
+        expect(factionSystem.alignments.CAOS).toBe(0);
+        extraction.add(X.CAOS_EVERY * 2 + 1);
+        expect(factionSystem.alignments.CAOS).toBe(3);
+    });
+
+    it('Drexler o Kamin lo presentan una sola vez, al llegar al paso 6', () => {
+        vi.useFakeTimers();
+        const said = [];
+        const on = (m) => said.push(m.sender);
+        bus.on('DIALOGUE_EMITTED', on);
+        state.storyPath = 1;
+        bus.emit('STATE_CHANGE:step', X.INTRO_STEP);
+        bus.emit('STATE_CHANGE:step', X.INTRO_STEP);
+        vi.runAllTimers();
+        bus.off('DIALOGUE_EMITTED', on);
+        vi.useRealTimers();
+        expect(said).toEqual(['KAMIN']);
     });
 
     it('formatea cifras grandes en compacto', () => {

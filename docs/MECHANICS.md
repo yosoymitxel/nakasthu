@@ -56,8 +56,10 @@ Capa incremental al estilo de los clickers, en una pestaña del panel de disturb
 - **Hitos**: con 10, 25, 50 y 100 unidades, ese extractor rinde el doble.
 - **Carga**: cada extractor pesa sobre la estabilidad (Sonda 1, Bobina 4, Sifón 15 puntos; 0,001 de estabilidad por segundo y punto, como mucho 0,06/s). Extraer más cuesta.
 - **Inyección**: +10 de energía por `40 · 1,35^k` de residuo, donde k son las inyecciones del paso; el cambio de paso lo reinicia.
-- **Con el juego cerrado**: al volver se suma lo que habría rendido, a la mitad y con un tope de 8 horas, y el panel lo avisa una vez.
-- El pozo es del jugador: se guarda aparte (`nakasthu_pozo_v1`) y sobrevive al reinicio de partida.
+- **Historia**: al llegar al paso 6, Orval Drexler (ruta técnica) o Kamin (ruta de la Orden) lo presentan por Coms, una vez por partida.
+- **Ruta de la Orden**: interfaz en púrpura, Ofrendas en vez de Residuo, y cada bombeo suma 0,5 de fe.
+- **Balanza**: cada 1000 de residuo extraído en la partida suma un punto al CAOS en `FactionSystem`. Extraer ensancha la grieta.
+- **Duración**: el pozo dura la partida. Sobrevive a los saltos de paso y se vacía con una partida nueva (`SYSTEM_FORCE_RESET`). Solo produce mientras se juega; no hay ganancia con el juego cerrado.
 
 ## 3. SINGLE SOURCE OF TRUTH (Arquitectura)
 Todas las constantes de balance (tiempos, costes, probabilidades) están centralizadas en `gameConfig.js`. Los componentes de UI son "tontos" y solo representan el estado gestionado por el Core y los Services.
