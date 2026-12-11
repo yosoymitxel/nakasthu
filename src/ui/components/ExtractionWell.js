@@ -1,0 +1,155 @@
+/**
+ * EXTRACTIONWELL.JS (Pozo)
+ * Vista del Pozo de extracción: bombeo manual, extractores con coste exponencial,
+ * hitos que duplican y la inyección de energía al núcleo. La lógica vive en Extraction.js.
+ */
+import { html } from '../utils/html.js';
+import { bus } from '../../core/Bus.js';
+import { CONFIG } from '../../data/gameConfig.js';
+import { useGameState } from '../hooks/useGameState.js';
+import { Icon } from '../shared/Icon.js';
+import { sfx, floatText, animate } from '../juice.js';
+import {
+    extraction, tierCost, maxAffordable, productionRate, stabilityDrain, injectionCost,
+    nextMilestone, milestoneMultiplier, formatAmount
+} from '../../systems/Extraction.js';
+
+const { useState, useEffect, useRef, memo } = React;
+const X = CONFIG.EXTRACTION;
+const MODES = [1, 10, 'max'];
+
+const TierRow = ({ tier, owned, residue, mode, sect, onBuy }) => {
+    const n = mode === 'max' ? Math.max(1, maxAffordable(tier.id, owned, residue)) : mode;
+    const cost = tierCost(tier.id, owned, n);
+    const can = cost <= residue;
+    const next = nextMilestone(owned);
+    const prev = X.MILESTONES.filter(m => m <= owned).pop() || 0;
+    const progress = next ? (owned - prev) / (next - prev) : 1;
+    const mult = milestoneMultiplier(owned);
+    return html`
+        <li className="grid grid-cols-[1fr_auto] items-center gap-x-2 py-1.5 border-b border-zinc-800/70 last:border-0">
+            <div className="min-w-0">
+                <div className="flex items-baseline gap-1.5">
+                    <span className="text-[11px] font-bold text-zinc-200 uppercase tracking-wider">${sect ? tier.sectarianName : tier.name}</span>
+                    <span key=${owned} className="feel-pop text-[11px] font-black text-amber-400 tabular-nums">${owned}</span>
+                    ${mult > 1 && html`<span className="text-[9px] text-emerald-400 font-bold">×${mult}</span>`}
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className="h-1 flex-1 bg-zinc-900 overflow-hidden" title=${next ? `Con ${next} rinde el doble` : 'Todos los hitos'}>
+                        <div className="h-full bg-amber-600/70 transition-[width] duration-300" style=${{ width: `${Math.round(progress * 100)}%` }}></div>
+                    </div>
+                    <span className="text-[9px] text-zinc-500 tabular-nums whitespace-nowrap">
+                        ${next ? `${owned}/${next}` : 'máx'} · ${formatAmount(tier.rate * mult)}/s c/u
+                    </span>
+                </div>
+            </div>
+            <button
+                className=${`min-w-[4.5rem] px-2 py-1 border text-[10px] font-bold tabular-nums transition-colors ${can ? 'border-amber-600/60 text-amber-300 hover:bg-amber-900/30' : 'border-zinc-800 text-zinc-600 cursor-not-allowed'}`}
+                disabled=${!can}
+                onClick=${(e) => onBuy(tier.id, mode, e.currentTarget)}
+                aria-label=${`Comprar ${n} ${tier.name} por ${cost} de residuo`}
+            >
+                +${n} · ${formatAmount(cost)}
+            </button>
+        </li>
+    `;
+};
+
+export const ExtractionWell = memo(() => {
+    const residue = useGameState('residue') || 0;
+    const extractors = useGameState('extractors') || {};
+    const injections = useGameState('injections') || 0;
+    const energy = useGameState('energy');
+    const offline = useGameState('offlineResidue') || 0;
+    const sect = useGameState('storyPath') === 1;
+    const [mode, setMode] = useState(1);
+    const pumpRef = useRef(null);
+    const wellRef = useRef(null);
+
+    const rate = productionRate(extractors);
+    const drain = stabilityDrain(extractors);
+    const injectCost = injectionCost(injections);
+    const canInject = residue >= injectCost && energy < CONFIG.ENERGY.MAX;
+    const unit = sect ? 'ofrenda' : 'residuo';
+
+    useEffect(() => {
+        const onMilestone = () => {
+            sfx('achievement');
+            animate(wellRef.current, { filter: ['brightness(1)', 'brightness(1.8)', 'brightness(1)'] }, { duration: 0.5 });
+        };
+        bus.on('EXTRACTION_MILESTONE', onMilestone);
+        return () => bus.off('EXTRACTION_MILESTONE', onMilestone);
+    }, []);
+
+    const pump = () => {
+        const gain = extraction.pump();
+        sfx('pump');
+        floatText(pumpRef.current, `+${formatAmount(gain)}`, '#fbbf24');
+        animate(wellRef.current, { scale: [1, 0.97, 1] }, { duration: 0.18 });
+    };
+    const buy = (id, m, el) => {
+        const n = extraction.buy(id, m);
+        if (n > 0) { sfx('scanDone'); floatText(el, `+${n}`, '#fbbf24'); }
+        else sfx('error');
+    };
+    const inject = (e) => {
+        const el = e.currentTarget;
+        if (extraction.inject()) { sfx('pass'); floatText(el, `+${X.INJECT.ENERGY} energía`, '#fbbf24'); }
+        else sfx('error');
+    };
+
+    return html`
+        <div className="flex flex-col h-full w-full p-3 gap-2 font-mono bg-black/40 overflow-y-auto" data-testid="extraction-well">
+            <div className="flex items-stretch gap-2">
+                <button
+                    ref=${pumpRef}
+                    onClick=${pump}
+                    className="shrink-0 w-16 flex flex-col items-center justify-center border border-amber-700/60 bg-amber-950/30 text-amber-300 hover:bg-amber-900/40 active:bg-amber-800/40"
+                    aria-label="Bombear el pozo"
+                >
+                    <${Icon} name="drop" className="text-lg" />
+                    <span className="text-[9px] font-black tracking-widest mt-0.5">BOMBEAR</span>
+                </button>
+                <div ref=${wellRef} className="flex-1 min-w-0 flex flex-col justify-center">
+                    <span className="text-[9px] text-zinc-500 uppercase tracking-widest">${sect ? 'Ofrendas del pozo' : 'Residuo del pozo'}</span>
+                    <span className="text-2xl font-black leading-none text-amber-400 tabular-nums">${formatAmount(residue)}</span>
+                    <span className="text-[10px] text-zinc-400 tabular-nums mt-0.5">
+                        +${formatAmount(rate)}/s
+                        ${drain > 0 && html`<span className="text-red-400 ml-1.5">−${drain.toFixed(2)} estabilidad/s</span>`}
+                    </span>
+                </div>
+            </div>
+
+            ${offline >= 1 && html`
+                <p className="text-[10px] text-zinc-400 border-l-2 border-amber-700/60 pl-2 leading-snug">
+                    Mientras no estabas, el pozo siguió bebiendo: +${formatAmount(offline)} de ${unit}.
+                </p>
+            `}
+
+            <div className="flex items-center justify-between">
+                <span className="text-[9px] text-zinc-500 uppercase tracking-widest">${sect ? 'Instrumentos' : 'Extractores'}</span>
+                <div className="flex border border-zinc-800" role="group" aria-label="Cantidad a comprar">
+                    ${MODES.map(m => html`
+                        <button key=${m} onClick=${() => setMode(m)} aria-pressed=${mode === m}
+                            className=${`px-1.5 py-0.5 text-[9px] font-bold ${mode === m ? 'bg-zinc-700 text-zinc-100' : 'text-zinc-500 hover:text-zinc-300'}`}>
+                            ${m === 'max' ? 'MÁX' : `×${m}`}
+                        </button>
+                    `)}
+                </div>
+            </div>
+
+            <ul className="flex flex-col">
+                ${X.TIERS.map(t => html`<${TierRow} key=${t.id} tier=${t} owned=${extractors[t.id] || 0} residue=${residue} mode=${mode} sect=${sect} onBuy=${buy} />`)}
+            </ul>
+
+            <button
+                onClick=${inject}
+                disabled=${!canInject}
+                className=${`mt-auto flex items-center justify-between gap-2 px-2 py-1.5 border text-[10px] font-bold uppercase tracking-wider ${canInject ? 'border-amber-500/70 text-amber-200 hover:bg-amber-900/40' : 'border-zinc-800 text-zinc-600 cursor-not-allowed'}`}
+            >
+                <span className="flex items-center gap-1.5"><${Icon} name="zap" tone=${canInject ? 'energy' : 'muted'} /> ${sect ? 'Verter en el altar' : 'Inyectar al núcleo'} +${X.INJECT.ENERGY}</span>
+                <span className="tabular-nums">${formatAmount(injectCost)}</span>
+            </button>
+        </div>
+    `;
+});

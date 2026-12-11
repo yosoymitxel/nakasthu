@@ -9,6 +9,7 @@ import { MechanicManager } from '../services/MechanicManager.js';
 import { CONFIG } from '../data/gameConfig.js';
 import { PATH_CONFIGS } from '../data/pathConfigs.js';
 import { STEPS_CONFIG } from '../data/stepsConfig.js';
+import { extraction } from '../systems/Extraction.js';
 import { evaluateSystemStatus, calculateNextOrbitalState } from '../utils/systemUtils.js';
 
 class GameLoop {
@@ -185,6 +186,9 @@ class GameLoop {
         const energyDrain = (state.mode === 'ECLIPSE' ? CONFIG.ENERGY.ECLIPSE_DRAIN : CONFIG.ENERGY.TICK_DRAIN) * urgency;
         state.energy = Math.max(0, state.energy - energyDrain);
         state.turnSeconds = (state.turnSeconds || 0) + this.tickRate / 1000;
+
+        // 6. Pozo de extracción: residuo pasivo y su carga sobre la estabilidad
+        extraction.tick(this.tickRate / 1000);
 
         const thresholds = PATH_CONFIGS[state.storyPath || 0].thresholds;
         if (!state.purgeActive && !state.o2Stabilized) {

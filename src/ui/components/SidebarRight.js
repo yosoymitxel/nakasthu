@@ -11,12 +11,19 @@ import { Terminal } from './Terminal.js';
 import { SystemInfo } from './SystemInfo.js';
 import { FactionTracker } from './FactionTracker.js';
 import { UnrestMonitor } from './UnrestMonitor.js';
+import { ExtractionWell } from './ExtractionWell.js';
 import { useGameState } from '../hooks/useGameState.js';
 
 import { getModuleName } from '../../systems/ModuleRegistry.js';
 
+const BOTTOM_TABS = [
+    { id: 'unrest', label: (sect) => (sect ? 'Agitación' : 'Disturbios') },
+    { id: 'well', label: (sect) => (sect ? 'Pozo de ofrendas' : 'Pozo') }
+];
+
 export const SidebarRight = ({ getModuleTutorialStatus, unlockedModules = new Set() }) => {
     const storyPath = useGameState('storyPath');
+    const [bottomTab, setBottomTab] = React.useState('unrest');
     
     // MOD-08 (Faction System) se muestra si está activo en el registro, 
     // independientemente de la ruta (aunque su contenido cambie)
@@ -83,8 +90,20 @@ export const SidebarRight = ({ getModuleTutorialStatus, unlockedModules = new Se
                 locked=${getModuleTutorialStatus('R_BOTTOM').locked}
                 highlighted=${getModuleTutorialStatus('R_BOTTOM').highlighted}
             >
-                <${Panel} title=${getModuleName('MOD-10', storyPath)} areaId="R_BOTTOM" className="w-full h-full overflow-hidden">
-                    <${UnrestMonitor} />
+                <${Panel} title=${bottomTab === 'well' ? (isSectarian ? 'Pozo de Ofrendas' : 'Pozo de Extracción') : getModuleName('MOD-10', storyPath)} areaId="R_BOTTOM" className="w-full h-full overflow-hidden" contentClassName="!p-0">
+                    <div className="flex flex-col h-full">
+                        <div className="flex flex-none border-b border-zinc-800" role="tablist">
+                            ${BOTTOM_TABS.map(t => html`
+                                <button key=${t.id} role="tab" aria-selected=${bottomTab === t.id} onClick=${() => setBottomTab(t.id)}
+                                    className=${`flex-1 py-1 text-[9px] font-bold uppercase tracking-widest border-b-2 ${bottomTab === t.id ? 'border-amber-500 text-zinc-100' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}>
+                                    ${t.label(isSectarian)}
+                                </button>
+                            `)}
+                        </div>
+                        <div className="flex-1 min-h-0">
+                            ${bottomTab === 'well' ? html`<${ExtractionWell} />` : html`<${UnrestMonitor} />`}
+                        </div>
+                    </div>
                 <//>
             <//>
         <//>

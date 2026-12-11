@@ -65,6 +65,25 @@ export const CONFIG = {
         MAX_EXTRA_HOURS: 4,
         CONFIRM_WINDOW: 2500  // ms para la segunda pulsación
     },
+    // Pozo de extracción (MOD-12): capa incremental. Residuo que se acumula solo, con extractores
+    // de coste exponencial; cuanto más se extrae, más carga soporta la estabilidad.
+    EXTRACTION: {
+        COST_GROWTH: 1.15,          // C_n = C_0 · 1.15^n
+        TIERS: [
+            { id: 'sonda', name: 'Sonda', sectarianName: 'Cánula', baseCost: 15, rate: 0.2, load: 1 },
+            { id: 'bobina', name: 'Bobina', sectarianName: 'Relicario', baseCost: 120, rate: 1.5, load: 4 },
+            { id: 'sifon', name: 'Sifón', sectarianName: 'Cáliz', baseCost: 1100, rate: 10, load: 15 }
+        ],
+        MILESTONES: [10, 25, 50, 100], // cada hito duplica lo que rinde ese extractor
+        PUMP_BASE: 1,               // residuo por bombeo manual
+        PUMP_RATE_SHARE: 0.05,      // + 5 % de lo que da el pozo por segundo
+        DRAIN_PER_LOAD: 0.001,      // estabilidad por segundo y punto de carga
+        MAX_STABILITY_DRAIN: 0.06,
+        CORRUPT_RESIDUE: 25,        // un corrupto sacrificado deja residuo en el pozo
+        INJECT: { ENERGY: 10, BASE_COST: 40, GROWTH: 1.35 }, // el precio sube con cada inyección del turno
+        OFFLINE: { MAX_HOURS: 8, EFFICIENCY: 0.5 },
+        SAVE_KEY: 'nakasthu_pozo_v1'
+    },
     DEFAULT_QUOTA: 5,
     PORTAL: {
         INITIAL_STABILITY: 100,

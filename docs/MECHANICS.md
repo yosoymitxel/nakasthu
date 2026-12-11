@@ -47,5 +47,17 @@ Interfaz de línea de comandos para operaciones avanzadas.
 - **Registro: Kamin** (`src/data/kaminRegister.js`, panel MOD-08 y terminal): un escalón por técnica, con los fieles de cada momento; se escribe solo al llegar a su paso o a su posición de la cola. En el paso 10 cada parte del cerco suma sus llegadas.
 - Balance: `__tests__/balance_step4.test.js` simula cada turno con toda la presión (≥ 70 % de turnos ganados).
 
+### El Pozo de extracción (`src/systems/Extraction.js`, vista `ExtractionWell.js`)
+
+Capa incremental al estilo de los clickers, en una pestaña del panel de disturbios (R_BOTTOM). Valores en `CONFIG.EXTRACTION`.
+
+- **Residuo**: lo da el bombeo manual (1 + 5 % de lo que rinde el pozo por segundo), cada corrupto sacrificado (+25) y los extractores, solos, en cada tick.
+- **Extractores**: Sonda (0,2/s), Bobina (1,5/s) y Sifón (10/s); en la ruta sectaria Cánula, Relicario y Cáliz. Cada uno cuesta `C_0 · 1,15^n`; se compran de a 1, de a 10 o el máximo que alcance.
+- **Hitos**: con 10, 25, 50 y 100 unidades, ese extractor rinde el doble.
+- **Carga**: cada extractor pesa sobre la estabilidad (Sonda 1, Bobina 4, Sifón 15 puntos; 0,001 de estabilidad por segundo y punto, como mucho 0,06/s). Extraer más cuesta.
+- **Inyección**: +10 de energía por `40 · 1,35^k` de residuo, donde k son las inyecciones del paso; el cambio de paso lo reinicia.
+- **Con el juego cerrado**: al volver se suma lo que habría rendido, a la mitad y con un tope de 8 horas, y el panel lo avisa una vez.
+- El pozo es del jugador: se guarda aparte (`nakasthu_pozo_v1`) y sobrevive al reinicio de partida.
+
 ## 3. SINGLE SOURCE OF TRUTH (Arquitectura)
 Todas las constantes de balance (tiempos, costes, probabilidades) están centralizadas en `gameConfig.js`. Los componentes de UI son "tontos" y solo representan el estado gestionado por el Core y los Services.

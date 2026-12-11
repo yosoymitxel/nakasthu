@@ -99,7 +99,13 @@ const initialState = {
     maxStepReached: storageGetInt('nakasthu_max_step', { fallback: 1, min: 1, max: Math.max(...Object.keys(STEPS_CONFIG).map(Number)) }),
     infiniteMode: false,
     requiredScan: 'BIOMETRIC', // Cambia con cada sujeto
-    usedDialogueIds: []        // Memoria de diálogos para evitar repeticiones
+    usedDialogueIds: [],       // Memoria de diálogos para evitar repeticiones
+    // Pozo de extracción (Extraction.js): es del jugador, sobrevive a resetState como el lore
+    residue: 0,
+    residueTotal: 0,
+    extractors: { sonda: 0, bobina: 0, sifon: 0 },
+    injections: 0,       // inyecciones al núcleo en este paso: encarecen la siguiente
+    offlineResidue: 0    // lo que el pozo sacó con el juego cerrado (se avisa una vez)
 };
 
 // Objeto base que contiene los métodos de batching y acciones de entidad
@@ -195,11 +201,13 @@ const stateManager = {
         const maxStep = this.maxStepReached;      // Preservar progreso máximo
         const lore = this.loreArchive;            // El archivo de lore es de jugador, no de partida
         const missing = this.missingList;
+        const pozo = { residue: this.residue, residueTotal: this.residueTotal, extractors: this.extractors };
 
         this.startBatch();
         Object.keys(freshState).forEach(key => {
             // No resetear flags persistentes
             if (key === 'hasSeenTutorial' || key === 'maxStepReached' || key === 'loreArchive' || key === 'missingList') return;
+            if (key in pozo) return;
             this[key] = freshState[key];
         });
 
