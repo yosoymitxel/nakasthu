@@ -255,9 +255,10 @@ body {
 .pixel-art { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 .menu-title {
-    font-size: clamp(1.5rem, 8vw, 3rem);
-    letter-spacing: clamp(0.25em, 3vw, 1em);
-    margin-right: calc(-1 * clamp(0.25em, 3vw, 1em));
+    font-size: clamp(2.6rem, 13vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: clamp(0.12em, 1.6vw, 0.4em);
+    margin-right: calc(-1 * clamp(0.12em, 1.6vw, 0.4em));
 }
 
 /* GUÍA DE FLUJO: une Escáner -> Interrogatorio -> Sentencia */
@@ -804,7 +805,11 @@ button:not(:disabled):active { scale: 0.97; }
 
 /* Título: cada letra entra con interferencia y después tiembla de vez en cuando */
 .menu-title { position: relative; text-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
-.menu-letter { position: relative; display: inline-block; }
+.menu-letter { position: relative; display: inline-block; font-size: inherit; }
+/* Halo oscuro detrás del bloque: el texto se lee aunque pase un modelo 3D por detrás */
+.menu-stack::before { content: ''; position: absolute; inset: -18% -45%; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(4, 5, 8, 0.82) 0%, rgba(4, 5, 8, 0.55) 45%, transparent 72%); }
+.menu-buttons > * { background-color: rgba(9, 10, 14, 0.78) !important; backdrop-filter: blur(3px); }
 .start-menu.active .menu-letter { animation: letter-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both, letter-glitch 7s steps(1) infinite;
     animation-delay: calc(0.15s + var(--i) * 0.08s), calc(2.5s + var(--i) * 0.6s); }
 @keyframes letter-in {
