@@ -231,6 +231,12 @@ export async function revealOnMobile(page, locator, tab) {
     await expect(locator.first()).toBeVisible();
 }
 
+/** En escritorio el lateral derecho es un dock con pestañas: trae al frente el panel `name`. */
+export async function openDock(page, name) {
+    const dock = page.locator('.dock-tabs');
+    if (await dock.isVisible()) await dock.getByRole('button', { name, exact: true }).click();
+}
+
 /** Lanza el escaneo biométrico desde el panel del escáner (no desde la guía de pasos). */
 export async function scanBiometric(page) {
     await expect.poll(() => page.evaluate(() => Boolean(window.state.currentEntity && !window.state.currentEntity._processed)), { timeout: 15_000 }).toBe(true);

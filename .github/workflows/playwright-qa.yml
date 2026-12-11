@@ -40,7 +40,7 @@ jobs:
       - name: Capturas del Pozo en el log
         if: always()
         run: |
-          for f in $(find test-results -name 'pozo-*.png' | sort); do
+          for f in $(find test-results \( -name 'pozo-*.png' -o -name 'ops-*.png' \) -not -path '*attachments*' | sort); do
             echo "@@PNG $f"; base64 -w0 "$f"; echo; echo "@@END"
           done
       - uses: actions/upload-artifact@v7

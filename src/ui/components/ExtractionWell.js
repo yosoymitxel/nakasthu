@@ -34,6 +34,22 @@ const TONES = {
     }
 };
 
+/** La grieta: anillos que respiran y un líquido que sube con lo que hay en el pozo. */
+const Rift = ({ color, level }) => {
+    const h = Math.round(4 + level * 26);
+    return html`
+        <svg viewBox="0 0 64 40" className="w-20 h-12" aria-hidden="true">
+            <ellipse cx="32" cy="20" rx="30" ry="17" fill="none" stroke=${color} strokeOpacity="0.25" />
+            <ellipse className="rift-ring" cx="32" cy="20" rx="24" ry="13" fill="none" stroke=${color} strokeWidth="1.2" />
+            <ellipse className="rift-ring r2" cx="32" cy="20" rx="17" ry="9" fill="none" stroke=${color} strokeWidth="1" />
+            <ellipse className="rift-ring r3" cx="32" cy="20" rx="10" ry="5" fill="none" stroke=${color} strokeWidth="0.8" />
+            <clipPath id="rift-clip"><ellipse cx="32" cy="20" rx="30" ry="17" /></clipPath>
+            <rect className="rift-level" x="0" y=${38 - h} width="64" height=${h} fill=${color} fillOpacity="0.28" clipPath="url(#rift-clip)" />
+            <path d="M30 6 L33 14 L29 20 L34 27 L31 35" fill="none" stroke="#e4e4e7" strokeOpacity="0.7" strokeWidth="0.8" />
+        </svg>
+    `;
+};
+
 const TierRow = ({ tier, owned, residue, mode, sect, tone, onBuy }) => {
     const n = mode === 'max' ? Math.max(1, maxAffordable(tier.id, owned, residue)) : mode;
     const cost = tierCost(tier.id, owned, n);
@@ -119,11 +135,11 @@ export const ExtractionWell = memo(() => {
                 <button
                     ref=${pumpRef}
                     onClick=${pump}
-                    className=${`shrink-0 w-16 flex flex-col items-center justify-center border ${tone.pump}`}
+                    className=${`shrink-0 w-24 py-1.5 flex flex-col items-center justify-center border ${tone.pump}`}
                     aria-label="Bombear el pozo"
                 >
-                    <${Icon} name="drop" className="text-lg" />
-                    <span className="text-[9px] font-black tracking-widest mt-0.5">BOMBEAR</span>
+                    <${Rift} color=${tone.hex} level=${Math.min(1, Math.log10(residue + 1) / 5)} />
+                    <span className="text-[9px] font-black tracking-widest mt-1">BOMBEAR</span>
                 </button>
                 <div ref=${wellRef} className="flex-1 min-w-0 flex flex-col justify-center">
                     <span className="text-[9px] text-zinc-500 uppercase tracking-widest">${sect ? 'Ofrendas del pozo' : 'Residuo del pozo'}</span>

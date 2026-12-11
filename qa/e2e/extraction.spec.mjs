@@ -2,7 +2,7 @@
  * E2E · Pozo de extracción (capa incremental): pestaña en el panel de disturbios,
  * presentación de Drexler en el paso 6, bombeo, compra, hito ×2, inyección y la versión de la Orden.
  */
-import { test, expect, bootGame, SKIP_TUTORIALS, jumpToStep, startOperations, snap, revealOnMobile, noHorizontalOverflow } from '../support/fixtures.mjs';
+import { test, expect, bootGame, SKIP_TUTORIALS, jumpToStep, startOperations, snap, revealOnMobile, openDock, noHorizontalOverflow } from '../support/fixtures.mjs';
 
 const seedPozo = (page) => page.evaluate(() => {
     window.state.residue = 2000;
@@ -17,6 +17,7 @@ test('pozo: bombear, comprar, hito y inyectar @responsive', async ({ page }, tes
     await seedPozo(page);
 
     const tab = page.getByRole('tab', { name: /Pozo/ });
+    await openDock(page, 'Monitor');
     await revealOnMobile(page, tab, 'Sistemas');
     await tab.click();
     const well = page.getByTestId('extraction-well');
@@ -53,6 +54,7 @@ test('pozo en la ruta de la Orden: ofrendas en púrpura @responsive', async ({ p
     await seedPozo(page);
 
     const tab = page.getByRole('tab', { name: /Pozo/ });
+    await openDock(page, 'Vigilia');
     await revealOnMobile(page, tab, 'Ritos');
     await tab.click();
     const well = page.getByTestId('extraction-well');

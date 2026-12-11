@@ -25,6 +25,9 @@ const AREA_TAB = {
     R_TOP: 'registro', R_UPPER: 'registro', R_MIDDLE: 'registro'
 };
 
+// Dock del lateral derecho en escritorio: un panel a la vez (ver grid.css)
+const DOCK_AREAS = new Set(['R_UPPER', 'R_MIDDLE', 'R_BOTTOM']);
+
 /**
  * Hook para obtener las etiquetas actuales según storyPath
  */
@@ -44,6 +47,7 @@ export const MainLayout = memo(({ children }) => {
 
     // Pestañas (solo visibles en pantalla estrecha, ver grid.css)
     const [tab, setTab] = useState('mando');
+    const [dock, setDock] = useState('R_MIDDLE');
     const requiredScan = useGameState('requiredScan');
     const currentEntity = useGameState('currentEntity');
     const scanPending = !!(currentEntity && requiredScan && !currentEntity.scannedTypes?.includes(requiredScan));
@@ -59,12 +63,18 @@ export const MainLayout = memo(({ children }) => {
     }, []);
 
     useEffect(() => {
-        const onFocus = ({ area }) => { if (AREA_TAB[area]) setTab(AREA_TAB[area]); };
+        const onFocus = ({ area }) => {
+            if (AREA_TAB[area]) setTab(AREA_TAB[area]);
+            if (DOCK_AREAS.has(area)) setDock(area);
+        };
+        // Un tutorial que señala un panel del dock lo trae al frente
+        const onHighlight = ({ areas } = {}) => { const a = areas?.find(x => DOCK_AREAS.has(x)); if (a) setDock(a); };
         // La primera línea de un personaje llega sola: en móvil, si el jugador estaba en otra pestaña (tutorial del escáner), no la veía
         const onDialogue = () => setTab('mando');
         bus.on('UI_FOCUS_AREA', onFocus);
+        bus.on('HIGHLIGHT_MODULE', onHighlight);
         bus.on('DIALOGUE_STARTED', onDialogue);
-        return () => { bus.off('UI_FOCUS_AREA', onFocus); bus.off('DIALOGUE_STARTED', onDialogue); };
+        return () => { bus.off('UI_FOCUS_AREA', onFocus); bus.off('HIGHLIGHT_MODULE', onHighlight); bus.off('DIALOGUE_STARTED', onDialogue); };
     }, []);
 
     const sect = storyPath === 1;
@@ -74,14 +84,28 @@ export const MainLayout = memo(({ children }) => {
         ['sistemas', sect ? 'Ritos' : 'Sistemas'],
         ['registro', sect ? 'Crónicas' : 'Registro']
     ];
+    const dockTabs = [
+        ['R_UPPER', sect ? 'Crónicas' : 'Archivo', 'book-open'],
+        ['R_MIDDLE', sect ? 'Plegarias' : 'Terminal', 'command'],
+        ['R_BOTTOM', sect ? 'Vigilia' : 'Monitor', 'chart']
+    ];
 
     return html`
         <div
             className=${`main-layout-grid theme-${themeColor} relative`}
             data-story-path=${storyPath}
             data-tab=${tab}
+            data-dock=${dock}
+            data-emergency=${emergencyActive ? '1' : '0'}
         >
             ${children}
+            <nav className="dock-tabs" aria-label="Paneles laterales" style=${{ '--tab-color': sect ? '#a855f7' : '#22d3ee' }}>
+                ${dockTabs.map(([id, label, icon]) => html`
+                    <button key=${id} className=${dock === id ? 'on' : ''} aria-pressed=${dock === id} onClick=${() => setDock(id)}>
+                        <${Icon} name=${icon} /> ${label}
+                    </button>
+                `)}
+            </nav>
             <nav className="mobile-tabs" style=${{ '--tab-color': sect ? '#a855f7' : '#22d3ee' }}>
                 ${tabs.map(([id, label]) => html`
                     <button key=${id} className=${tab === id ? 'on' : ''} onClick=${() => setTab(id)}>
