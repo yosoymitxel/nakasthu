@@ -53,7 +53,7 @@ test('pozo en la ruta de la Orden: ofrendas en púrpura @responsive', async ({ p
     await seedPozo(page);
 
     const tab = page.getByRole('tab', { name: /Pozo/ });
-    await revealOnMobile(page, tab, 'Sistemas');
+    await revealOnMobile(page, tab, 'Ritos');
     await tab.click();
     const well = page.getByTestId('extraction-well');
     await expect(well).toContainText('Ofrendas del pozo');
