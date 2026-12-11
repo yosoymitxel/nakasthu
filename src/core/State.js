@@ -201,7 +201,7 @@ const stateManager = {
         const maxStep = this.maxStepReached;      // Preservar progreso máximo
         const lore = this.loreArchive;            // El archivo de lore es de jugador, no de partida
         const missing = this.missingList;
-        const pozo = { residue: this.residue, residueTotal: this.residueTotal, extractors: this.extractors };
+        const pozo = { residue: this.residue, residueTotal: this.residueTotal, extractors: this.extractors, offlineResidue: this.offlineResidue };
 
         this.startBatch();
         Object.keys(freshState).forEach(key => {

@@ -115,7 +115,7 @@ export const ExtractionWell = memo(() => {
                     <span className="text-2xl font-black leading-none text-amber-400 tabular-nums">${formatAmount(residue)}</span>
                     <span className="text-[10px] text-zinc-400 tabular-nums mt-0.5">
                         +${formatAmount(rate)}/s
-                        ${drain > 0 && html`<span className="text-red-400 ml-1.5">−${drain.toFixed(2)} estabilidad/s</span>`}
+                        ${drain > 0 && html`<span className="text-red-400 ml-1.5">−${drain.toLocaleString('es-ES', { maximumFractionDigits: 2 })} estabilidad/s</span>`}
                     </span>
                 </div>
             </div>
