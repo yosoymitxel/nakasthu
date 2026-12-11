@@ -60,7 +60,10 @@ async function copyAddon(rel) {
 }
 
 // Revisa un módulo bajado: addons de three, URLs absolutas e imports relativos a su origen
+const scanned = new Set();
 async function scanModule(file, from) {
+    if (scanned.has(file)) return;
+    scanned.add(file);
     const code = await readFile(file, 'utf8');
     for (const [, rel] of code.matchAll(/['"]three\/addons\/([^'"]+)['"]/g)) await copyAddon(rel);
     let next = code;
