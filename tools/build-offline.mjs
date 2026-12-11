@@ -15,6 +15,9 @@ const COPY = ['index.html', 'main.js', 'src', 'assets', 'vendor'];
 const HOSTS = ['polyfork.dev', 'assets.mixkit.co', 'www.transparenttextures.com'];
 const URL_RE = new RegExp(`https://(?:${HOSTS.map(h => h.replace(/\./g, '\\.')).join('|')})/[^\\s'"\`)\\]]+`, 'g');
 const TEXT = /\.(html|m?js|css|json)$/;
+// Solo se bajan archivos; enlaces a páginas (licencias en comentarios, por ejemplo) se dejan
+const ASSET = /\.(m?js|json|glb|gltf|bin|ktx2|png|jpe?g|webp|svg|mp3|ogg|wav)$/;
+const assets = code => [...new Set(code.match(URL_RE) || [])].filter(u => ASSET.test(u));
 const LOCAL = '/vendor/offline/';
 const ADDONS_SRC = path.join(ROOT, 'node_modules/three/examples/jsm');
 const ADDONS_URL = '/vendor/three-addons/';
@@ -61,7 +64,7 @@ async function scanModule(file, from) {
     const code = await readFile(file, 'utf8');
     for (const [, rel] of code.matchAll(/['"]three\/addons\/([^'"]+)['"]/g)) await copyAddon(rel);
     let next = code;
-    for (const url of new Set(code.match(URL_RE) || [])) {
+    for (const url of assets(code)) {
         const dest = await download(url);
         if (/\.m?js$/.test(dest)) await scanModule(dest, url);
         next = next.split(url).join(localPath(url));
@@ -103,8 +106,8 @@ await writeFile(indexFile, index);
 for (const file of await walk(OUT)) {
     if (!TEXT.test(file) || file.includes(`${path.sep}offline${path.sep}`)) continue;
     let code = await readFile(file, 'utf8');
-    const urls = new Set(code.match(URL_RE) || []);
-    if (!urls.size) continue;
+    const urls = assets(code);
+    if (!urls.length) continue;
     for (const url of urls) {
         await download(url);
         // En el JS, `bg-[url('…')]` es un nombre de clase: se deja igual y se reescribe su regla en el CSS
@@ -113,9 +116,13 @@ for (const file of await walk(OUT)) {
     await writeFile(file, code);
 }
 
-const left = (await Promise.all((await walk(OUT)).filter(f => TEXT.test(f)).map(async f => [f, (await readFile(f, 'utf8')).replace(/bg-\[url\('https:[^']+'\)\]/g, '').match(URL_RE)]))).filter(([, m]) => m);
+const left = [];
+for (const f of (await walk(OUT)).filter(f => TEXT.test(f))) {
+    const url = assets((await readFile(f, 'utf8')).replace(/bg-\[url\('https:[^']+'\)\]/g, ''))[0];
+    if (url) left.push(`${path.relative(OUT, f)}: ${url}`);
+}
 if (left.length) {
-    console.error('Quedaron URLs remotas:', left.map(([f, m]) => `${path.relative(OUT, f)}: ${m[0]}`).join('\n'));
+    console.error(`Quedaron URLs remotas:\n${left.join('\n')}`);
     process.exit(1);
 }
 console.log(`Listo: ${path.relative(ROOT, OUT)} con ${ids.size} modelos y ${addons.size} addons de three.`);
