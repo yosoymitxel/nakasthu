@@ -7,8 +7,8 @@ import { test, expect, bootGame, SKIP_TUTORIALS, jumpToStep, startOperations, sn
 const POZO = JSON.stringify({ residue: 2000, residueTotal: 2000, extractors: { sonda: 8, bobina: 0, sifon: 0 }, timestamp: Date.now() - 3600_000 });
 
 test('pozo: bombear, comprar, hito y inyectar @responsive', async ({ page }, testInfo) => {
-    await bootGame(page, { ...SKIP_TUTORIALS, nakasthu_max_step: '5', nakasthu_pozo_v1: POZO });
-    await jumpToStep(page, 5);
+    await bootGame(page, { ...SKIP_TUTORIALS, nakasthu_max_step: '6', nakasthu_pozo_v1: POZO });
+    await jumpToStep(page, 6);
     await startOperations(page);
 
     const tab = page.getByRole('tab', { name: 'Pozo' });
