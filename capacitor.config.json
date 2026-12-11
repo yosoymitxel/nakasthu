@@ -2,5 +2,14 @@
   "appId": "io.github.yosoymitxel.nakasthu",
   "appName": "Nakasthu",
   "webDir": "android-www",
-  "android": { "backgroundColor": "#07080c" }
+  "android": {
+    "backgroundColor": "#07080c"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "hidden": true,
+      "style": "DARK"
+    }
+  }
 }
