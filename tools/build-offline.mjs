@@ -69,13 +69,13 @@ async function scanModule(file, from) {
     let next = code;
     for (const url of assets(code)) {
         const dest = await download(url);
-        if (/\.m?js$/.test(dest)) await scanModule(dest, url);
+        if (/\.(m?js|json)$/.test(dest)) await scanModule(dest, url);
         next = next.split(url).join(localPath(url));
     }
     for (const [, spec] of code.matchAll(/(?:from\s+|import\s*\(\s*)['"]((?:\.{1,2})?\/[^'"]+)['"]/g)) {
         const url = new URL(spec, from).href;
         const dest = await download(url);
-        if (/\.m?js$/.test(dest)) await scanModule(dest, url);
+        if (/\.(m?js|json)$/.test(dest)) await scanModule(dest, url);
         if (spec.startsWith('/')) next = next.split(`'${spec}'`).join(`'${localPath(url)}'`).split(`"${spec}"`).join(`"${localPath(url)}"`);
     }
     if (next !== code) await writeFile(file, next);
