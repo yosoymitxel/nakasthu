@@ -23,6 +23,8 @@ const ADDONS_SRC = path.join(ROOT, 'node_modules/three/examples/jsm');
 const ADDONS_URL = '/vendor/three-addons/';
 
 const localPath = url => LOCAL + url.replace('https://', '');
+const skipped = [];
+const tryDownload = url => download(url).then(() => true, e => (skipped.push(`${url} (${e.message})`), false));
 
 async function walk(dir) {
     const out = [];
@@ -67,15 +69,17 @@ async function scanModule(file, from) {
     const code = await readFile(file, 'utf8');
     for (const [, rel] of code.matchAll(/['"]three\/addons\/([^'"]+)['"]/g)) await copyAddon(rel);
     let next = code;
+    // Lo que aparece dentro de un modelo puede ser solo una referencia: si no baja, se anota
+    // y decide la prueba sin red (check-offline), que ve lo que el juego pide de verdad
     for (const url of assets(code)) {
-        const dest = await download(url);
-        if (/\.(m?js|json)$/.test(dest)) await scanModule(dest, url);
+        if (!await tryDownload(url)) continue;
+        if (/\.(m?js|json)$/.test(url)) await scanModule(path.join(OUT, localPath(url)), url);
         next = next.split(url).join(localPath(url));
     }
     for (const [, spec] of code.matchAll(/(?:from\s+|import\s*\(\s*)['"]((?:\.{1,2})?\/[^'"]+)['"]/g)) {
         const url = new URL(spec, from).href;
-        const dest = await download(url);
-        if (/\.(m?js|json)$/.test(dest)) await scanModule(dest, url);
+        if (!await tryDownload(url)) continue;
+        if (/\.(m?js|json)$/.test(url)) await scanModule(path.join(OUT, localPath(url)), url);
         if (spec.startsWith('/')) next = next.split(`'${spec}'`).join(`'${localPath(url)}'`).split(`"${spec}"`).join(`"${localPath(url)}"`);
     }
     if (next !== code) await writeFile(file, next);
@@ -107,8 +111,6 @@ await writeFile(indexFile, index);
 
 // Sonidos, texturas y cualquier otra URL de esos hosts en el código copiado.
 // Son adornos: si un host no los entrega, el APK sale sin ellos en vez de fallar.
-const skipped = [];
-const tryDownload = url => download(url).then(() => true, e => (skipped.push(`${url} (${e.message})`), false));
 for (const file of await walk(OUT)) {
     if (!TEXT.test(file) || file.includes(`${path.sep}offline${path.sep}`)) continue;
     let code = await readFile(file, 'utf8');
@@ -133,12 +135,12 @@ for (const file of await walk(OUT)) {
     }
     await writeFile(file, code);
 }
-if (skipped.length) console.warn(`Sin descargar (el APK sale sin estos adornos):\n  ${skipped.join('\n  ')}`);
+if (skipped.length) console.warn(`Sin descargar (el APK sale sin esto; la prueba sin red dice si hacía falta):\n  ${skipped.join('\n  ')}`);
 
 const left = [];
 for (const f of (await walk(OUT)).filter(f => TEXT.test(f))) {
     const url = assets((await readFile(f, 'utf8')).replace(/bg-\[url\('https:[^']+'\)\]/g, ''))[0];
-    if (url) left.push(`${path.relative(OUT, f)}: ${url}`);
+    if (url && !f.includes(`${path.sep}offline${path.sep}`)) left.push(`${path.relative(OUT, f)}: ${url}`);
 }
 if (left.length) {
     console.error(`Quedaron URLs remotas:\n${left.join('\n')}`);
