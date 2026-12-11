@@ -1,7 +1,7 @@
 /**
  * BUILD-OFFLINE.MJS
  * Copia el juego a android-www/ y baja lo que viene de afuera (modelos de polyfork.dev,
- * sonidos de mixkit, texturas y los addons de three) para que el APK funcione sin red.
+ * texturas y los addons de three) para que el APK funcione sin red.
  * Uso: node tools/build-offline.mjs [carpeta]   (por defecto android-www)
  */
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -11,8 +11,8 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.resolve(ROOT, process.argv[2] || 'android-www');
-const COPY = ['index.html', 'main.js', 'src', 'assets', 'vendor'];
-const HOSTS = ['polyfork.dev', 'assets.mixkit.co', 'www.transparenttextures.com'];
+const COPY = ['index.html', 'favicon.png', 'main.js', 'src', 'assets', 'vendor'];
+const HOSTS = ['polyfork.dev', 'www.transparenttextures.com'];
 const URL_RE = new RegExp(`https://(?:${HOSTS.map(h => h.replace(/\./g, '\\.')).join('|')})/[^\\s'"\`)\\]]+`, 'g');
 const TEXT = /\.(html|m?js|css|json)$/;
 // Solo se bajan archivos; enlaces a páginas (licencias en comentarios, por ejemplo) se dejan
@@ -109,25 +109,13 @@ const map = index.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1];
 index = index.replace(/'sha256-[^']+'/, `'sha256-${createHash('sha256').update(map).digest('base64')}'`);
 await writeFile(indexFile, index);
 
-// Sonidos, texturas y cualquier otra URL de esos hosts en el código copiado.
-// Son adornos: si un host no los entrega, el APK sale sin ellos en vez de fallar.
+// Texturas y cualquier otra URL de esos hosts en el código copiado.
+// Son adornos: si el host no las entrega, el APK sale sin ellos en vez de fallar.
 for (const file of await walk(OUT)) {
     if (!TEXT.test(file) || file.includes(`${path.sep}offline${path.sep}`)) continue;
     let code = await readFile(file, 'utf8');
     const urls = assets(code);
     if (!urls.length) continue;
-    if (file.endsWith('AudioConfig.json')) {
-        const config = JSON.parse(code);
-        for (const [id, sound] of Object.entries(config)) {
-            if (!URL_RE.test(sound.src)) continue;
-            URL_RE.lastIndex = 0;
-            if (await tryDownload(sound.src)) sound.src = localPath(sound.src);
-            else delete config[id]; // sin entrada, Audio.play() no suena
-        }
-        URL_RE.lastIndex = 0;
-        await writeFile(file, JSON.stringify(config, null, 4));
-        continue;
-    }
     for (const url of urls) {
         const local = await tryDownload(url) ? localPath(url) : 'data:,';
         // En el JS, `bg-[url('…')]` es un nombre de clase: se deja igual y se reescribe su regla en el CSS

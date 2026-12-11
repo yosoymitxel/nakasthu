@@ -28,9 +28,4 @@ export async function installCdnMirror(context, diagnostics) {
         diagnostics.stubbed.push(route.request().url());
         return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1PX });
     });
-    await context.route(/^https:\/\/assets\.mixkit\.co\//, (route) => {
-        diagnostics.stubbed.push(route.request().url());
-        // Audio vacío: el motor de sonido debe tolerar un recurso no decodificable.
-        return route.fulfill({ status: 204, body: '' });
-    });
 }

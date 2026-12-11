@@ -1,3 +1,5 @@
+<img src="resources/icon-only.png" width="96" align="right" alt="Icono de Nakasthu">
+
 # NAKASTHU OS
 
 Simulador de gestión y control de acceso con estética de terminal industrial. Sos el Operador del Bastión: escaneás a cada sujeto, lo interrogás y decidís si entra o se sacrifica, mientras el núcleo pierde energía y la grieta del Monolito no deja de crecer.
@@ -47,7 +49,7 @@ Si cambiás clases de Tailwind, regenerá el CSS con `npm run build:css`.
 
 El workflow `android-apk.yml` arma el APK en cada push a `main` y lo publica en la release [`apk`](https://github.com/yosoymitxel/nakasthu/releases/tag/apk). Un tag `v*` crea además una release con ese nombre.
 
-El APK trae todo adentro (modelos 3D, sonidos y texturas), así que funciona sin conexión. Es un APK de depuración: para instalarlo, Android pide permitir apps de origen desconocido.
+El APK trae todo adentro (modelos 3D, música y texturas; los efectos se sintetizan), así que funciona sin conexión. Es un APK de depuración: para instalarlo, Android pide permitir apps de origen desconocido.
 
 ## Documentación
 

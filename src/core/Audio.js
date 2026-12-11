@@ -5,14 +5,14 @@
  */
 import { bus } from './Bus.js';
 import { state } from './State.js';
-import { soundOn } from '../ui/juice.js';
+import { soundOn, sfx } from '../ui/juice.js';
 
 const MUSIC_VOLUME = 0.35;
+const TYPE_GAP_MS = 60; // varias líneas seguidas suenan como un solo tecleo
 
 class AudioManager {
     constructor() {
-        this.sounds = {};
-        this.config = null;
+        this.lastType = 0;
         this.buffers = {};
         this.music = null;
         this.musicId = null;
@@ -21,14 +21,14 @@ class AudioManager {
     }
 
     async init() {
-        try {
-            const response = await fetch('./src/data/AudioConfig.json');
-            this.config = await response.json();
-            bus.on('TERMINAL_PRINT', () => this.play('sfx_terminal'));
-            bus.on('CRITICAL_ERROR_FEEDBACK', () => this.play('sfx_alert'));
-        } catch (error) {
-            console.error("[AUDIO] Error crítico al cargar configuración:", error);
-        }
+        // Tecleo y alarma sintetizados con ZzFX: no dependen de archivos de afuera
+        bus.on('TERMINAL_PRINT', () => {
+            const now = performance.now();
+            if (now - this.lastType < TYPE_GAP_MS) return;
+            this.lastType = now;
+            sfx('type');
+        });
+        bus.on('CRITICAL_ERROR_FEEDBACK', () => sfx('alarm'));
         bus.on('STATE_CHANGE', (s) => this.updateMusic(s));
         bus.on('SOUND_TOGGLE', () => this.updateMusic(state));
         // El navegador no deja sonar nada hasta el primer gesto
@@ -153,14 +153,6 @@ class AudioManager {
                 setTimeout(() => out.disconnect(), 800);
             }
         };
-    }
-
-    play(id) {
-        if (!this.config || !this.config[id]) return;
-        const sound = new Audio(this.config[id].src);
-        if (!soundOn()) return;
-        sound.volume = this.config[id].volume;
-        sound.play().catch(() => {}); // Ignorar errores de interacción
     }
 }
 
