@@ -345,7 +345,7 @@ export const Operations = () => {
                     <!-- Detalle de fondo para cuota -->
                     <div className=${`absolute inset-0 pointer-events-none ${isSectarian ? 'bg-[radial-gradient(rgba(168,85,247,0.05)_1px,transparent_1px)] bg-[size:10px_10px]' : 'bg-[radial-gradient(#ffffff05_1px,transparent_1px)] bg-[size:8px_8px]'}`}></div>
                     <div className="flex items-baseline justify-center gap-2 min-w-0">
-                        <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold truncate">
+                        <span title=${labels.quotaLabel} className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold truncate">
                             ${labels.quotaLabel}
                         </span>
                         <div className="flex items-center gap-3">
