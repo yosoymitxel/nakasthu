@@ -42,14 +42,32 @@ jobs:
           cp android-src/MainActivity.java android/app/src/main/java/io/github/yosoymitxel/nakasthu/MainActivity.java
       - name: Compilar APK
         working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          # Misma firma en cada build: el APK nuevo se instala encima del anterior
-          mkdir -p ~/.android && cp ../android-src/debug.keystore ~/.android/debug.keystore
           # Versión creciente para que Android lo tome como actualización
           sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
           grep -E "versionCode|versionName" app/build.gradle
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../nakasthu.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            # Firma privada guardada en los secretos del repo: nadie más puede publicar una actualización
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            rm -f "$RUNNER_TEMP/release.jks"
+            cp app/build/outputs/apk/release/app-release.apk ../nakasthu.apk
+          else
+            # Sin secretos todavía: firma con la clave de depuración del repo (pública)
+            echo "::warning::Faltan los secretos ANDROID_KEYSTORE_*; el APK se firma con la clave pública del repo."
+            mkdir -p ~/.android && cp ../android-src/debug.keystore ~/.android/debug.keystore
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../nakasthu.apk
+          fi
       # Prueba visual en un emulador Android: la captura queda en el log (no bloquea la release)
       - name: Habilitar KVM
         run: |
