@@ -449,7 +449,8 @@ const PowerGridModule = ({ isActive, storyPath }) => {
 
                 if (idx % 12 === 11) {
                     bus.emit('TERMINAL_PRINT', { text: config.success, type: 'SUCCESS' });
-                    // No usamos global state.energy directamente aquí, emitimos el evento o usamos bus
+                    // El aviso promete +15%: antes no se sumaba nada y la avería volvía enseguida
+                    engineState.energy = Math.min(CONFIG.ENERGY.MAX, (engineState.energy || 0) + 15);
                     bus.emit('EMERGENCY_END', { type: 'energy' });
                     setDone(true);
                     setTimeout(() => { setDone(false); initGrid(); }, 1000);
@@ -578,6 +579,18 @@ export const EmergencyConsole = () => {
     const isLevel6 = currentStep === 6;
 
     const anyActive = Object.values(emergencies).some(v => v);
+    const energy = Math.round(useGameState('energy') ?? 100);
+    const stability = Math.round(useGameState('stability') ?? 100);
+    const processedCount = useGameState('processedCount') || 0;
+    const quota = useGameState('quota') || 0;
+    // Qué recurso la provoca y qué bloquea: el tablero solo decía que algo fallaba
+    const blocksShift = quota > 0 && processedCount >= quota;
+    const tail = blocksShift ? 'Resuélvela para cerrar el turno.' : 'Resuélvela antes de que baje más.';
+    const causeOf = (type) => ({
+        resonance: `Estabilidad ${stability}%. ${tail}`,
+        oxygen: `Energía ${energy}%: falla la ventilación. ${tail}`,
+        energy: `Energía ${energy}%: red cortada. ${tail}`
+    })[type];
     const names = PATH_CONFIGS[storyPath || 0].emergencies;
     const slots = [
         ['resonance', ResonanceModule, '∿'],
@@ -592,7 +605,13 @@ export const EmergencyConsole = () => {
             style=${{ gridTemplateColumns: slots.map(([type]) => (open(type) ? 'minmax(0, 1fr)' : (anyActive || isLevel6 ? '52px' : 'minmax(0, 1fr)'))).join(' ') }}
         >
             ${slots.map(([type, Module, glyph]) => open(type) ? html`
-                <div key=${type} className=${`em-slot ${emergencies[type] ? 'emergency-glitch' : ''}`}>
+                <div key=${type} className=${`em-slot ${emergencies[type] ? 'emergency-glitch em-slot-alert' : ''}`}>
+                    ${emergencies[type] && html`
+                        <div className="em-cause" role="status">
+                            <span className="em-cause-tag">AVERÍA</span>
+                            <span className="em-cause-text">${causeOf(type)}</span>
+                        </div>
+                    `}
                     <${Module} isActive=${emergencies[type]} storyPath=${storyPath} />
                 </div>
             ` : html`

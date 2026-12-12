@@ -66,6 +66,8 @@ jobs:
           script: |
             adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall || true
             adb install -r nakasthu.apk
+            # Fuente del sistema grande, como MIUI por defecto: la interfaz no debe crecer con ella
+            adb shell settings put system font_scale 1.3
             adb shell am start -n io.github.yosoymitxel.nakasthu/.MainActivity
             sleep 30
             adb exec-out screencap -p > emulador.png

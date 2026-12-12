@@ -65,7 +65,7 @@ export const PATH_CONFIGS = {
         },
         operations: {
             interrogateBtn: 'INICIAR ENLACE NEURAL [INTERROGAR]',
-            interrogateEnd: 'TERMINAR INTERROGATORIO',
+            interrogateEnd: 'TERMINAR',
             waitingSubject: 'Sujeto en espera de interacción...',
             pendingValidation: 'AUTORIZACIÓN PENDIENTE DE VALIDACIÓN BIOMÉTRICA',
             scanRequired: 'SE REQUIERE ESCANEO',

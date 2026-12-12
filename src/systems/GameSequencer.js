@@ -71,6 +71,18 @@ class GameSequencer {
 
             this.checkGameStatus();
         });
+
+        // Si la última decisión cayó en plena emergencia, el turno quedaba bloqueado para
+        // siempre: nada volvía a comprobar la cuota al resolverla.
+        bus.on('EMERGENCY_END', () => {
+            setTimeout(() => {
+                const active = Object.values(state.emergencies || {}).some(Boolean);
+                if (!active && state.gameStatus === 'PLAYING' && !state.currentEntity
+                    && state.processedCount >= state.quota) {
+                    this.checkGameStatus();
+                }
+            }, 0);
+        });
     }
 
     /**

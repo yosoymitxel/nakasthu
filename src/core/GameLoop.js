@@ -12,9 +12,14 @@ import { STEPS_CONFIG } from '../data/stepsConfig.js';
 import { extraction } from '../systems/Extraction.js';
 import { evaluateSystemStatus, calculateNextOrbitalState } from '../utils/systemUtils.js';
 
+// Segundos de calma tras resolver una emergencia antes de que vuelva la misma
+const EMERGENCY_COOLDOWN_MS = 25000;
+
 class GameLoop {
     constructor() {
         this.interval = null;
+        this.emergencyEndedAt = {};
+        bus.on('EMERGENCY_END', ({ type }) => { this.emergencyEndedAt[type] = Date.now(); });
         this.tickRate = 1000;
         this.lastEnergyWarning = false;
         this.lastStabilityWarning = false;
@@ -91,13 +96,19 @@ class GameLoop {
     checkEmergencies() {
         // No hay emergencias durante diálogos o cinemáticas
         if (state.isModalOpen || state.activeDialogue) return;
+        // Con la cuota cumplida solo queda cerrar el turno: una avería nueva lo bloquearía
+        if (!STEPS_CONFIG[state.currentStep]?.meta?.infinite && state.processedCount >= state.quota) return;
+
+        // Respiro tras resolver una: el recurso sigue bajo y la misma avería volvía al segundo
+        const now = Date.now();
+        const cooling = (type) => now - (this.emergencyEndedAt?.[type] || 0) < EMERGENCY_COOLDOWN_MS;
 
         const pathConfig = PATH_CONFIGS[state.storyPath || 0];
         const thresholds = pathConfig.thresholds;
         const CHANCE = thresholds.emergencyChance;
 
         // 1. Resonancia (Si estabilidad < threshold)
-        if (!state.emergencies.resonance && state.stability < thresholds.resonanceEmergency) {
+        if (!state.emergencies.resonance && !cooling('resonance') && state.stability < thresholds.resonanceEmergency) {
             if (Math.random() < CHANCE) {
                 bus.emit('EMERGENCY_START', { type: 'resonance' });
                 bus.emit('TERMINAL_PRINT', { 
@@ -108,7 +119,7 @@ class GameLoop {
         }
 
         // 2. Oxígeno (Si energía < threshold)
-        if (!state.emergencies.oxygen && state.energy < thresholds.oxygenEmergency) {
+        if (!state.emergencies.oxygen && !cooling('oxygen') && state.energy < thresholds.oxygenEmergency) {
             if (Math.random() < CHANCE) {
                 bus.emit('EMERGENCY_START', { type: 'oxygen' });
                 bus.emit('TERMINAL_PRINT', { 
@@ -124,13 +135,14 @@ class GameLoop {
         const ramp = Math.min(1, ((state.currentStep || 1) - 3) / 5);
         if (quiet && ramp > 0 && Math.random() < thresholds.spontaneousEmergencyChance * ramp) {
             const type = ['resonance', 'oxygen', 'energy'][Math.floor(Math.random() * 3)];
+            if (cooling(type)) return;
             bus.emit('EMERGENCY_START', { type });
             bus.emit('TERMINAL_PRINT', { text: pathConfig.emergencies[type].alert, type: 'ERROR' });
             return;
         }
 
         // 3. Energía (Si energía < threshold)
-        if (!state.emergencies.energy && state.energy < thresholds.energyEmergency) {
+        if (!state.emergencies.energy && !cooling('energy') && state.energy < thresholds.energyEmergency) {
             if (Math.random() < CHANCE) {
                 bus.emit('EMERGENCY_START', { type: 'energy' });
                 bus.emit('TERMINAL_PRINT', { 

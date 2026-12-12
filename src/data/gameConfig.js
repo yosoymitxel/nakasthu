@@ -54,7 +54,7 @@ export const CONFIG = {
         GLITCH: 300
     },
     MAX_JUDGMENT_ERRORS: 3,
-    // Horas de turno (Perla, 52 h; Leina, 36 h): se suman al cerrar cada turno jugable y no se reinician.
+    // Horas de turno (Leina, 36 h): se suman al cerrar cada turno jugable y no se reinician.
     // Cada turno suma `meta.shiftHours` y una hora más por cada SECONDS_PER_HOUR jugados (tope MAX_EXTRA_HOURS).
     FATIGUE: {
         TIRED_AT: 24,         // la energía del turno empieza TIRED_ENERGY más abajo
@@ -226,7 +226,7 @@ export const CONFIG = {
                     quotaLabel: 'QUOTA_RECOVERY',
                     errorLabel: 'ERR',
                     interrogateBtn: 'INICIAR ENLACE NEURAL [INTERROGAR]',
-                    interrogateEnd: 'TERMINAR INTERROGATORIO',
+                    interrogateEnd: 'TERMINAR',
                     waitingSubject: 'Sujeto en espera de interacción...',
                     pendingValidation: 'AUTORIZACIÓN PENDIENTE DE VALIDACIÓN BIOMÉTRICA',
                     scanRequired: 'SE REQUIERE ESCANEO',

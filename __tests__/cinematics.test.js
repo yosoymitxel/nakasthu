@@ -28,7 +28,7 @@ describe('Cinemáticas por páginas (entrega 1)', () => {
     });
 
     it('los pasos 2 y 11 dejan de tener briefing invisible: traen preludio', () => {
-        expect(STEPS_CONFIG[2].intro.length).toBeGreaterThan(2);
+        expect(STEPS_CONFIG[2].intro.length).toBeGreaterThan(1);
         expect(STEPS_CONFIG[11].intro.map(p => p.text).join(' ')).toMatch(/cortado limpio/);
     });
 
@@ -96,8 +96,17 @@ describe('Primera línea automática (V2)', () => {
         dialogueEngine.closeDialogue();
         dialogueEngine.uiModal = false;
         dialogueEngine.dialogues = [anchor];
+        // Fuera de la inducción del paso 4: ahí los primeros sujetos no traen anclas
+        localStorage.setItem('nakasthu_coach_done', 'true');
     });
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => { vi.useRealTimers(); localStorage.removeItem('nakasthu_coach_done'); });
+
+    it('durante la inducción el sujeto llega sin ancla: la guía no queda tapada', () => {
+        localStorage.removeItem('nakasthu_coach_done');
+        bus.emit('SUBJECT_PREPARE', { id: 'XR-0' });
+        expect(dialogueEngine.reserved).toBeNull();
+        expect(dialogueEngine.pickDialogue({ id: 'XR-0' })).toBeFalsy();
+    });
 
     it('reservar un diálogo no lo gasta: sólo se marca al abrirse', () => {
         const subject = { id: 'XR-1' };

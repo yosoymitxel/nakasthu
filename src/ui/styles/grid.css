@@ -453,6 +453,18 @@ body {
     animation: cine-title 1.5s ease-out forwards;
 }
 .cine-text { white-space: pre-line; max-width: 760px; width: 100%; color: #e4e4e7; font-size: clamp(13px, 1.9vw, 17px); line-height: 1.6; text-align: center; min-height: 4.8em; }
+.cine-line { display: block; }
+.cine-say { display: flex; align-items: flex-start; gap: 10px; text-align: left; margin: 4px auto; max-width: 620px; }
+.cine-say + .cine-say { margin-top: 8px; }
+.cine-say-face { flex: none; width: 34px; height: auto; image-rendering: pixelated; border: 1px solid #3f3f46; background: #09090b; }
+.cine-say-body { display: flex; flex-direction: column; min-width: 0; }
+.cine-say-name { font-size: 10px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #67e8f9; font-style: normal; line-height: 1.3; }
+.cine-say-line { quotes: '«' '»'; }
+.cine-say-line::before { content: open-quote; color: #71717a; }
+.cine-say-line::after { content: close-quote; color: #71717a; }
+.cine-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cine-skip-all { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: #71717a; padding: 6px 14px; min-height: 32px; text-decoration: underline; text-underline-offset: 4px; }
+.cine-skip-all:hover, .cine-skip-all:focus-visible { color: #e4e4e7; }
 .cine-caret { display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: -2px; background: #a1a1aa; animation: pulse-slow 0.8s steps(2) infinite; }
 .cine-next { font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; color: #52525b; padding: 8px 20px; border: 1px solid #27272a; transition: color 0.3s, border-color 0.3s; }
 .cine-next.on { color: #f4f4f5; border-color: #a1a1aa; animation: pulse-slow 1.6s ease-in-out infinite; }
@@ -568,6 +580,11 @@ button:not(:disabled):active { scale: 0.97; }
 /* CONSOLA DE EMERGENCIA: lo que arde ocupa el sitio; lo estable se pliega */
 .em-console { display: grid; height: 100%; width: 100%; gap: 2px; overflow: hidden; transition: grid-template-columns 0.3s var(--ease-out); }
 .em-slot { min-width: 0; min-height: 0; height: 100%; }
+.em-slot-alert { display: flex; flex-direction: column; }
+.em-slot-alert > :last-child { flex: 1 1 auto; min-height: 0; }
+.em-cause { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: rgba(127, 29, 29, 0.55); border: 1px solid rgba(239, 68, 68, 0.5); font-size: 10px; line-height: 1.25; color: #fecaca; flex: none; }
+.em-cause-tag { font-weight: 800; letter-spacing: 0.16em; color: #fff; background: #dc2626; padding: 0 4px; flex: none; }
+.em-cause-text { min-width: 0; }
 .em-idle { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid #1f1f23; background: rgba(0, 0, 0, 0.3); color: #52525b; overflow: hidden; }
 .em-glyph { font-size: 22px; line-height: 1; color: #3f3f46; }
 .em-idle-name { font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; text-align: center; }
@@ -623,6 +640,10 @@ button:not(:disabled):active { scale: 0.97; }
 .portal-fix:disabled { opacity: 0.35; animation: none; }
 
 /* SENTENCIAS: tira del turno, registro y ficha del sujeto */
+/* Opción de diálogo entera, sobre la fila, al tocar una cortada */
+.opt-peek { position: absolute; left: 4px; right: 4px; bottom: calc(100% + 4px); z-index: 60; padding: 8px 10px; background: #050506; border: 1px solid rgba(34, 211, 238, 0.6); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7); animation: fade-in 0.15s ease-out; }
+.opt-peek p { color: #e4e4e7; font-size: 13px; line-height: 1.4; }
+.opt-peek span { display: block; margin-top: 4px; color: #67e8f9; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
 .vd-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 18px; padding: 2px 4px; }
 @media (pointer: coarse) { .vd-button { min-height: 36px; } } /* objetivo táctil */
 .vd-pips { display: inline-flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
@@ -792,7 +813,7 @@ button:not(:disabled):active { scale: 0.97; }
     font-size: 10px; letter-spacing: 0.22em; color: rgba(161, 161, 170, 0.75); }
 .title-clock { color: #22d3ee; font-variant-numeric: tabular-nums; animation: soft-blink 2s ease-in-out infinite; }
 @keyframes soft-blink { 50% { opacity: 0.55; } }
-.title-boot { position: absolute; left: 56px; bottom: 44px; display: flex; flex-direction: column; gap: 5px; font-size: 10px; letter-spacing: 0.16em; color: rgba(161, 161, 170, 0.7); }
+.title-boot { position: absolute; left: 40px; bottom: 32px; display: flex; flex-direction: column; gap: 3px; font-size: 9px; letter-spacing: 0.14em; color: rgba(161, 161, 170, 0.45); pointer-events: none; }
 .title-boot li { display: flex; gap: 10px; opacity: 0; }
 .title-boot li::before { content: '>'; color: #22d3ee; }
 .title-boot li span { min-width: 21ch; }
@@ -852,8 +873,8 @@ button:not(:disabled):active { scale: 0.97; }
 
 @media (max-width: 640px) {
     .title-readout { top: 22px; right: 26px; }
-    .title-boot { left: 26px; bottom: 30px; font-size: 9px; }
-    .title-boot li span { min-width: 19ch; }
+    /* En móvil es ruido de ambientación: se quita para no competir con el menú */
+    .title-boot { display: none; }
     .title-frame b { width: 20px; height: 20px; }
     .title-frame b:nth-child(1), .title-frame b:nth-child(2) { top: 12px; }
     .title-frame b:nth-child(3), .title-frame b:nth-child(4) { bottom: 12px; }

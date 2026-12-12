@@ -8,6 +8,7 @@ import { bus } from '../core/Bus.js';
 import { applyTraits } from '../services/EntityService.js';
 import { analyzeSubjectProbability } from '../utils/scannerUtils.js';
 import { narrativeFlags } from './NarrativeFlags.js';
+import { isCoachActive } from './TutorialController.js';
 
 // Por defecto una respuesta del operador cierra las alternativas: si no, se podía negar algo y
 // acto seguido concederlo. Sólo las charlas de pura indagación marcan `exclusive: false`.
@@ -54,7 +55,9 @@ class DialogueEngine {
         // El diálogo se elige al llegar el sujeto: si lo convierte en otro personaje, entra ya con su cara
         bus.on('SUBJECT_PREPARE', (subject) => {
             this.reserved = null;
-            const dialogue = this.pickCameo(subject) || this.pickDialogue(subject);
+            // Durante la inducción los dos primeros sujetos son corrientes: un personaje de la
+            // historia entraba hablando, tapaba la guía y el tutorial pedía escanear a Kael.
+            const dialogue = this.pickCameo(subject) || (isCoachActive() ? null : this.pickDialogue(subject));
             if (!dialogue) return;
             if (dialogue.npcTraits) {
                 applyTraits(subject, dialogue.npcTraits);
@@ -162,7 +165,9 @@ class DialogueEngine {
         if (this.dialogues.length === 0) return null;
 
         const currentStep = state.currentStep || 1;
-        const eligible = this.dialogues.filter(d => !d.cameo && allowed(d) && fitsEntity(d, entity));
+        const coach = isCoachActive();
+        const eligible = this.dialogues.filter(d => !d.cameo && allowed(d) && fitsEntity(d, entity)
+            && !(coach && (d.priority || d.npcTraits)));
         if (eligible.length === 0) return null;
 
         // 1. Filtrar diálogos por el paso actual (minStep/maxStep)

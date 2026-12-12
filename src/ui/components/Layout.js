@@ -312,6 +312,19 @@ export const Layout = () => {
         failed: isGameOver && !isEnding
     };
 
+    // El informe se vacía cuando la pantalla de muerte ya se desvaneció (1.5s):
+    // vaciarlo al pulsar el botón hacía que cabecera y cifras cambiaran durante el fundido.
+    useEffect(() => {
+        if (isGameOver || !deathReason) return;
+        const timer = setTimeout(() => {
+            setDeathReason(null);
+            setDeathDetails(null);
+            setDeathStats(null);
+            setDeathHeader(null);
+        }, 1600);
+        return () => clearTimeout(timer);
+    }, [isGameOver, deathReason]);
+
     // Capturar el rango final para evitar parpadeo al reiniciar el nivel
     useEffect(() => {
         if (isGameOver) {
@@ -519,10 +532,6 @@ export const Layout = () => {
                     <div className="flex flex-wrap justify-center gap-3 sm:gap-6 mt-4">
                         <button 
                             onClick=${() => {
-            setDeathReason(null);
-            setDeathDetails(null);
-            setDeathStats(null);
-            setDeathHeader(null);
             if (isEnding) {
                 // Repetir el juicio final en vez de reproducir un epílogo ya visto
                 gameSequencer.jumpToStep(11);
@@ -538,10 +547,6 @@ export const Layout = () => {
                         </button>
                         <button 
                             onClick=${() => {
-            setDeathReason(null);
-            setDeathDetails(null);
-            setDeathStats(null);
-            setDeathHeader(null);
             bus.emit('SYSTEM_FORCE_RESET');
             state.resetState();
         }}

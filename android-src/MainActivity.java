@@ -18,6 +18,9 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Ignora el tamaño de fuente del sistema (MIUI lo sube por defecto): el WebView
+        // escalaba el texto y la interfaz salía gigante y recortada en el Xiaomi.
+        if (getBridge() != null) getBridge().getWebView().getSettings().setTextZoom(100);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();

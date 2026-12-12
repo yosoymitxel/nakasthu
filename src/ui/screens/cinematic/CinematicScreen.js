@@ -20,6 +20,28 @@ import { Icon } from '../../shared/Icon.js';
 const { useState, useEffect, useLayoutEffect, useRef, memo } = React;
 
 const PAUSE = '¦';
+
+// Las réplicas (líneas que empiezan por «—») salen con la cara y el nombre de quien habla
+// (`who` de la página, en orden): con solo guiones no se sabía quién decía qué.
+const renderLines = (typed, who = [], caret = null) => {
+    let k = 0;
+    const lines = typed.split('\n');
+    return lines.map((line, i) => {
+        const tail = i === lines.length - 1 ? caret : null;
+        if (!line.startsWith('—')) return html`<span key=${i} className="cine-line">${line}${tail}</span>`;
+        const name = who[k++];
+        if (!name) return html`<span key=${i} className="cine-line">${line}${tail}</span>`;
+        return html`
+            <span key=${i} className="cine-say">
+                <${PixelPortrait} seed=${name.toUpperCase()} className="cine-say-face" />
+                <span className="cine-say-body">
+                    <span className="cine-say-name">${name}</span>
+                    <span className="cine-say-line">${line.slice(1)}${tail}</span>
+                </span>
+            </span>
+        `;
+    });
+};
 // Lo que dura el fundido a negro de Backdrop3D: la frase entra sobre la imagen nueva, no sobre la vieja.
 const CUT_MS = 650;
 const LEAVE_MS = 450;
@@ -91,6 +113,16 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
         setTimeout(finish, LEAVE_MS);
     };
 
+    // «Saltar todo»: fuera la secuencia entera, con el mismo fundido que al terminar
+    const skipAll = (e) => {
+        e.stopPropagation();
+        if (leaving) return;
+        clearTimeout(typing.current);
+        setLeaving(true);
+        state.cineShot = null;
+        setTimeout(finish, LEAVE_MS);
+    };
+
     // Páginas sin botón: pasan solas
     useEffect(() => {
         if (!done || !current.auto) return;
@@ -134,14 +166,17 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
 
             <div className="cine-bar cine-bottom">
                 <p className=${`cine-text ${current.corrupt ? 'cine-corrupt' : ''}`}>
-                    ${content.slice(0, shown)}${!done && html`<span className="cine-caret"></span>`}
+                    ${renderLines(content.slice(0, shown), current.who, !done && html`<span className="cine-caret"></span>`)}
                 </p>
                 ${current.echo && done && html`<p className="cine-echo">${current.echo}</p>`}
-                ${current.auto ? html`<span className="cine-next-gap"></span>` : html`
-                    <button className=${`cine-next ${done ? 'on' : ''}`}>
-                        ${done ? html`<span>${last ? 'Continuar' : 'Siguiente'} <${Icon} name="chevron-right" /></span>` : html`<span>Saltar <${Icon} name="next" /></span>`}
-                    </button>
-                `}
+                <div className="cine-actions">
+                    ${current.auto ? html`<span className="cine-next-gap"></span>` : html`
+                        <button className=${`cine-next ${done ? 'on' : ''}`}>
+                            ${done ? html`<span>${last ? 'Continuar' : 'Siguiente'} <${Icon} name="chevron-right" /></span>` : html`<span>Saltar <${Icon} name="next" /></span>`}
+                        </button>
+                    `}
+                    ${!last && !config.meta?.endings && html`<button className="cine-skip-all" onClick=${skipAll}>Saltar todo</button>`}
+                </div>
             </div>
         </div>
     `;

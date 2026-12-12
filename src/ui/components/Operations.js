@@ -221,7 +221,20 @@ export const Operations = () => {
         if (isTyping) return;
         const option = activeDialogue?.options[index];
         if (option?.used) return; // No permitir repetir la misma pregunta
+        setPeek(null);
         dialogueEngine.selectOption(index);
+    };
+
+    // En táctil no hay hover: si la opción sale cortada, el primer toque la muestra entera
+    // encima de la fila y el segundo la elige.
+    const [peek, setPeek] = useState(null);
+    useEffect(() => setPeek(null), [activeDialogue]);
+    const tapOption = (index, e) => {
+        const label = e.currentTarget.querySelector('.opt-label');
+        const cut = label && label.scrollHeight > label.clientHeight + 1;
+        const touch = window.matchMedia?.('(hover: none)').matches;
+        if (touch && cut && peek !== index) return setPeek(index);
+        handleOptionSelect(index);
     };
 
     const handleAction = (type) => {
@@ -331,13 +344,13 @@ export const Operations = () => {
                 <div className=${`ops-quota w-1/3 min-w-0 h-full flex flex-col justify-around px-3 py-2 relative overflow-hidden ${isSectarian ? 'bg-purple-950/40 shadow-[inset_0_0_20px_rgba(168,85,247,0.1)]' : 'bg-black/60'}`}>
                     <!-- Detalle de fondo para cuota -->
                     <div className=${`absolute inset-0 pointer-events-none ${isSectarian ? 'bg-[radial-gradient(rgba(168,85,247,0.05)_1px,transparent_1px)] bg-[size:10px_10px]' : 'bg-[radial-gradient(#ffffff05_1px,transparent_1px)] bg-[size:8px_8px]'}`}></div>
-                    <div className="flex flex-col items-center">
-                        <span className="text-[12px] text-zinc-400 uppercase tracking-widest font-bold mb-1">
+                    <div className="flex items-baseline justify-center gap-2 min-w-0">
+                        <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-bold truncate">
                             ${labels.quotaLabel}
                         </span>
                         <div className="flex items-center gap-3">
                             ${isSectarian && html`<span className="text-purple-900/60 text-xl"><${Icon} name="moon-stars" /></span>`}
-                            <span className=${`text-2xl font-black font-mono ${isSectarian ? 'text-purple-500/80 [text-shadow:0_0_10px_rgba(168,85,247,0.3)]' : 'text-emerald-600/70'}`}>
+                            <span className=${`text-xl font-black font-mono whitespace-nowrap ${isSectarian ? 'text-purple-500/80 [text-shadow:0_0_10px_rgba(168,85,247,0.3)]' : 'text-emerald-600/70'}`}>
                                 <span key=${processedCount} className="feel-pop">${processedCount}</span> / ${finiteQuota ? quota : '∞'}
                             </span>
                             ${isSectarian && html`<span className="text-purple-900/60 text-xl"><${Icon} name="moon-stars" /></span>`}
@@ -363,10 +376,11 @@ export const Operations = () => {
                             ></div>
                         </div>
                     `}
-                    <${VerdictLogButton} step=${currentStep} />
-                    <div className="flex justify-center">
-                        <span className=${`text-[12px] max-[820px]:text-[10px] font-bold font-mono uppercase whitespace-nowrap ${judgmentErrors >= (maxErrors || 3) - 1 ? 'text-red-500 animate-pulse' : (isSectarian ? 'text-purple-900/60' : 'text-zinc-600')}`}>
-                            ${labels.errorLabel}: ${judgmentErrors} / ${maxErrors || 3}
+                    <!-- Registro y fallos en una fila: apilados no cabían en los 80 px del panel -->
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="min-w-0 flex-1"><${VerdictLogButton} step=${currentStep} /></div>
+                        <span className=${`flex-none text-[11px] max-[820px]:text-[10px] font-bold font-mono uppercase whitespace-nowrap ${judgmentErrors >= (maxErrors || 3) - 1 ? 'text-red-500 animate-pulse' : (isSectarian ? 'text-purple-900/60' : 'text-zinc-600')}`}>
+                            ${labels.errorLabel}: ${judgmentErrors}/${maxErrors || 3}
                         </span>
                     </div>
                 </div>
@@ -390,14 +404,20 @@ export const Operations = () => {
             <!-- SECCIÓN INFERIOR: ACTION MATRIX -->
             <div className="flex-none border-t border-zinc-800/80 bg-black/40 relative">
                 <!-- DIALOGUE OPTIONS -->
-                <div className="h-[72px] flex p-1 gap-1 border-b border-zinc-800/30 bg-zinc-950/20">
+                <div className="h-[72px] flex p-1 gap-1 border-b border-zinc-800/30 bg-zinc-950/20 relative">
+                    ${activeDialogue && peek != null && activeDialogue.options[peek] && html`
+                        <div className="opt-peek" role="tooltip" onClick=${() => setPeek(null)}>
+                            <p>${activeDialogue.options[peek].text.replace(/\*/g, '').trim()}</p>
+                            <span>Toca la opción otra vez para elegirla</span>
+                        </div>
+                    `}
                     ${activeDialogue ? html`
                         <div className="flex w-full gap-1">
                             <div className="flex-[4] min-w-0 flex gap-1">
                                 ${activeDialogue.options.map((opt, idx) => html`
                                     <button 
                                         key=${idx}
-                                        onClick=${() => handleOptionSelect(idx)}
+                                        onClick=${(e) => tapOption(idx, e)}
                                         disabled=${isTyping || opt.used}
                                         className=${`flex-1 min-w-0 border text-[11px] transition-all uppercase tracking-tighter font-bold p-1 leading-tight flex flex-col justify-center items-center text-center relative group overflow-hidden
                                             ${opt.used
@@ -406,7 +426,7 @@ export const Operations = () => {
                                             ? 'border-purple-500/30 bg-purple-950/10 hover:bg-purple-500/20 text-purple-500/80 hover:text-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.05)]'
                                                     : 'border-cyan-500/30 bg-cyan-950/10 hover:bg-cyan-500/20 text-cyan-500/80 hover:text-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.05)]')}`}
                                     >
-                                        <span title=${opt.text.replace(/\*/g, '')} className=${`line-clamp-2 relative z-10 ${opt.text.trim().startsWith('*') ? 'italic normal-case font-normal' : ''}`}>${opt.text.replace(/\*/g, '').trim()}</span>
+                                        <span title=${opt.text.replace(/\*/g, '')} className=${`opt-label line-clamp-2 relative z-10 ${opt.text.trim().startsWith('*') ? 'italic normal-case font-normal' : ''}`}>${opt.text.replace(/\*/g, '').trim()}</span>
                                         <div className="text-[9px] text-zinc-500 mt-1 relative z-10 font-mono">
                                             ${labels.statLabels.energy}: ${opt.energyCost} | ${labels.statLabels.stability}: ${opt.stabilityImpact}
                                         </div>
@@ -422,7 +442,7 @@ export const Operations = () => {
                                         ? 'border-red-900/50 bg-red-950/20 hover:bg-red-900/40 text-red-500'
                                         : 'border-red-500/30 bg-red-950/10 hover:bg-red-500/20 text-red-500/70 hover:text-red-400'}`}
                             >
-                                ${labels.interrogateEnd}
+                                <span className="block break-words">${labels.interrogateEnd}</span>
                             </button>
                         </div>
                     ` : html`

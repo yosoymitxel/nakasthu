@@ -51,7 +51,13 @@ const SHOTS = {
     // Intermedias: `flash` destella y borra a la exploradora, `vanish` apaga gente, `crowd`/`tarima`/`altar` muestran su grupo
     touch: { from: [-1, 1.6, 34], to: [-0.6, 1.9, 33], look: [0, 4, 26], dur: 12, tint: 0xffffff, flash: true, place: 'zhyr' },
     vanish: { from: [CITY[0] + 10, 6, CITY[1] + 14], to: [CITY[0] + 6, 4, CITY[1] + 8], look: [CITY[0], 1, CITY[1]], dur: 16, tint: 0x64748b, vanish: true, sky: 0x0a0c12 },
-    riotCrowd: { from: [CITY[0] - 3, 3.2, CITY[1] + 16], to: [CITY[0] - 1, 2.6, CITY[1] + 12], look: [CITY[0], 1.2, CITY[1] - 2], dur: 16, tint: 0xef4444, crowd: true, sky: 0x1a0806 },
+    riotCrowd: { from: [CITY[0] - 3, 3.2, CITY[1] + 16], to: [CITY[0] - 1, 2.6, CITY[1] + 12], look: [CITY[0], 1.2, CITY[1] - 2], dur: 16, tint: 0xef4444, crowd: true, signs: 0, sky: 0x1a0806 },
+    // Ovid con el megáfono: a la altura de la primera fila, entre pancartas
+    riotOvid: { from: [CITY[0] + 2.2, 1.5, CITY[1] + 9], to: [CITY[0] + 1.4, 1.7, CITY[1] + 7.6], look: [CITY[0] + 0.4, 2, CITY[1] + 3], dur: 14, tint: 0xef4444, crowd: true, signs: 0, sky: 0x1a0806 },
+    // La emisión vuelve con otro plano: la plaza entera desde una azotea
+    riotWide: { from: [CITY[0] + 15, 8, CITY[1] + 15], to: [CITY[0] + 12, 6.5, CITY[1] + 11], look: [CITY[0], 0.8, CITY[1]], dur: 18, tint: 0xf97316, crowd: true, signs: 0, sky: 0x140604 },
+    // Otra plaza, otra ciudad: de noche, luz fría y pancartas propias
+    riotOther: { from: [CITY[0] - 4, 2.8, CITY[1] - 16], to: [CITY[0] - 2, 2.4, CITY[1] - 12], look: [CITY[0], 1.6, CITY[1] + 2], dur: 16, tint: 0x60a5fa, crowd: true, signs: 1, flip: true, fire: 0x7dd3fc, sky: 0x060a18 },
     // Cámara de vigilancia: la misma plaza desde arriba
     surveil: { from: [CITY[0] + 2, 17, CITY[1] + 8], to: [CITY[0] + 1.5, 16.5, CITY[1] + 7], look: [CITY[0], 0, CITY[1]], dur: 14, tint: 0xef4444, crowd: true, sky: 0x1a0806 },
     tarima: { from: [STAGE[0] + 3, 4.5, STAGE[1] + 17], to: [STAGE[0] + 1.5, 3.8, STAGE[1] + 13], look: [STAGE[0], 2, STAGE[1]], dur: 18, tint: 0x9333ea, tarima: true, sky: 0x0e0614 },
@@ -247,6 +253,42 @@ export const Backdrop3D = ({ dim = false, sect = false, shot = null }) => {
                 plaza.add(l);
                 return l;
             });
+            // Pancartas: dos juegos de lemas (`signs` del plano) para que cada plaza se lea distinta
+            const SIGNS = [
+                ['¿DÓNDE ESTÁN?', 'NO SON DATOS', 'TESSA FERRER', 'RESPUESTAS', 'VUELVAN', '7 SEMANAS'],
+                ['NO SON DATOS', 'KANATSIA PREGUNTA', '¿Y LOS NUESTROS?', 'BLOQUE 23', 'NOMBRES', 'NI UNO MÁS']
+            ];
+            const signTexture = (text) => {
+                const c = document.createElement('canvas');
+                c.width = 128; c.height = 64;
+                const g = c.getContext('2d');
+                g.fillStyle = '#ece4cf'; g.fillRect(0, 0, 128, 64);
+                g.fillStyle = '#1c1917';
+                g.textAlign = 'center'; g.textBaseline = 'middle';
+                const words = text.split(' ');
+                const lines = text.length > 11 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [text];
+                g.font = `bold ${lines.length > 1 ? 20 : 24}px sans-serif`;
+                lines.forEach((l, n) => g.fillText(l, 64, lines.length > 1 ? 20 + n * 24 : 32, 120));
+                const tex = new THREE.CanvasTexture(c);
+                tex.magFilter = THREE.NearestFilter;
+                return tex;
+            };
+            const poleMat = new THREE.MeshLambertMaterial({ color: 0x3b2f24 });
+            const signs = SIGNS[0].map((_, i) => {
+                const sign = new THREE.Group();
+                const pole = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.4, 0.06), poleMat);
+                pole.position.y = 1.2;
+                const mats = SIGNS.map(set => new THREE.MeshBasicMaterial({ map: signTexture(set[i]), side: THREE.DoubleSide }));
+                const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), mats[0]);
+                board.position.y = 2.55;
+                sign.add(pole, board);
+                const c = citizens[(i * 4 + 1) % citizens.length].position;
+                sign.position.set(c.x + 0.25, 0, c.z + 0.1);
+                sign.rotation.y = Math.sin(i * 2.1) * 0.25;
+                sign.userData = { board, mats };
+                plaza.add(sign);
+                return sign;
+            });
             plaza.position.set(CITY[0], 0, CITY[1]);
             scene.add(plaza);
 
@@ -406,7 +448,15 @@ export const Backdrop3D = ({ dim = false, sect = false, shot = null }) => {
                 ringLight.intensity = s?.closing ? 40 * (1 - k) : 40;
                 plaza.visible = !!(s?.vanish || s?.crowd);
                 citizens.forEach((m, i) => { m.visible = !s?.vanish || i / citizens.length > k * 0.9 || i % 3 === 0; });
-                fires.forEach((l, i) => { l.visible = !!s?.crowd; l.intensity = 24 + Math.sin(t * 0.02 + i * 3) * 10; });
+                fires.forEach((l, i) => { l.visible = !!s?.crowd; l.intensity = 24 + Math.sin(t * 0.02 + i * 3) * 10; l.color.setHex(s?.fire ?? 0xff5a1f); });
+                // Otra plaza: el mismo grupo girado media vuelta (la cámara entra por el otro lado) y sus lemas
+                plaza.rotation.y = s?.flip ? Math.PI : 0;
+                signs.forEach(g => {
+                    g.visible = !!s?.crowd;
+                    const m = g.userData.mats[s?.signs ?? 0];
+                    if (g.userData.board.material !== m) g.userData.board.material = m;
+                    g.rotation.z = Math.sin(t * 0.0015 + g.position.x) * 0.06;
+                });
                 stage.visible = !!s?.tarima;
                 shrine.visible = !!s?.altar;
                 shard.rotation.y += dt * 0.0006;
