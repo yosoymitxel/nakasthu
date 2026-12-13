@@ -96,7 +96,7 @@ export const Analytics = memo(() => {
                 const scanName = bioLabels.scans[data.type.id] || data.type.name;
                 const dataString = isSectarian 
                     ? `† AUSPICIO: ${scanName} | MANIFESTACIÓN: [${detail}] | PUREZA: ${100 - (newProb || 0)}%`
-                    : `> SCAN: ${scanName} | RESULT: [${detail}] | PROB: ${newProb || '??'}%`;
+                    : `> SCAN: ${scanName} | RESULT: [${detail}] | PROB: ${newProb ?? '??'}%`;
 
                 // Añadir decoración ritual a las líneas del sectario
                 const lineText = isSectarian ? `† ${dataString}` : dataString;

@@ -155,10 +155,10 @@ export const PATH_CONFIGS = {
             linkActive: 'ENLACE_ACTIVO',
             statusLabel: 'ESTADO',
             results: {
-                BIOMETRIC: 'Firma Biométrica: {val}',
-                NEURAL: 'Sincronía Neural: {val}%',
-                THERMAL: 'Firma Térmica: {val}°C',
-                NAKARA: 'Profundidad Nakara: {val}',
+                BIOMETRIC: 'Temperatura: {val} °C · alerta desde 38',
+                NEURAL: 'Sincronía neural: {val} % · alerta bajo 50',
+                THERMAL: 'Firma térmica: {val} · alerta sobre 60',
+                NAKARA: 'Profundidad Nakara: {val} m · alerta sobre 60',
                 RESONANCE: 'Frecuencia de Resonancia: {val}Hz',
                 DEFAULT: 'Dato capturado: {val}'
             },

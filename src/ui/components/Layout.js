@@ -507,7 +507,7 @@ export const Layout = () => {
                             </div>
                             <div className="flex flex-col items-center p-3 bg-zinc-900/40 border border-zinc-800/30">
                                 <span className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1">Energía Final</span>
-                                <span className="text-xl font-bold text-amber-400">${reportStats.energy}%</span>
+                                <span className="text-xl font-bold text-amber-400">${Math.round(reportStats.energy)}%</span>
                             </div>
                             <div className="flex flex-col items-center p-3 bg-zinc-900/40 border border-zinc-800/30">
                                 <span className="text-[10px] text-zinc-500 uppercase tracking-widest mb-1">Estabilidad Final</span>
