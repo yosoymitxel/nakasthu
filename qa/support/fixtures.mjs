@@ -174,8 +174,16 @@ export async function startOperations(page) {
     const briefing = page.locator('.game-modal-overlay');
     await expect(briefing).toBeVisible();
     const btn = briefing.getByRole('button', { name: /RECIBIENDO TRANSMISIÓN|INICIAR OPERACIONES/ });
-    if ((await btn.textContent().catch(() => '')).trim() !== 'INICIAR OPERACIONES') await btn.click();
-    await briefing.getByRole('button', { name: 'INICIAR OPERACIONES' }).click();
+    if ((await btn.textContent().catch(() => '')).trim() !== 'INICIAR OPERACIONES') {
+        await btn.click();
+        const startButton = briefing.getByRole('button', { name: 'INICIAR OPERACIONES' });
+        // El primer clic completa la transmisión y activa una protección de 400 ms contra el doble toque.
+        await expect(startButton).toBeVisible();
+        await page.waitForTimeout(450);
+        await startButton.click();
+    } else {
+        await btn.click();
+    }
     await expect(briefing).toBeHidden();
     await regularSubject(page);
 }
