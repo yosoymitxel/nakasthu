@@ -122,6 +122,7 @@ export const SubjectCard = ({ subject, onClose }) => {
     const labels = PATH_CONFIGS[storyPath].bioscan;
     const morph = morphFor(subject.species, subject.id, subject.type);
     const done = subject.scannedTypes || [];
+    const neuralKnown = done.includes('NEURAL');
     const loreChar = (subject.isLoreCore ? subject.loreCore : findLoreCharacter(subject.id, subject.name)) || null;
 
     return html`
@@ -147,8 +148,8 @@ export const SubjectCard = ({ subject, onClose }) => {
                     <div className="sc-line"><span>Interrogado</span><b>${subject.hasBeenInterrogated ? 'sí' : 'no'}</b></div>
                     <div className="sc-meter" aria-label="Sincronía neural">
                         <span>Sincronía</span>
-                        <i><em style=${{ width: `${subject.scannedData.neuralSync}%` }}></em></i>
-                        <b>${subject.scannedData.neuralSync}%</b>
+                        <i><em style=${{ width: `${neuralKnown ? subject.scannedData.neuralSync : 0}%` }}></em></i>
+                        <b>${neuralKnown ? `${subject.scannedData.neuralSync}%` : 'sin escanear'}</b>
                     </div>
                 </div>
             </div>

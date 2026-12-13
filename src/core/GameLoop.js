@@ -97,6 +97,8 @@ class GameLoop {
     checkEmergencies() {
         // No hay emergencias durante diálogos o cinemáticas
         if (state.isModalOpen || state.activeDialogue) return;
+        // La guía del primer turno ya trae su propia avería enseñada: sin sorpresas al azar encima
+        if (isCoachActive()) return;
         // Con la cuota cumplida solo queda cerrar el turno: una avería nueva lo bloquearía
         if (!STEPS_CONFIG[state.currentStep]?.meta?.infinite && state.processedCount >= state.quota) return;
 
@@ -197,7 +199,9 @@ class GameLoop {
         // 5. Drenaje de vitales
         // Paso 6, «La Urgencia»: `timeMultiplier` acelera el gasto
         const urgency = STEPS_CONFIG[state.currentStep]?.meta?.timeMultiplier || 1;
-        const energyDrain = (state.mode === 'ECLIPSE' ? CONFIG.ENERGY.ECLIPSE_DRAIN : CONFIG.ENERGY.TICK_DRAIN) * urgency;
+        // Primer turno guiado: gasto a la mitad para aprender sin reloj encima
+        const coachEase = isCoachActive() ? 0.5 : 1;
+        const energyDrain = (state.mode === 'ECLIPSE' ? CONFIG.ENERGY.ECLIPSE_DRAIN : CONFIG.ENERGY.TICK_DRAIN) * urgency * coachEase;
         state.energy = Math.max(0, state.energy - energyDrain);
         state.turnSeconds = (state.turnSeconds || 0) + this.tickRate / 1000;
 

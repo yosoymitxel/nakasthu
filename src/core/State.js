@@ -228,6 +228,8 @@ const stateManager = {
     }
 };
 
+const VITALS = new Set(['energy', 'stability', 'oxygen']);
+
 export const state = new Proxy(stateManager, {
     set(target, property, value) {
         // Guardar estado previo antes de cambiar gameStatus
@@ -238,6 +240,12 @@ export const state = new Proxy(stateManager, {
         // Regla: Energía, Estabilidad y Ciclo Orbital se guardan con precisión decimal
         // pero la UI los mostrará redondeados (Fase 18/Revisión Balance)
         let processedValue = value;
+        // Vitales siempre 0-100 y numéricos: un NaN o un valor fuera de rango (bug o consola) rompía barras y fin de turno
+        if (VITALS.has(property)) {
+            const n = Number(value);
+            if (!Number.isFinite(n)) return true;
+            processedValue = Math.min(100, Math.max(0, n));
+        }
 
         if (target[property] !== processedValue) {
             target[property] = processedValue;

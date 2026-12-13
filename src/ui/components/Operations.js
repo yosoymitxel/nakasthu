@@ -70,6 +70,9 @@ export const Operations = () => {
         const onKey = (e) => {
             if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
             if (state.isModalOpen || state.isPaused || document.querySelector('.modal-overlay, .game-modal-overlay')) return;
+            // En pantalla estrecha solo con Mando a la vista: no se sentencia a ciegas desde otra pestaña
+            const tabs = document.querySelector('.mobile-tabs');
+            if (tabs && getComputedStyle(tabs).display !== 'none' && document.querySelector('.main-layout-grid')?.dataset.tab !== 'mando') return;
             keyActions.current[e.key.toLowerCase()]?.();
         };
         window.addEventListener('keydown', onKey);
@@ -261,6 +264,9 @@ export const Operations = () => {
         if (isTutorialActive) {
             console.log(`[OPERATIONS] handleAction - tutorialStep: ${tutorialStep}, isScanComplete: ${isScanComplete}, override: ${isTutorialOverride}`);
         }
+
+        // Con un escaneo en curso no se sentencia: su lectura todavía puede cambiar la decisión
+        if ((type === 'AUTHORIZE' || type === 'SACRIFICE') && state.activeScan) return;
 
         if (isTyping || (!isScanComplete && !isTutorialOverride)) {
             if (isTutorialActive && !isTutorialOverride) {

@@ -96,6 +96,7 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
         return () => clearTimeout(typing.current);
     }, [page, raw, !!Play]);
 
+    const completedAt = useRef(0);
     const finish = () => {
         // Tras el FIN del epílogo se vuelve al inicio, sin pantalla de balance
         if (current.black && !current.clock && last && config.meta?.endings) { bus.emit('SYSTEM_FORCE_RESET'); return state.resetState(); }
@@ -106,7 +107,9 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
     // Un toque completa el texto; el siguiente pasa de página o, al final, funde a negro y avanza
     const advance = () => {
         if (leaving || Play) return;
-        if (!done) { clearTimeout(typing.current); return setCursor({ page, shown: content.length }); }
+        if (!done) { clearTimeout(typing.current); completedAt.current = Date.now(); return setCursor({ page, shown: content.length }); }
+        // Doble toque: el que completa el texto no debe pasar también la página sin dejarla leer
+        if (Date.now() - completedAt.current < 350) return;
         if (!last) return setCursor({ page: page + 1, shown: 0 });
         setLeaving(true);
         state.cineShot = null;

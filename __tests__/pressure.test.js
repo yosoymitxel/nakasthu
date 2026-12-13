@@ -104,11 +104,34 @@ describe('Paso 6: la urgencia gasta más', () => {
         state.energy = 100;
         gameLoop.tick();
         expect(state.energy).toBeCloseTo(100 - CONFIG.ENERGY.TICK_DRAIN * STEPS_CONFIG[6].meta.timeMultiplier);
-        state.currentStep = 4;
+        state.currentStep = 5;
         state.energy = 100;
         gameLoop.tick();
         expect(state.energy).toBeCloseTo(100 - CONFIG.ENERGY.TICK_DRAIN);
         expect(state.turnSeconds).toBe(2);
+    });
+
+    it('la guía del primer turno gasta la mitad y no arranca el eclipse', () => {
+        localStorage.removeItem('nakasthu_coach_done');
+        localStorage.removeItem('nakasthu_skip_tutorials');
+        state.gameStatus = 'PLAYING';
+        state.isModalOpen = false;
+        state.currentStep = 4;
+        state.energy = 100;
+        const cycle = state.orbitalCycle;
+        gameLoop.tick();
+        expect(state.energy).toBeCloseTo(100 - CONFIG.ENERGY.TICK_DRAIN * 0.5);
+        expect(state.orbitalCycle).toBe(cycle);
+    });
+
+    it('los vitales no aceptan valores imposibles', () => {
+        state.energy = 50;
+        state.energy = NaN;
+        expect(state.energy).toBe(50);
+        state.energy = 999;
+        expect(state.energy).toBe(100);
+        state.stability = -20;
+        expect(state.stability).toBe(0);
     });
 });
 
