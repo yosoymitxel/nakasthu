@@ -161,7 +161,7 @@ export const BioScan = () => {
 
             <footer className="mt-auto pt-1 border-t-[0.5px] border-zinc-800 flex justify-between items-center text-[10px] whitespace-nowrap font-mono text-zinc-400 uppercase tracking-widest relative z-10">
                 <span className="text-zinc-600">${isSectarian ? html`<span><${Icon} name="moon-stars" tone="sect" /> dogma</span>` : html`<span><${Icon} name="zap" tone="energy" /> coste</span>`}</span>
-                <span>${isSectarian ? 'SINTONÍA' : 'SYNC'}: ${Math.floor(resonanceSync)}%</span>
+                <span>${isSectarian ? 'SINTONÍA' : 'RESONANCIA'}: ${Math.floor(resonanceSync)}%</span>
             </footer>
         </div>
     `;

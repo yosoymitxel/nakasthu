@@ -262,7 +262,7 @@ export const CONFIG = {
                     },
                     results: {
                         BIOMETRIC: 'TEMP: {val}°C',
-                        NEURAL: 'SYNC: {val}%',
+                        NEURAL: 'NEURAL: {val}%',
                         THERMAL: 'HEAT_SIG: {val}λ',
                         NAKARA: 'VOID_DEPTH: {val}m',
                         RESONANCE: 'FREQ: {val}Hz',

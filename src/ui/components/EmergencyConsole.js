@@ -11,6 +11,7 @@ import { CONFIG } from '../../data/gameConfig.js';
 import { PATH_CONFIGS } from '../../data/pathConfigs.js';
 
 import { Icon } from '../shared/Icon.js';
+import { isCoachActive } from '../../systems/TutorialController.js';
 const { useState, useEffect, useRef, useMemo } = React;
 
 /**
@@ -175,7 +176,7 @@ const ResonanceModule = ({ isActive, storyPath }) => {
                         ${config.name}
                     </span>
                     <span className=${`text-[10px] font-mono font-bold ${resonanceSync > 85 ? 'text-emerald-500' : (primary === 'purple' ? 'text-purple-400' : 'text-cyan-400')}`}>
-                        SYNC: ${Math.floor(resonanceSync)}%
+                        RESONANCIA: ${Math.floor(resonanceSync)}%
                     </span>
                 </div>
 
@@ -238,19 +239,37 @@ const OxygenModule = ({ isActive, storyPath }) => {
     const [sequence, setSequence] = useState([]);
     const [userInput, setUserInput] = useState([]);
     const [wrong, setWrong] = useState(0);
+    // Fuera del tutorial guiado es de memoria: la secuencia se muestra una vez y luego se oculta.
+    const [preview, setPreview] = useState(-1);
+    const [guided, setGuided] = useState(true);
+    const timers = useRef([]);
+    const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+    useEffect(() => clearTimers, []);
     useEffect(() => { if (isActive && sequence.length === 0) startMinigame(); }, [isActive]);
+
+    const playPreview = (seq) => {
+        clearTimers();
+        seq.forEach((_, i) => timers.current.push(setTimeout(() => setPreview(i), 300 + i * 500)));
+        timers.current.push(setTimeout(() => setPreview(-1), 300 + seq.length * 500));
+        setPreview(-2); // -2: preparando, entradas bloqueadas
+    };
 
     const startMinigame = () => {
         const newSeq = [1, 2, 3, 4];
         for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [newSeq[i], newSeq[j]] = [newSeq[j], newSeq[i]]; }
+        const isGuided = isCoachActive();
+        setGuided(isGuided);
         setSequence(newSeq);
         setUserInput([]);
+        if (!isGuided) playPreview(newSeq);
         
         bus.emit('TERMINAL_PRINT', { text: config.alert, type: 'SYSTEM' });
     };
 
     const handlePress = (num) => {
-        if (!forceActive || sequence.length === 0) return;
+        if (!forceActive || sequence.length === 0 || preview !== -1) return;
+        // Repetir una válvula ya acertada no cuenta como fallo
+        if (userInput.includes(num)) return;
         
         const nextInput = [...userInput, num];
         setUserInput(nextInput);
@@ -260,7 +279,8 @@ const OxygenModule = ({ isActive, storyPath }) => {
             bus.emit('TERMINAL_PRINT', { text: errorText, type: 'ERROR' });
             setUserInput([]);
             setWrong(num);
-            setTimeout(() => setWrong(0), 350);
+            setTimeout(() => setWrong(0), 700);
+            if (!guided) timers.current.push(setTimeout(() => playPreview(sequence), 700));
             return;
         }
 
@@ -315,6 +335,10 @@ const OxygenModule = ({ isActive, storyPath }) => {
             <div className="em-seq relative z-10" aria-label="Orden de la secuencia">
                 ${sequence.length === 0
                     ? html`<span className="em-seq-hint">${config.action} <${Icon} name="chevron-right" /></span>`
+                    : wrong
+                    ? html`<span className="em-seq-hint em-seq-error">ORDEN INCORRECTO: MIRE DE NUEVO</span>`
+                    : preview !== -1
+                    ? html`<span className="em-seq-hint">MEMORICE EL ORDEN…</span>`
                     : sequence.map((n, i) => html`
                         <span key=${i} className=${`em-seq-step ${i < userInput.length ? 'ok' : i === userInput.length ? 'next' : ''}`}>${i < userInput.length ? html`<${Icon} name="check" />` : i + 1}</span>
                     `)}
@@ -324,7 +348,8 @@ const OxygenModule = ({ isActive, storyPath }) => {
                 ${[1, 2, 3, 4].map(num => {
                     const isPressed = userInput.includes(num);
                     const order = sequence.indexOf(num) + 1;
-                    const isNext = order > 0 && order === userInput.length + 1;
+                    const isNext = guided && order > 0 && order === userInput.length + 1;
+                    const isShown = preview >= 0 && sequence[preview] === num;
                     const label = symbols[num - 1];
                     
 
@@ -334,7 +359,7 @@ const OxygenModule = ({ isActive, storyPath }) => {
                             onClick=${() => handlePress(num)}
                             className=${`border font-mono text-[9px] transition-all flex items-center justify-center overflow-hidden
                                 ${isPressed ? buttonActiveColorClass : buttonIdleColorClass}
-                                ${isNext ? 'em-next' : ''} ${wrong === num ? 'em-wrong' : ''}
+                                ${isNext || isShown ? 'em-next' : ''} ${wrong === num ? 'em-wrong' : ''}
                                 ${isSectarian ? 
                                     'relative h-full min-h-10 rounded-tl-2xl rounded-br-2xl border-purple-500/30 hover:bg-purple-500/20 active:scale-95' : 
                                     'relative h-full min-h-10 text-[12px] hover:border-red-600 hover:bg-red-900/20 active:scale-95'}
@@ -343,7 +368,7 @@ const OxygenModule = ({ isActive, storyPath }) => {
                             <span className=${`z-10 ${isSectarian ? 'tracking-[0.15em] font-black text-[11px]' : ''} ${isPressed ? 'animate-pulse' : ''}`}>
                                 ${label}
                             </span>
-                            ${order > 0 && html`<b className=${`em-order ${isPressed ? 'ok' : ''} ${num % 2 === 0 ? 'right' : ''}`}>${isPressed ? html`<${Icon} name="check" />` : order}</b>`}
+                            ${order > 0 && (guided || isPressed || isShown) && html`<b className=${`em-order ${isPressed ? 'ok' : ''} ${num % 2 === 0 ? 'right' : ''}`}>${isPressed ? html`<${Icon} name="check" />` : order}</b>`}
                             ${isPressed && html`<div className=${`absolute inset-0 animate-flicker ${isSectarian ? 'bg-purple-500/20' : 'bg-red-500/10'}`}></div>`}
                         </button>
                     `;

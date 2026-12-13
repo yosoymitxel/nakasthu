@@ -11,6 +11,7 @@ import { PATH_CONFIGS } from '../data/pathConfigs.js';
 import { STEPS_CONFIG } from '../data/stepsConfig.js';
 import { extraction } from '../systems/Extraction.js';
 import { evaluateSystemStatus, calculateNextOrbitalState } from '../utils/systemUtils.js';
+import { isCoachActive } from '../utils/coach.js';
 
 // Segundos de calma tras resolver una emergencia antes de que vuelva la misma
 const EMERGENCY_COOLDOWN_MS = 25000;
@@ -164,6 +165,7 @@ class GameLoop {
 
         if (nextState.triggerAlert) {
             bus.emit('TERMINAL_PRINT', { text: '[CRITICAL] Iniciando ciclo de ECLIPSE. Interferencia orbital detectada.', type: 'SYSTEM' });
+            bus.emit('ECLIPSE_START');
         }
     }
 
@@ -189,8 +191,8 @@ class GameLoop {
             return;
         }
 
-        // 4. Ciclo Orbital
-        this.updateOrbitalCycle();
+        // 4. Ciclo Orbital (en pausa durante la guía del primer turno: el eclipse ahí solo confunde)
+        if (!isCoachActive()) this.updateOrbitalCycle();
 
         // 5. Drenaje de vitales
         // Paso 6, «La Urgencia»: `timeMultiplier` acelera el gasto

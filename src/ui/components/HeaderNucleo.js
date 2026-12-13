@@ -156,7 +156,7 @@ export const HeaderNucleo = () => {
             >
                 <div className="flex items-baseline justify-between gap-2 w-[164px] shrink-0">
                     <span className=${`text-[9px] font-black uppercase tracking-[0.1em] whitespace-nowrap transition-colors ${activeHighlights.orbital ? (isEclipse ? 'text-purple-400' : 'text-cyan-400') : (isEclipse ? 'text-purple-700' : 'text-cyan-700')}`}>
-                        ${isSectarian ? 'Velo_Cósmico' : 'Orbital_Sync'}
+                        ${isSectarian ? 'Velo_Cósmico' : 'Ciclo_Orbital'}
                     </span>
                     <span className=${`text-[12px] font-mono font-bold leading-none whitespace-nowrap ${activeHighlights.orbital ? (isEclipse ? 'text-purple-300' : 'text-cyan-300') : (isEclipse ? 'text-purple-600' : 'text-cyan-600')}`}>
                         <${Icon} name="moon" tone=${isSectarian ? 'sect' : 'orbital'} /> ${Math.floor(orbitalCycle)}%

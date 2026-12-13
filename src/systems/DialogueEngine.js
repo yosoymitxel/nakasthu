@@ -278,6 +278,7 @@ class DialogueEngine {
             sd.corruption = Math.min(100, Math.max(0, (sd.corruption || 0) + option.corruptionImpact));
         }
         const subject = state.currentEntity;
+        let voiceTell = null;
         if (subject && !subject.voiceRead) {
             const probability = analyzeSubjectProbability('VOICE', subject, state.mode);
             const history = [...(subject.scannedData?.corruptionHistory || []), probability];
@@ -291,6 +292,7 @@ class DialogueEngine {
                 text: `[ANÁLISIS DE VOZ] ${probability > 50 ? 'Microtemblor y evasivas detectadas' : 'Respuesta coherente'} · indicio ${probability}%`,
                 type: probability > 50 ? 'ERROR' : 'INFO'
             });
+            voiceTell = `ANÁLISIS DE VOZ: ${probability > 50 ? 'microtemblor y evasivas' : 'respuesta coherente'} · indicio ${probability} %`;
             console.log(`%c[DIALOGUE] Lectura de voz: ${probability}%`, 'color: #ef4444;');
         }
         state.endBatch();
@@ -321,7 +323,8 @@ class DialogueEngine {
             option: option.text,
             consequence: option.consequence,
             corruptionImpact: option.corruptionImpact || 0,
-            stabilityImpact: option.stabilityImpact || 0
+            stabilityImpact: option.stabilityImpact || 0,
+            voiceTell
         });
 
         // Lógica de Ramificación (Depth)

@@ -183,12 +183,12 @@ export const Analytics = memo(() => {
                 <div className="flex items-center gap-2">
                     <div className=${`w-2 h-2 rounded-full animate-pulse ${isSectarian ? 'bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]' : 'bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.5)]'}`}></div>
                     <span className="text-[12px] text-zinc-400 font-black uppercase tracking-[0.2em]">
-                        ${isSectarian ? 'Visión Trascendental' : 'Data Analytics'}
+                        ${isSectarian ? 'Visión Trascendental' : 'Análisis de datos'}
                     </span>
                 </div>
                 ${isProcessing && html`
                     <span className=${`text-[10px] animate-pulse font-bold uppercase ${isSectarian ? 'text-purple-400' : 'text-cyan-400'}`}>
-                        ${isSectarian ? 'Canalizando...' : 'Processing...'}
+                        ${isSectarian ? 'Canalizando...' : 'Procesando…'}
                     </span>
                 `}
             </div>
@@ -200,7 +200,7 @@ export const Analytics = memo(() => {
                 `}
                 <div className="flex flex-col items-center">
                     <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest mb-1">
-                        ${isSectarian ? 'Nivel de Pureza' : 'Avg. Corruption Prob.'}
+                        ${isSectarian ? 'Nivel de Pureza' : 'Corrupción media'}
                     </span>
                     <div className="flex items-baseline gap-2">
                         <span className=${`text-3xl font-black font-mono tracking-tighter transition-all duration-700 ${
@@ -229,7 +229,7 @@ export const Analytics = memo(() => {
                 ${lines.length === 0 ? html`
                     <div className="h-full flex flex-col items-center justify-center opacity-20">
                         <div className=${`w-12 h-0.5 mb-2 ${isSectarian ? 'bg-purple-900' : 'bg-cyan-900'}`}></div>
-                        <span className="text-[10px] uppercase tracking-widest">${isSectarian ? 'Silencio Sagrado' : 'No Data Captured'}</span>
+                        <span className="text-[10px] uppercase tracking-widest">${isSectarian ? 'Silencio Sagrado' : 'Sin datos todavía'}</span>
                     </div>
                 ` : lines.map((line, i) => html`
                     <div 

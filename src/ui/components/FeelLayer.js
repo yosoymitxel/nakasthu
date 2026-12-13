@@ -63,10 +63,12 @@ export const FeelLayer = () => {
             shake(kill ? TIER.medium : TIER.small);
             sfx(kill ? 'kill' : 'pass');
             dismissPortrait(document.querySelector('.mod-C_MAIN canvas.pixel-art'), kill ? 'kill' : 'pass');
-            show(kill ? (sect ? 'PURGADO' : 'SACRIFICADO') : (sect ? 'CONSAGRADO' : 'AUTORIZADO'), kill ? 'kill' : 'pass');
+            show(kill ? (sect ? 'ENTREGADO' : 'REASIGNADO') : (sect ? 'CONSAGRADO' : 'AUTORIZADO'), kill ? 'kill' : 'pass');
         };
         const onQuota = () => { shake(TIER.medium); sfx('quota'); show(sect ? 'COSECHA COMPLETA' : 'CUOTA CUMPLIDA', 'quota', 1600); };
         const onThreat = () => { shake(TIER.medium); sfx('alarm'); };
+        // El eclipse cuadruplica el gasto de energía: se anuncia, no solo se tiñe
+        const onEclipse = () => { shake(TIER.medium); sfx('alarm'); show(sect ? 'VELO CÓSMICO · ENERGÍA ×4' : 'ECLIPSE · ENERGÍA ×4', 'kill', 2200); };
         const onEmergency = () => {
             sfx('alarm');
             animate(document.querySelector('.mod-C_FOOTER'), { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.4 });
@@ -84,6 +86,7 @@ export const FeelLayer = () => {
         bus.on('DECISION_MADE', onDecision);
         bus.on('QUOTA_MET', onQuota);
         bus.on('PORTAL_ANOMALY', onThreat);
+        bus.on('ECLIPSE_START', onEclipse);
         bus.on('RIOT_EVENT', onThreat);
         bus.on('SABOTAGE_TRIGGERED', onThreat);
         return () => {
@@ -96,6 +99,7 @@ export const FeelLayer = () => {
             bus.off('DECISION_MADE', onDecision);
             bus.off('QUOTA_MET', onQuota);
             bus.off('PORTAL_ANOMALY', onThreat);
+            bus.off('ECLIPSE_START', onEclipse);
             bus.off('RIOT_EVENT', onThreat);
             bus.off('SABOTAGE_TRIGGERED', onThreat);
         };

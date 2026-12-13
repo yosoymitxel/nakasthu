@@ -114,6 +114,11 @@ export const MainLayout = memo(({ children }) => {
                         ${id === 'sistemas' && emergencyActive && tab !== id && html`<span className="tab-dot alert"></span>`}
                     </button>
                 `)}
+                ${emergencyActive && tab !== 'sistemas' && html`
+                    <button className="em-banner" onClick=${() => setTab('sistemas')}>
+                        <${Icon} name="alert" /> ${sect ? 'RITO ROTO · TOQUE PARA IR A RITOS' : 'AVERÍA ACTIVA · TOQUE PARA IR A SISTEMAS'}
+                    </button>
+                `}
                 <!-- Pausa siempre a mano en móvil: antes sólo existía dentro de la pestaña Registro -->
                 <button className="tab-pause" title="PAUSA" aria-label="Pausa" onClick=${() => { state.isPaused = true; bus.emit('GAME_PAUSE', { paused: true }); }}><${Icon} name="pause" /></button>
             </nav>

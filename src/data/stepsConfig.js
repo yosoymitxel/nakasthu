@@ -60,8 +60,7 @@ export const STEPS_CONFIG = {
             { shot: 'descent', text: 'Bajaron tres a Zhyr para la Custodia: Kael, Deyar y Alexia. Arena abrasiva bajo dos soles. De noche el viento dejaba la arena peinada en cinco crestas, siempre con la misma inclinación.' },
             { shot: 'monolith', text: 'El tercer día apareció. Negra, sin base, sin escombro alrededor. Los símbolos se movían dentro, como algo que se desplaza bajo el agua.' },
             { shot: 'monolith', who: ['Alexia'], text: '—Si lo leo como una prohibición, dice tres veces que no. No tocar, no creer, no ofrecer. Si lo leo al revés, dice lo contrario.' },
-            { shot: 'touch', text: 'Extendió la mano y tocó la superficie. En el último instante Kael le vio la cara. No había miedo. Había expectación.' },
-            { shot: 'touch', text: 'El destello fue blanco y no hizo ruido. Ni sangre, ni restos. Un hueco de aire donde había estado una persona.' },
+            { shot: 'touch', text: 'Extendió la mano y tocó la superficie. En el último instante Kael le vio la cara. No había miedo. Había expectación.\nEl destello fue blanco y no hizo ruido. Un hueco de aire donde había estado una persona.' },
             { black: true, doc: 'Libreta de Alexia', text: 'Última entrada, la víspera:\n«Los cañones no llaman. Llevo doce años buscando algo que me llame.\nMañana lo tocamos.»\nKael se la guarda debajo del traje.' },
             { black: true, doc: 'Tripulantes a bordo: 3', speed: 60, text: 'Día nueve, de vuelta. El registro marca tres tripulantes durante once segundos. Luego, 2 desde el despegue, sin ninguna corrección.' }
         ],

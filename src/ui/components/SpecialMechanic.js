@@ -3,6 +3,7 @@
  * Interacción con el Monolito para pasos 2 y 11.
  * Regla 2.C: React + htm, estilo glitchy sci-fi oscuro.
  */
+import { isTouch } from '../../utils/inputUtils.js';
 import { html } from '../utils/html.js';
 import { bus } from '../../core/Bus.js';
 import { state } from '../../core/State.js';
@@ -167,7 +168,7 @@ export const SpecialMechanic = memo(({ onComplete, syncKey = ' ' }) => {
                     ${labels.header}
                 </h2>
                 <p className=${`text-sm tracking-widest ${isSectarian ? 'text-purple-300/60 italic' : 'text-zinc-500'}`}>
-                    ${isComplete ? labels.complete : labels.instruction}
+                    ${isComplete ? labels.complete : (isTouch() && labels.instructionTouch) || labels.instruction}
                 </p>
             </div>
 
@@ -292,7 +293,7 @@ export const SpecialMechanic = memo(({ onComplete, syncKey = ' ' }) => {
             </div>
 
             <!-- Barra de Progreso -->
-            <div className="absolute bottom-24 left-1/2 -translate-x-1/2 w-80">
+            <div className="absolute bottom-24 left-1/2 -translate-x-1/2 w-80 max-w-[85vw]">
                 <div className=${`relative h-2 bg-zinc-900 border overflow-hidden ${isSectarian ? 'border-purple-900/50' : 'border-zinc-800'}`}>
                     <div 
                         className=${`absolute inset-y-0 left-0 bg-gradient-to-r ${isSectarian ? 'from-purple-800 to-indigo-500' : 'from-cyan-600 to-cyan-400'}`}
@@ -306,12 +307,10 @@ export const SpecialMechanic = memo(({ onComplete, syncKey = ' ' }) => {
                 </div>
                 
                 <!-- Indicador de porcentaje -->
-                <div className="flex justify-between mt-2 text-xs font-mono">
-                    <span className="text-zinc-600">0%</span>
+                <div className="flex justify-center mt-2 text-xs font-mono">
                     <span className=${`${progress >= 100 ? (isSectarian ? 'text-purple-400' : 'text-cyan-400') : 'text-zinc-400'} transition-colors`}>
                         ${Math.floor(progress)}%
                     </span>
-                    <span className="text-zinc-600">100%</span>
                 </div>
             </div>
 

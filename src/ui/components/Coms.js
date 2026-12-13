@@ -18,6 +18,9 @@ export const Coms = () => {
     const [messages, setMessages] = useState([]);
     const [isTyping, setIsTyping] = useState(false);
     const messagesEndRef = useRef(null);
+    // Los mensajes entran en cola: si dos llegan juntos no se intercalan sus bloques
+    const queue = useRef(Promise.resolve());
+    const gen = useRef(0);
     const storyPath = useGameState('storyPath') || 0;
     const isSectarian = storyPath === 1;
     const pathConfig = PATH_CONFIGS[storyPath];
@@ -31,15 +34,23 @@ export const Coms = () => {
             if (part.startsWith('*') && part.endsWith('*')) {
                 return { type: 'ACTION', text: part.replace(/\*/g, '').trim() };
             }
-            return { type: 'SPEECH', text: part.trim() };
+            // Comillas simples del guion → «» (tipografía española)
+            const speech = part.trim().replace(/(^|[\s(¿¡])['"]([^'"]+)['"](?=[\s.,;:!?)]|$)/g, '$1«$2»');
+            return { type: 'SPEECH', text: speech };
         });
     };
 
-    const appendParsedMessages = async (sender, text, baseType) => {
+    const appendParsedMessages = (sender, text, baseType) => {
+        const g = gen.current;
+        queue.current = queue.current.then(() => (g === gen.current ? appendNow(sender, text, baseType, g) : null)).catch(() => {});
+    };
+
+    const appendNow = async (sender, text, baseType, g) => {
         const blocks = parseDialogue(text);
         // Agotado (horas de turno): todo llega más despacio
         const slow = fatigueFactor(state.shiftHours);
         for (const block of blocks) {
+            if (g !== gen.current) { setIsTyping(false); return; }
             if (block.type === 'ACTION') {
                 setMessages(prev => [...prev, {
                     sender,
@@ -70,6 +81,8 @@ export const Coms = () => {
         };
 
         const onNewSubject = () => {
+            gen.current++;
+            setIsTyping(false);
             setMessages([{
                 sender: labels.systemSender,
                 text: labels.newSubjectMsg,
@@ -78,7 +91,7 @@ export const Coms = () => {
             }]);
         };
 
-        const onSessionTerminated = () => setMessages([]);
+        const onSessionTerminated = () => { gen.current++; setIsTyping(false); setMessages([]); };
 
         bus.on('DIALOGUE_EMITTED', onDialogue);
         bus.on('NEW_SUBJECT_DETECTED', onNewSubject);
@@ -180,6 +193,12 @@ export const Coms = () => {
                 </div>
             `)}
             
+            ${!isTyping && messages.length <= 1 && html`
+                <p className="text-[11px] text-zinc-500 pl-1 pt-2 leading-relaxed">
+                    ${isSectarian ? 'Escuche al alma antes de juzgarla: elija una pregunta abajo.' : 'Interrogue al sujeto: sus respuestas y nervios son pistas de su corrupción.'}
+                </p>
+            `}
+
             ${isTyping && html`
                 <div className="flex gap-2 items-center animate-pulse pl-1 z-10">
                     ${isSectarian ? html`

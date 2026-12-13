@@ -95,6 +95,7 @@ export const PATH_CONFIGS = {
         specialMechanic: {
             header: 'SINCRONIZACIÓN NEURAL',
             instruction: 'MANTÉN PULSADO EL MONOLITO (O ESPACIO) PARA SINCRONIZAR',
+            instructionTouch: 'MANTÉN PULSADO EL MONOLITO PARA SINCRONIZAR',
             complete: 'SINCRONIZACIÓN COMPLETADA',
             statusSyncing: 'SINCRONIZANDO...',
             statusComplete: 'SINCRONIZADO',
@@ -267,6 +268,7 @@ export const PATH_CONFIGS = {
         specialMechanic: {
             header: 'COMUNIÓN ONÍRICA',
             instruction: 'MANTENGA [ESPACIO] PARA COMULGAR',
+            instructionTouch: 'MANTÉN PULSADO EL ALTAR PARA COMULGAR',
             complete: 'ASCENSIÓN COMPLETADA',
             statusSyncing: 'COMULGANDO...',
             statusComplete: 'ASCENSIÓN',

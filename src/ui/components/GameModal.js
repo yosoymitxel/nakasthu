@@ -37,6 +37,7 @@ export const GameModal = memo(({
     const [animatedText, setAnimatedText] = useState('');
     const [isTyping, setIsTyping] = useState(false);
     const skipRef = useRef(null);
+    const skippedAt = useRef(0);
     const [fragment, setFragment] = useState('');
 
     // Efecto de tipeo para el contenido
@@ -50,7 +51,7 @@ export const GameModal = memo(({
         let index = 0;
         let accumulator = '';
 
-        skipRef.current = () => { index = content.length; accumulator = content; setAnimatedText(content); };
+        skipRef.current = () => { index = content.length; accumulator = content; setAnimatedText(content); setIsTyping(false); skippedAt.current = Date.now(); };
         const typeInterval = setInterval(() => {
             const char = content[index];
             if (char !== undefined) {
@@ -261,6 +262,8 @@ export const GameModal = memo(({
                                 onClick=${() => {
                 // Mientras escribe, el primer toque completa el texto
                 if (isTyping) return skipRef.current?.();
+                // El toque que completó el texto no cierra también la transmisión (touch + click dobles)
+                if (Date.now() - skippedAt.current < 400) return;
                 if (onContinue) onContinue();
                 if (isTutorial) {
                     bus.emit('TUTORIAL_CONTINUE', {});

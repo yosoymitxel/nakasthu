@@ -88,9 +88,13 @@ export const Operations = () => {
         return () => bus.off('DIALOGUE_EMITTED', onDialogue);
     }, []);
 
+    // Hora de llegada del sujeto: el segundo toque de un doble toque en la sentencia caía en el aviso
+    // del sujeto siguiente y saltaba solo al Escáner
+    const arrivedAt = useRef(0);
     useEffect(() => {
         setArmed(null);
         clearTimeout(armTimer.current);
+        arrivedAt.current = Date.now();
     }, [currentEntity?.id]);
     useEffect(() => () => clearTimeout(armTimer.current), []);
 
@@ -158,6 +162,10 @@ export const Operations = () => {
                         type: 'SUBJECT'
                     });
                 }, 1000);
+            }
+            // La pista del interrogatorio va al chat de Mando (en móvil la terminal queda en otra pestaña)
+            if (data.voiceTell) {
+                setTimeout(() => bus.emit('DIALOGUE_EMITTED', { sender: labels.systemSender, text: data.voiceTell, type: 'SYSTEM' }), 1100);
             }
 
             bus.emit('TERMINAL_PRINT', {
@@ -427,9 +435,10 @@ export const Operations = () => {
                                                     : 'border-cyan-500/30 bg-cyan-950/10 hover:bg-cyan-500/20 text-cyan-500/80 hover:text-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.05)]')}`}
                                     >
                                         <span title=${opt.text.replace(/\*/g, '')} className=${`opt-label line-clamp-2 relative z-10 ${opt.text.trim().startsWith('*') ? 'italic normal-case font-normal' : ''}`}>${opt.text.replace(/\*/g, '').trim()}</span>
-                                        <div className="text-[9px] text-zinc-500 mt-1 relative z-10 font-mono">
-                                            ${labels.statLabels.energy}: ${opt.energyCost} | ${labels.statLabels.stability}: ${opt.stabilityImpact}
-                                        </div>
+                                        ${(opt.energyCost || opt.stabilityImpact) ? html`<div className="text-[9px] text-zinc-500 mt-1 relative z-10 font-mono flex gap-2" aria-label=${`Coste de energía ${opt.energyCost || 0}, estabilidad ${opt.stabilityImpact || 0}`}>
+                                            ${opt.energyCost ? html`<span><${Icon} name="zap" tone="energy" /> -${opt.energyCost}</span>` : null}
+                                            ${opt.stabilityImpact ? html`<span><${Icon} name="shield" tone=${opt.stabilityImpact > 0 ? 'ok' : 'stability'} /> ${opt.stabilityImpact > 0 ? '+' : ''}${opt.stabilityImpact}</span>` : null}
+                                        </div>` : null}
                                         ${!opt.used && html`<div className=${`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity ${isSectarian ? 'bg-purple-500/5' : 'bg-cyan-500/5'}`}></div>`}
                                     </button>
                                 `)}
@@ -469,7 +478,7 @@ export const Operations = () => {
                 <div className="h-16 p-2 flex flex-col items-center justify-center bg-black/60 relative">
                     ${(isTutorialActive && activeTutorialId === 'TUTO_OPERATIONS') ? null : (isTutorialActive || !isScanComplete) ? html`
                          ${(!isTutorialActive && !isScanComplete) ? html`
-                            <button onClick=${() => bus.emit('UI_FOCUS_AREA', { area: 'L_UPPER', color: isSectarian ? '#a855f7' : '#f59e0b' })} className="absolute inset-0 w-full bg-zinc-950 flex flex-col items-center justify-center z-30 border-y border-red-500/20">
+                            <button onClick=${() => { if (Date.now() - arrivedAt.current < 700) return; bus.emit('UI_FOCUS_AREA', { area: 'L_UPPER', color: isSectarian ? '#a855f7' : '#f59e0b' }); }} className="absolute inset-0 w-full bg-zinc-950 flex flex-col items-center justify-center z-30 border-y border-red-500/20">
                                 <div className="absolute inset-0 bg-red-500/5 animate-pulse pointer-events-none"></div>
                                 <span className="text-[10px] text-red-500 font-bold tracking-[0.2em] uppercase animate-pulse text-center px-4 mb-1 z-10">
                                     ${labels.pendingValidation}

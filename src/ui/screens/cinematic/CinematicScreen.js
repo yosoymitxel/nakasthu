@@ -43,7 +43,7 @@ const renderLines = (typed, who = [], caret = null) => {
     });
 };
 // Lo que dura el fundido a negro de Backdrop3D: la frase entra sobre la imagen nueva, no sobre la vieja.
-const CUT_MS = 650;
+const CUT_MS = 450;
 const LEAVE_MS = 450;
 
 export const CinematicScreen = memo(({ config, pages: introPages = null, onDone = null }) => {
@@ -83,7 +83,7 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
         if (Play) return;
         const cut = prevShot.current !== undefined && (current.shot || null) !== prevShot.current;
         prevShot.current = current.shot || null;
-        const speed = current.speed || 32;
+        const speed = current.speed || 22;
         let n = 0;
         const step = () => {
             if (n >= raw.length) return;

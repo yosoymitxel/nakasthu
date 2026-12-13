@@ -45,7 +45,7 @@ export const CoachHint = memo(({ hidden = false }) => {
     if (emergency) text = `EMERGENCIA: ${PATH_CONFIGS[storyPath].emergencies.oxygen.name}. Abre la consola de emergencia y pulsa el botón que se ilumina, uno tras otro. Sin resolverla no se cierra el turno.`;
     else if (!entity) text = 'Espera al siguiente sujeto…';
     else if (!scanned) text = `${who} Antes de decidir, pulsa ESCANEAR > ${CONFIG.SCANNER.TYPES[required].name} (acierta el ${pct(required)}).`;
-    else if (est > 65 || est < 35) text = `Corrupción ${est}%: por encima de 50 % SACRIFICA, por debajo AUTORIZA${isTech && est < 35 ? ' y suma un técnico' : ''}. Tolerancia: ${maxErrors} errores por turno.`;
+    else if (est > 65 || est < 35) text = `Corrupción ${est}%: por encima de 50 % pulsa ${PATH_CONFIGS[storyPath].operations.rejectLabel}, por debajo ${PATH_CONFIGS[storyPath].operations.authorizeLabel}${isTech && est < 35 ? ' y suma un técnico' : ''}. Tolerancia: ${maxErrors} errores por turno.`;
     else text = `Corrupción ${est}%: dudoso. Pide otra lectura: escaneo ${CONFIG.SCANNER.TYPES[other].name} (acierta el ${pct(other)}) o INTERROGAR (análisis de voz).`;
 
     return html`

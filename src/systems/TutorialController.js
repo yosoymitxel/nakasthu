@@ -45,8 +45,8 @@ const TUTORIAL_CONTENT = {
     [MODULES.LORE_ARCHIVE?.tutorial || 'TUTO_LORE']: {
         title: 'ACCESO: ARCHIVO LORE',
         steps: [
-            "El comando `/lore` desbloquea el acceso a la memoria recuperada de Zhyr.",
-            "Busque pistas en los diálogos de NPC para desbloquear nuevas entradas.",
+            "El Archivo de Datos guarda la memoria recuperada de Zhyr.",
+            "Lo que cuentan los sujetos al interrogarlos desbloquea entradas nuevas.",
             "Cada entrada que desbloquee abre comandos nuevos."
         ]
     },
@@ -78,7 +78,7 @@ const TUTORIAL_CONTENT = {
         title: 'ACCESO: TERMINAL DE COMANDOS',
         steps: [
             "El [[MOD-09]] permite una intervención directa en los sistemas de Zhyr.",
-            "Escriba comandos para interactuar. Use `HELP` para ver la lista de comandos disponibles.",
+            "Use los botones de atajo o escriba comandos. «help» muestra la lista completa.",
             "Algunas funciones críticas requieren autorización previa o estados de emergencia."
         ]
     },
@@ -171,13 +171,9 @@ const TUTORIAL_CONTENT_SECTARIAN = {
 
 import { storageGet, storageSet } from '../utils/storage.js';
 
-// Guía en vivo del primer turno jugable (paso 4) hasta completar 2 sentencias.
-export const COACH_STEP = 4;
-export const COACH_KEY = 'nakasthu_coach_done';
-export const isCoachActive = () =>
-    state.currentStep === COACH_STEP &&
-    storageGet(COACH_KEY) !== 'true' &&
-    storageGet('nakasthu_skip_tutorials') !== 'true';
+// Guía en vivo del primer turno jugable: vive en utils/coach.js para que el motor la use sin ciclos
+export { COACH_STEP, COACH_KEY, isCoachActive } from '../utils/coach.js';
+import { COACH_KEY, isCoachActive } from '../utils/coach.js';
 
 class TutorialController {
     constructor() {
@@ -233,6 +229,7 @@ class TutorialController {
             this.coachEmergency = false;
             storageSet(COACH_KEY, 'true');
             bus.emit('COACH_DONE');
+            setTimeout(() => this.checkQueue(), 1500);
             bus.emit('TERMINAL_PRINT', { text: '>>> INDUCCIÓN COMPLETADA. EL BASTIÓN ES SUYO, OPERADOR.', type: 'SUCCESS' });
         });
 
@@ -309,8 +306,7 @@ class TutorialController {
     proposeTutorial(moduleId, moduleName, tutorialId) {
         // Si el jugador ha decidido omitir todos los tutoriales, no hacer nada
         if (storageGet('nakasthu_skip_tutorials') === 'true') return;
-        // En el primer turno enseña la guía en vivo (CoachHint); una ventana encima sólo estorba.
-        if (isCoachActive()) return;
+        // En el primer turno manda la guía en vivo (CoachHint): checkQueue la deja en cola hasta COACH_DONE.
 
         console.log(`[TUTORIAL] Proponiendo tutorial para ${moduleName} (${tutorialId})`);
         
@@ -326,6 +322,8 @@ class TutorialController {
 
     checkQueue() {
         if (this.proposalQueue.length === 0) return;
+        // Durante la guía del primer turno no se abre nada encima: la cola espera a COACH_DONE.
+        if (isCoachActive()) return;
         
         if (this.activeTutorialId) {
             console.log(`[TUTORIAL] Queue blocked by active tutorial: ${this.activeTutorialId}`);
