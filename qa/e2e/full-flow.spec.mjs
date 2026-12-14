@@ -31,7 +31,21 @@ async function decide(page) {
         const ok = await expect.poll(() => page.evaluate(() => window.state.processedCount), { timeout: 4_000 }).toBeGreaterThan(before).then(() => true, () => false);
         if (ok) return true;
     }
-    throw new Error(`Sujeto bloqueado en el paso ${await step(page)}: ${JSON.stringify(info)}`);
+    // Lo que un jugador vería en ese momento: pestaña, capas encima, estado del motor y botones de sentencia
+    const why = await page.evaluate(() => {
+        const s = window.state;
+        const e = s.currentEntity;
+        return {
+            tab: document.querySelector('.main-layout-grid')?.dataset.tab,
+            overlays: [...document.querySelectorAll('.modal-overlay, .game-modal-overlay, [role="dialog"]')].map(o => o.textContent.trim().slice(0, 120)),
+            modal: s.isModalOpen, paused: s.isPaused, status: s.gameStatus, activeScan: s.activeScan, energy: s.energy,
+            entity: e && { id: e.id, processed: e._processed, scans: e.scannedTypes, returned: e.returned },
+            processed: s.processedCount, quota: s.quota, need: s.requiredScan,
+            dialogue: window.__SYSTEMS__?.dialogue?.currentDialogue?.id || null,
+            buttons: [...document.querySelectorAll('button')].filter(b => /A|S/.test(b.querySelector('.key-hint')?.textContent || '')).map(b => `${b.textContent.trim().slice(0, 30)}${b.disabled ? ' (off)' : ''}`),
+        };
+    });
+    throw new Error(`Sujeto bloqueado en el paso ${await step(page)}: ${JSON.stringify({ ...info, why })}`);
 }
 
 /** Avanza lo que haya en pantalla (cinemática, briefing, turno, resumen) hasta salir del paso `n`. */
