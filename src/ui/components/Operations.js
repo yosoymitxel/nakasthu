@@ -225,6 +225,9 @@ export const Operations = () => {
         dialogueEngine.triggerRandomDialogue();
     };
 
+    // La primera respuesta del sujeto da un indicio de voz: se muestra para que preguntar o terminar sea una decisión
+    const voiceClue = !!(currentEntity && !currentEntity.voiceRead);
+
     const handleEndDialogue = () => {
         dialogueEngine.closeDialogue();
     };
@@ -443,9 +446,10 @@ export const Operations = () => {
                                                     : 'border-cyan-500/30 bg-cyan-950/10 hover:bg-cyan-500/20 text-cyan-500/80 hover:text-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.05)]')}`}
                                     >
                                         <span title=${opt.text.replace(/\*/g, '')} className=${`opt-label line-clamp-2 relative z-10 ${opt.text.trim().startsWith('*') ? 'italic normal-case font-normal' : ''}`}>${opt.text.replace(/\*/g, '').trim()}</span>
-                                        ${(optionEnergyCost(opt) || opt.stabilityImpact) ? html`<div className="text-[9px] text-zinc-500 mt-1 relative z-10 font-mono flex gap-2" aria-label=${`Coste de energía ${optionEnergyCost(opt)}, estabilidad ${opt.stabilityImpact || 0}`}>
+                                        ${(optionEnergyCost(opt) || opt.stabilityImpact || voiceClue) ? html`<div className="text-[9px] text-zinc-500 mt-1 relative z-10 font-mono flex gap-2" aria-label=${`Coste de energía ${optionEnergyCost(opt)}, estabilidad ${opt.stabilityImpact || 0}${voiceClue ? ', da un indicio de voz' : ''}`}>
                                             ${optionEnergyCost(opt) ? html`<span><${Icon} name="zap" tone="energy" /> -${optionEnergyCost(opt)}</span>` : null}
                                             ${opt.stabilityImpact ? html`<span><${Icon} name="shield" tone=${opt.stabilityImpact > 0 ? 'ok' : 'stability'} /> ${opt.stabilityImpact > 0 ? '+' : ''}${opt.stabilityImpact}</span>` : null}
+                                            ${voiceClue ? html`<span className="text-emerald-400/80"><${Icon} name="volume-2" tone="ok" /> indicio</span>` : null}
                                         </div>` : null}
                                         ${!opt.used && html`<div className=${`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity ${isSectarian ? 'bg-purple-500/5' : 'bg-cyan-500/5'}`}></div>`}
                                     </button>
@@ -460,6 +464,7 @@ export const Operations = () => {
                                         : 'border-red-500/30 bg-red-950/10 hover:bg-red-500/20 text-red-500/70 hover:text-red-400'}`}
                             >
                                 <span className="block break-words">${labels.interrogateEnd}</span>
+                                <span className="block text-[9px] text-zinc-500 font-mono normal-case tracking-normal mt-1">sin coste</span>
                             </button>
                         </div>
                     ` : html`

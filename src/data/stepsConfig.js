@@ -97,7 +97,7 @@ export const STEPS_CONFIG = {
         type: 'gameplay',
         mechanicType: 'DECISION',
         name: 'Reconstrucción',
-        briefingText: 'Eres el operador de reasignación de Talok, consola cuatro. Orval Drexler ha ordenado la reconstrucción y necesita técnicos: evalúa a cada sujeto por lo que sabe hacer. El que no sirve baja a Prisiat. Los desaparecidos no caen al azar: comparten bloque, fondo vecinal, capilla.',
+        briefingText: 'Eres el operador de reasignación de Talok, consola cuatro. Orval Drexler ha ordenado la reconstrucción y necesita técnicos, pero antes que el oficio manda el escáner: autoriza a quien salga limpio y reasigna a Prisiat a quien traiga corrupción. Bajar a un limpio cuenta como error. Los desaparecidos no caen al azar: comparten bloque, fondo vecinal, capilla.',
         clock317: 'No abras.',
         bulletin: 'Kanatsia, bajo comité temporal. Itzinol, neonatos: incidencia de dotación. Corte de doscientos treinta milisegundos en el enlace de las seis Distribuciones: interferencia atmosférica.',
         subjectCount: 10,
