@@ -124,3 +124,6 @@ export const calculateSyncStabilityEffect = (sync, config) => {
     }
     return 0;
 };
+
+/** Coste de energía de una respuesta, en enteros: lo que se ve es lo que se gasta. */
+export const optionEnergyCost = (option) => (option?.energyCost > 0 ? Math.max(1, Math.round(option.energyCost)) : 0);

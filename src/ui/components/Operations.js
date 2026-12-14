@@ -24,6 +24,7 @@ import { findLoreCharacter } from '../../data/loreCharactersConfig.js';
 import { fatigueTier, fatigueFactor } from '../../utils/pressureUtils.js';
 
 import { Icon } from '../shared/Icon.js';
+import { optionEnergyCost } from '../../utils/gameplayUtils.js';
 const { useState, useEffect, useRef } = React;
 
 export const Operations = () => {
@@ -441,8 +442,8 @@ export const Operations = () => {
                                                     : 'border-cyan-500/30 bg-cyan-950/10 hover:bg-cyan-500/20 text-cyan-500/80 hover:text-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.05)]')}`}
                                     >
                                         <span title=${opt.text.replace(/\*/g, '')} className=${`opt-label line-clamp-2 relative z-10 ${opt.text.trim().startsWith('*') ? 'italic normal-case font-normal' : ''}`}>${opt.text.replace(/\*/g, '').trim()}</span>
-                                        ${(opt.energyCost || opt.stabilityImpact) ? html`<div className="text-[9px] text-zinc-500 mt-1 relative z-10 font-mono flex gap-2" aria-label=${`Coste de energía ${opt.energyCost || 0}, estabilidad ${opt.stabilityImpact || 0}`}>
-                                            ${opt.energyCost ? html`<span><${Icon} name="zap" tone="energy" /> -${opt.energyCost}</span>` : null}
+                                        ${(optionEnergyCost(opt) || opt.stabilityImpact) ? html`<div className="text-[9px] text-zinc-500 mt-1 relative z-10 font-mono flex gap-2" aria-label=${`Coste de energía ${optionEnergyCost(opt)}, estabilidad ${opt.stabilityImpact || 0}`}>
+                                            ${optionEnergyCost(opt) ? html`<span><${Icon} name="zap" tone="energy" /> -${optionEnergyCost(opt)}</span>` : null}
                                             ${opt.stabilityImpact ? html`<span><${Icon} name="shield" tone=${opt.stabilityImpact > 0 ? 'ok' : 'stability'} /> ${opt.stabilityImpact > 0 ? '+' : ''}${opt.stabilityImpact}</span>` : null}
                                         </div>` : null}
                                         ${!opt.used && html`<div className=${`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity ${isSectarian ? 'bg-purple-500/5' : 'bg-cyan-500/5'}`}></div>`}

@@ -12,6 +12,7 @@ import { tutorialController } from '../systems/TutorialController.js';
 import { achievements } from '../systems/Achievements.js';
 import { verdictLog } from '../systems/VerdictLog.js';
 import { storageGet } from '../utils/storage.js';
+import { exposeDebug } from '../utils/debug.js';
 
 console.log("%c NAKASTHU // CORE BOOT SEQUENCE STARTED ", "background: #111; color: #FF8C00; font-weight: bold;");
 
@@ -27,9 +28,9 @@ const systems = {
     verdicts: verdictLog
 };
 
-// Exponer state para depuración
-window.state = state;
-window.__SYSTEMS__ = systems;
+// Exponer state para depuración (solo dev/QA)
+exposeDebug('state', state);
+exposeDebug('__SYSTEMS__', systems);
 
 // Protocolo de omisión de tutoriales si se solicita via comando o estado
 if (state.hasSeenTutorial || storageGet('nakasthu_skip_tutorials') === 'true') {

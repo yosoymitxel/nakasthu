@@ -9,6 +9,7 @@ import { bus } from '../../core/Bus.js';
 import { useGameState } from '../hooks/useGameState.js';
 import { state } from '../../core/State.js';
 import { sfx, floatText, dismissPortrait, animate } from '../juice.js';
+import { CONFIG } from '../../data/gameConfig.js';
 
 const { useState, useEffect, useRef } = React;
 
@@ -68,7 +69,10 @@ export const FeelLayer = () => {
         const onQuota = () => { shake(TIER.medium); sfx('quota'); show(sect ? 'COSECHA COMPLETA' : 'CUOTA CUMPLIDA', 'quota', 1600); };
         const onThreat = () => { shake(TIER.medium); sfx('alarm'); };
         // El eclipse cuadruplica el gasto de energía: se anuncia, no solo se tiñe
-        const onEclipse = () => { shake(TIER.medium); sfx('alarm'); show(sect ? 'VELO CÓSMICO · ENERGÍA ×4' : 'ECLIPSE · ENERGÍA ×4', 'kill', 2200); };
+        const onEclipse = () => {
+            const x = Math.round(CONFIG.ENERGY.ECLIPSE_DRAIN / CONFIG.ENERGY.TICK_DRAIN);
+            shake(TIER.medium); sfx('alarm'); show(`${sect ? 'VELO CÓSMICO' : 'ECLIPSE'} · ENERGÍA ×${x}`, 'kill', 2200);
+        };
         const onEmergency = () => {
             sfx('alarm');
             animate(document.querySelector('.mod-C_FOOTER'), { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.4 });

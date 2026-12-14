@@ -63,6 +63,25 @@ describe('Balance · paso 4', () => {
         expect(winRate({ secondsPerSubject: 30, extraScan: true })).toBeGreaterThanOrEqual(0.7);
     });
 
+    it('quien lee, interroga y usa la sonda obligatoria (45 s/sujeto) no muere por energía (≥ 80%)', () => {
+        let w = 0;
+        for (let i = 0; i < 4000; i++) {
+            let energy = 100, stability = 100, errors = 0, ok = true;
+            for (let j = 0; j < 10; j++) {
+                const subject = { isCorrupt: Math.random() < GENERATION_CONFIG.CORRUPTION_CHANCE };
+                const p = analyzeSubjectProbability('NAKARA', subject, 'NORMAL');
+                energy -= CONFIG.SCANNER.TYPES.NAKARA.cost + 1; // sonda + un par de preguntas
+                const r = calculateDecisionResult(subject, p > 50 ? 'sacrifice' : 'authorize', CONFIG);
+                energy = Math.min(100, energy + r.energyChange - 45 * CONFIG.ENERGY.TICK_DRAIN);
+                stability = Math.min(100, stability + r.stabilityChange);
+                if (r.isError) errors++;
+                if (errors >= errorBudget(10) || energy <= 0 || stability <= 0) { ok = false; break; }
+            }
+            if (ok) w++;
+        }
+        expect(w / 4000).toBeGreaterThanOrEqual(0.8);
+    });
+
     it('la meta visible de técnicos es alcanzable (≥ 50% de turnos con 10 sujetos)', () => {
         const need = STEPS_CONFIG[4].meta.requiredTechnicians;
         let ok = 0;

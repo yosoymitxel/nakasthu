@@ -8,6 +8,7 @@ import { generateSubject, applyTraits } from '../services/EntityService.js';
 import { CONFIG } from '../data/gameConfig.js';
 import { STEPS_CONFIG } from '../data/stepsConfig.js';
 import { storageGet, storageGetInt } from '../utils/storage.js';
+import { exposeDebug } from '../utils/debug.js';
 
 let isBatching = false;
 
@@ -264,4 +265,4 @@ export const state = new Proxy(stateManager, {
 });
 
 // Exponer globalmente para depuración
-window.__NAKASTHU_STATE__ = state;
+exposeDebug('__NAKASTHU_STATE__', state);

@@ -7,6 +7,7 @@ import { state } from '../core/State.js';
 import { bus } from '../core/Bus.js';
 import { applyTraits } from '../services/EntityService.js';
 import { analyzeSubjectProbability } from '../utils/scannerUtils.js';
+import { optionEnergyCost } from '../utils/gameplayUtils.js';
 import { narrativeFlags } from './NarrativeFlags.js';
 import { isCoachActive } from './TutorialController.js';
 
@@ -267,7 +268,8 @@ class DialogueEngine {
 
         // Consumir recursos y afectar al sujeto
         state.startBatch();
-        if (option.energyCost) state.energy = Math.floor(Math.max(0, state.energy - option.energyCost));
+        const cost = optionEnergyCost(option);
+        if (cost) state.energy = Math.max(0, state.energy - cost);
         if (option.stabilityImpact) state.stability = Math.floor(Math.min(100, Math.max(0, state.stability + option.stabilityImpact)));
 
         // Análisis de voz: la PRIMERA respuesta del sujeto aporta un indicio con fiabilidad propia.

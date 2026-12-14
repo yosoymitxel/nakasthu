@@ -11,8 +11,8 @@ export const CONFIG = {
         AUTHORIZE_COST: 5,
         SACRIFICE_CORRUPT_BONUS: 20,
         SACRIFICE_INOCENT_BONUS: 5,
-        TICK_DRAIN: 0.25, // A 0.5/s un jugador que lee los diálogos (~20 s/sujeto) se quedaba sin energía
-        ECLIPSE_DRAIN: 1.0,
+        TICK_DRAIN: 0.15, // A 0.25/s quien lee e interroga (~45 s/sujeto) perdía la mitad de los turnos por energía
+        ECLIPSE_DRAIN: 0.6, // ×4 del gasto normal
         REPAIR_COST: 10
     },
     STABILITY: {

@@ -11,6 +11,7 @@ import { state } from '../core/State.js';
 import { bus } from '../core/Bus.js';
 import { CONFIG } from '../data/gameConfig.js';
 import { factionSystem } from './FactionSystem.js';
+import { exposeDebug } from '../utils/debug.js';
 
 const X = CONFIG.EXTRACTION;
 const R = X.COST_GROWTH;
@@ -60,7 +61,7 @@ class Extraction {
         });
         // Partida nueva (muerte, reinicio, menú): el pozo empieza vacío
         bus.on('SYSTEM_FORCE_RESET', () => this.reset());
-        if (typeof window !== 'undefined') window.__NAKASTHU_POZO__ = this;
+        exposeDebug('__NAKASTHU_POZO__', this);
     }
 
     reset() {

@@ -5,6 +5,7 @@
  */
 import { bus } from '../core/Bus.js';
 import { state } from '../core/State.js';
+import { exposeDebug } from '../utils/debug.js';
 
 export const MODULES = {
     BIOSCAN: {
@@ -135,9 +136,7 @@ class ModuleRegistry {
         });
 
         // Comando de depuración
-        if (typeof window !== 'undefined') {
-            window.__NAKASTHU_MODULES__ = this;
-        }
+        exposeDebug('__NAKASTHU_MODULES__', this);
     }
 
     checkUnlocks(currentStep) {

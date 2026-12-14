@@ -18,6 +18,7 @@ import { storageSet } from '../utils/storage.js';
 import { persistenceManager } from './PersistenceManager.js';
 import { missingList } from './MissingList.js';
 import { fatigueTier, fatigueStartEnergy, turnShiftHours, baseShiftHours, siegeNoticeAt, siegeDelay, kaminRegisterNew } from '../utils/pressureUtils.js';
+import { exposeDebug } from '../utils/debug.js';
 
 /**
  * Clase GameSequencer - Gestiona la progresión narrativa
@@ -662,4 +663,4 @@ export const gameSequencer = new GameSequencer();
 bus.on('GAME_START', () => gameSequencer.init());
 
 // Comandos de desarrollo
-window.__NAKASTHU_SEQUENCER__ = gameSequencer;
+exposeDebug('__NAKASTHU_SEQUENCER__', gameSequencer);

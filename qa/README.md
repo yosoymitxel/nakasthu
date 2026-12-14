@@ -2,7 +2,7 @@
 
 Pruebas reales dentro del juego: se arranca `index.html` con un servidor estático, Chromium pulsa
 lo que pulsaría el jugador y cada prueba verifica el efecto en la UI **y** en el `State` del motor
-(`window.state`).
+(`window.state`). Solo existe en localhost, con navegador automatizado o con `?debug` en la URL (src/utils/debug.js).
 
 ## Ejecutar
 
