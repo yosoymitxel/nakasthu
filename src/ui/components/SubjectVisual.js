@@ -193,7 +193,10 @@ export const SubjectVisual = () => {
                 <div className="flex gap-1 items-center">
                     <div className=${`w-1 h-1 rounded-full ${loreChar ? 'bg-cyan-400 shadow-[0_0_8px_rgba(6,182,212,0.8)]' : (visual.glitch === 'NONE' ? 'bg-green-500' : 'bg-red-500')} ${isSectarian ? 'shadow-[0_0_5px_currentColor]' : ''}`}></div>
                     <span className=${`text-[10px] font-mono ${loreChar ? 'text-cyan-300' : (isSectarian ? 'text-purple-400' : 'text-zinc-400')}`}>
-                        ${isSectarian ? 'SINTONÍA' : 'NEURAL'}: ${subject.scannedTypes?.includes('NEURAL') ? `${subject.scannedData?.neuralSync || 0}%` : '??'}
+                        ${isSectarian ? 'SINTONÍA' : 'SINC. NEURAL'}: ${subject.scannedTypes?.includes('NEURAL')
+                            // Sincronía alta = sano. En color para que no se lea como «% de corrupción»
+                            ? html`<b className=${(subject.scannedData?.neuralSync || 0) < 50 ? 'text-red-400' : 'text-emerald-400'}>${subject.scannedData?.neuralSync || 0}%</b>`
+                            : '??'}
                     </span>
                 </div>
             </div>

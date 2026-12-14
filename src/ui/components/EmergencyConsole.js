@@ -305,7 +305,7 @@ const OxygenModule = ({ isActive, storyPath }) => {
     const statusColorClass = primary === 'purple' ? 'text-purple-900' : 'text-red-900';
     const barColorClass = primary === 'purple' ? 'bg-purple-500/50' : 'bg-red-500/50';
     const buttonActiveColorClass = primary === 'purple' ? 'bg-purple-500/40 border-purple-400 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.4)]' : 'bg-red-500/40 border-red-400 text-red-200 shadow-[0_0_12px_rgba(239,68,68,0.4)]';
-    const buttonIdleColorClass = primary === 'purple' ? 'bg-zinc-900/80 border-purple-900/40 text-purple-900' : 'bg-zinc-900/80 border-red-900/40 text-red-900';
+    const buttonIdleColorClass = primary === 'purple' ? 'bg-zinc-900/80 border-purple-700/60 text-purple-300' : 'bg-zinc-900/80 border-red-700/60 text-red-300';
     const mainButtonColorClass = primary === 'purple' ? 'border-purple-700 bg-purple-900/30 text-purple-500 hover:bg-purple-500/30 hover:text-purple-400' : 'border-red-700 bg-red-900/30 text-red-500 hover:bg-red-500/30 hover:text-red-400';
 
     return html`
