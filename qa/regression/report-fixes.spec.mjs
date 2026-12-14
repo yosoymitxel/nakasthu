@@ -31,7 +31,7 @@ test.describe('REGRESIÓN · reporte móvil @responsive', () => {
         await expect(cine).toBeHidden();
     });
 
-    test('mando: cuota compacta y opción completa al tocar @responsive', async ({ page }, testInfo) => {
+    test('mando: cuota compacta y opción completa al mantener apretado @responsive', async ({ page }, testInfo) => {
         await bootGame(page, { ...SKIP_TUTORIALS, nakasthu_max_step: '4', nakasthu_coach_done: 'true' });
         await jumpToStep(page, 4);
         await startOperations(page);
@@ -45,8 +45,11 @@ test.describe('REGRESIÓN · reporte móvil @responsive', () => {
         await expect(opt).toBeVisible();
         const touch = await page.evaluate(() => matchMedia('(hover: none)').matches);
         if (touch) {
-            await opt.click();
+            // Mantener apretado muestra la pregunta entera; soltar la cierra sin preguntar.
+            await opt.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true });
             await expect(page.locator('.opt-peek')).toContainText(LONG);
+            await opt.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true });
+            await expect(page.locator('.opt-peek')).toBeHidden();
         }
         await snap(page, testInfo, 'ops-reporte-3-mando');
     });
