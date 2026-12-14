@@ -120,9 +120,14 @@ scene("celda", { w: W, h: H, bg: "D" },
   // Panel de pared: cifras que por un parpadeo son letras
   rect(46, 12, 32, 14, "k"), box(45, 11, 34, 16, "m"),
   text(49, 16, "03:17", "C"), text(49, 22, "A.I", "c"),
-  // Catre y el bulto de alguien que no duerme
-  rect(8, 44, 34, 6, "S"), rect(8, 50, 2, 6, "m"), rect(40, 50, 2, 6, "m"),
-  ellipse(24, 43, 13, 3, "m"), circ(12, 41, 3, "M"),
+  // Suelo de baldosa en caída hacia el desagüe del centro
+  (c) => { for (let x = 0; x <= W; x += 12) c.line(60 + (x - 60) * 0.55, 53, x, 71, "D"); for (const y of [57, 63]) c.hline(0, y, W, "D") },
+  ellipse(60, 63, 11, 4, "m"), ellipse(60, 63, 9, 3, "k"), (c) => { for (let x = 53; x <= 67; x += 3) c.vline(x, 61, 5, "D") },
+  line(62, 67, 70, 71, "R"), line(64, 67, 74, 71, "r"),
+  // Kael sentado contra la pared, sin traje ni botas
+  rect(8, 44, 7, 14, "m"), circ(11, 41, 3, "t"), px(10, 41, "k"),
+  poly([15, 50, 25, 49, 27, 58, 24, 58, 23, 53, 15, 56], "m"), rect(23, 58, 5, 2, "t"),
+  line(14, 48, 23, 51, "M"), hline(8, 58, 8, "k"),
   // Rejilla de ventilación con óxido
   rect(92, 8, 16, 10, "D"), (c) => { for (let y = 9; y < 18; y += 2) c.hline(93, y, 14, "k") }, vline(96, 18, 6, "R"),
   layer("luz", { light: 1, density: 0.5 }, poly([46, 26, 78, 26, 98, 72, 26, 72], "W")),
