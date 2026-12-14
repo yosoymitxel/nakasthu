@@ -54,6 +54,26 @@ describe('LA LISTA', () => {
         expect(state.missingList.filter(e => e.mine)).toHaveLength(1);
     });
 
+    it('una búsqueda se resuelve en cuanto decides con quien busca, y lo dice la terminal', () => {
+        const printed = [];
+        const off = bus.on('TERMINAL_PRINT', ({ text }) => printed.push(text));
+        open(10);
+        const tessa = () => state.missingList.find(e => e.id === 'TESSA');
+        expect(tessa().resolved).toBeUndefined();
+        decide(10, { name: 'Ovid Ferrer', cameo: { onDecision: { authorize: { ovid: 'cruzo' } } } }, 'authorize');
+        expect(tessa().resolved).toEqual({ note: expect.stringMatching(/cruzar a Ovid/), closed: true });
+        expect(printed.some(t => /Búsqueda resuelta: Tessa Ferrer/.test(t))).toBe(true);
+        narrativeFlags.set({ marek: 'lote' });
+        expect(state.missingList.find(e => e.id === 'MAREK').resolved.closed).toBe(true);
+        off?.();
+    });
+
+    it('reasignar a Nera deja su búsqueda en curso, y una partida guardada la recupera al pegar la capa', () => {
+        narrativeFlags.set({ nera: 'reasignada' });
+        open(4);
+        expect(state.missingList.find(e => e.id === 'OKONJO').resolved).toEqual({ note: expect.any(String), closed: false });
+    });
+
     it('rejugar un turno o reiniciarlo borra lo que procesaste en él', () => {
         open(4);
         decide(4, { id: 'XR-1' }, 'sacrifice');

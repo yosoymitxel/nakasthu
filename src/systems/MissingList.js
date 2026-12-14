@@ -28,6 +28,7 @@ class MissingList {
         bus.on('STEP_CHANGE', ({ step, config } = {}) => { if (config?.type === 'gameplay') this.openLayer(step); });
         bus.on('LEVEL_RESET', ({ step } = {}) => this.commit(this.entries.filter(e => !(e.mine && e.step === step))));
         bus.on('GAME_ENDING', ({ faction } = {}) => this.applyStrikes(faction));
+        bus.on('FLAGS_CHANGED', () => this.applyResolutions(true));
     }
 
     get entries() {
@@ -55,6 +56,22 @@ class MissingList {
         }
         this.commit(list);
         this.applyStrikes(step);
+        this.applyResolutions(false);
+    }
+
+    /** Búsquedas que se cierran jugando: aplica el desenlace cuya marca ya está puesta. `announce`: lo dice la terminal. */
+    applyResolutions(announce) {
+        const book = Object.values(LIST_LAYERS).flatMap(l => l.entries);
+        let changed = false;
+        const list = this.entries.map(e => {
+            const src = book.find(b => b.id === e.id);
+            const r = src?.resolve?.filter(x => narrativeFlags.matches(x.when)).pop();
+            if (!r || e.resolved?.note === r.note) return e;
+            changed = true;
+            if (announce) bus.emit('TERMINAL_PRINT', { text: `[LA LISTA] ${r.closed ? 'Búsqueda resuelta' : 'Búsqueda en curso'}: ${e.name}. ${r.note}`, type: 'SYSTEM' });
+            return { ...e, resolved: { note: r.note, closed: !!r.closed } };
+        });
+        if (changed) this.commit(list);
     }
 
     /** Tacha o apaga las líneas del libro cuyo momento ha llegado (`at`: paso o final). */

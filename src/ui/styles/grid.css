@@ -760,6 +760,12 @@ button:not(:disabled):active { scale: 0.97; }
 .ml-row.struck .ml-name { text-decoration: line-through; text-decoration-thickness: 2px; color: #71717a; }
 .ml-strike { color: #c4b5fd; }
 .ml-row.gone { opacity: 0.55; }
+.ml-state { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 0 6px; border: 1px solid currentColor; border-radius: 2px; }
+.ml-state.open { color: #fbbf24; }
+.ml-state.done { color: #4ade80; }
+.ml-res { flex-basis: 100%; color: #d4d4d8; }
+.ml-searches { margin: 0 0 10px; font-size: 12px; color: #a1a1aa; }
+.ml-searches b { color: #e4e4e7; }
 .ml-open { flex: none; width: 100%; margin-top: 6px; min-height: 28px; border: 1px solid #27272a; color: #a1a1aa; font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
 @media (pointer: coarse) { .ml-open { min-height: 40px; } }
 @media (hover: hover) and (pointer: fine) { .ml-open:hover, .ml-tabs button:hover { color: #e4e4e7; } }

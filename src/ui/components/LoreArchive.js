@@ -51,7 +51,7 @@ export const LoreArchive = () => {
         <div className=${`flex flex-col h-full w-full font-mono overflow-hidden relative ${isSectarian ? 'bg-[#0c0a12]' : 'bg-[#0a0a0b]'}`}>
         <div className="ml-tabs" role="tablist">
             <button role="tab" aria-selected=${view === 'lista'} className=${view === 'lista' ? 'on' : ''} onClick=${() => setPicked('lista')}>
-                La lista <span key=${missing.length} className="ml-count feel-pop">${missing.length}</span>
+                La lista <span key=${`${missing.length}-${missing.filter(e => e.resolved).length}`} className="ml-count feel-pop">${missing.length}</span>
             </button>
             <button role="tab" aria-selected=${view === 'archivo'} className=${view === 'archivo' ? 'on' : ''} onClick=${() => setPicked('archivo')}>
                 ${isSectarian ? 'Crónicas' : 'Archivo'} <span className="ml-count">${loreArchive.length}</span>

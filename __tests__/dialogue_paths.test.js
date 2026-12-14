@@ -148,6 +148,10 @@ describe('Diálogos · recorrido de todas las ramas', () => {
         for (const p of [...endingPages, ...listStrikes]) {
             for (const [flag, value] of Object.entries({ ...p.if, ...p.unless })) readers.push({ flag, value, minStep: 12, id: 'epílogo/lista' });
         }
+        // Las búsquedas de LA LISTA se resuelven en cuanto la marca se pone, en cualquier paso
+        for (const e of Object.values(LIST_LAYERS).flatMap(l => l.entries)) {
+            for (const r of e.resolve || []) for (const [flag, value] of Object.entries(r.when)) readers.push({ flag, value, minStep: Infinity, id: `búsqueda ${e.id}` });
+        }
         for (const r of [...setters, ...readers]) {
             if (!(declared[r.flag] || []).includes(r.value)) problems.push(`${r.id}: ${r.flag}=${r.value} sin declarar`);
         }

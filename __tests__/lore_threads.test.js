@@ -24,13 +24,24 @@ const scan = (o, where) => {
 };
 Object.entries(STEPS_CONFIG).forEach(([s, c]) => scan(c, `paso ${s}`));
 dialogues.forEach(d => scan(d, d.id));
-Object.values(LIST_LAYERS).flatMap(l => l.entries).forEach(e => read(e.strike?.unless, `lista ${e.id}`));
+Object.values(LIST_LAYERS).flatMap(l => l.entries).forEach(e => {
+    read(e.strike?.unless, `lista ${e.id}`);
+    (e.resolve || []).forEach(r => read(r.when, `búsqueda ${e.id}`));
+});
 
 describe('Hilos del lore', () => {
     it('toda marca que decide una línea, un final o un tachón se puede poner jugando', () => {
         expect(reads.size).toBeGreaterThan(10);
         const orphan = [...reads].filter(([f]) => !sets.has(f)).map(([f, w]) => `${f} <- ${w.join(', ')}`);
         expect(orphan).toEqual([]);
+    });
+
+    it('toda búsqueda que se cierra jugando usa valores declarados y dice por dónde pasa quien busca', () => {
+        const bad = Object.values(LIST_LAYERS).flatMap(l => l.entries).filter(e => e.resolve).flatMap(e => [
+            ...(e.hint ? [] : [`${e.id}: sin pista`]),
+            ...e.resolve.flatMap(r => Object.entries(r.when).filter(([f, v]) => !(manifest.flags[f] || []).includes(v)).map(([f, v]) => `${e.id}: ${f}=${v}`))
+        ]);
+        expect(bad).toEqual([]);
     });
 
     it('todo recurrente de la cola tiene su diálogo', () => {

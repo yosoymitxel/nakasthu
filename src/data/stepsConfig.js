@@ -251,8 +251,8 @@ export const STEPS_CONFIG = {
                 { pos: 7, returned: true, dialogues: ['DLG_DEV_2'] },
                 { pos: 11, returned: true, dialogues: ['DLG_DEV_3'] },
                 { pos: 14, returned: true, dialogues: ['DLG_DEV_4'] },
-                { pos: 2, dialogues: ['DLG_R_OVID_CAMION'], onDecision: { sacrifice: { ovid: 'entregado' } } },
-                { pos: 4, dialogues: ['DLG_R_NERA_EIDOLON'], onDecision: { sacrifice: { nera: 'entregada' } } },
+                { pos: 2, dialogues: ['DLG_R_OVID_CAMION'], onDecision: { sacrifice: { ovid: 'entregado' }, authorize: { ovid: 'cruzo' } } },
+                { pos: 4, dialogues: ['DLG_R_NERA_EIDOLON'], onDecision: { sacrifice: { nera: 'entregada' }, authorize: { nera: 'cruzo' } } },
                 { pos: 6, dialogues: ['DLG_R_TOBI_CONSOLA', 'DLG_P4_TOBI_FILA'], onDecision: { sacrifice: { tobi: 'entregado' } } },
                 { pos: 9, dialogues: ['DLG_P4_SERAFIN'], onDecision: { sacrifice: { serafin: 'entregado' } } },
                 { pos: 12, dialogues: ['DLG_P4_RIAN_PASARELA'] }

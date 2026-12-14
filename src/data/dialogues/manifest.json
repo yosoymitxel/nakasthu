@@ -18,9 +18,9 @@
         "lichesth": ["fue", "no_fue"],
         "kamin_expediente": ["leido", "callado"],
         "marek": ["lote", "existio"],
-        "nera": ["reasignada", "entregada"],
+        "nera": ["reasignada", "entregada", "cruzo"],
         "tobi": ["reasignado", "se_queda", "entregado"],
-        "ovid": ["entregado"],
+        "ovid": ["entregado", "cruzo"],
         "serafin": ["entregado"],
         "rian": ["entregado"]
     }

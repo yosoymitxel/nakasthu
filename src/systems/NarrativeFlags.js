@@ -38,6 +38,7 @@ class NarrativeFlags {
 
     set(changes) {
         if (!isPlainObject(changes)) return;
+        const applied = {};
         for (const [flag, value] of Object.entries(changes)) {
             // Un error de autoría (marca o valor sin declarar) no debe corromper la partida.
             if (this.declared && !(this.declared[flag] || []).includes(value)) {
@@ -45,9 +46,11 @@ class NarrativeFlags {
                 continue;
             }
             this.values[flag] = value;
+            applied[flag] = value;
             console.log(`%c[FLAGS] ${flag} = ${value}`, 'color: #a78bfa;');
         }
         storageSet(KEY, JSON.stringify(this.values));
+        if (Object.keys(applied).length) bus.emit('FLAGS_CHANGED', applied);
     }
 
     reset() {
