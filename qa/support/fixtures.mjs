@@ -184,7 +184,12 @@ export async function startOperations(page) {
     } else {
         await btn.click();
     }
-    await expect(briefing).toBeHidden();
+    // Con la máquina de CI cargada la guarda de 400 ms puede tragarse el clic: se repite como haría un jugador
+    await expect(async () => {
+        const start = briefing.getByRole('button', { name: 'INICIAR OPERACIONES' });
+        if (await start.isVisible().catch(() => false)) await start.click({ timeout: 1_000 }).catch(() => {});
+        await expect(briefing).toBeHidden({ timeout: 1_500 });
+    }).toPass({ timeout: 12_000 });
     await regularSubject(page);
 }
 

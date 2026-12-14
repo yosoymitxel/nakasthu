@@ -40,6 +40,32 @@ async function clearStep(page, testInfo, n) {
     const modal = page.locator('.game-modal-overlay');
     let shot = false;
     for (let guard = 0; guard < 600 && await step(page) === n; guard++) {
+        // Escenas jugables dentro de las cinemáticas: los informes (paso 7) y el buscador de Eidolon (paso 9)
+        const reports = page.locator('.reports-interlude');
+        if (await reports.isVisible().catch(() => false)) {
+            const tag = `flujo-${String(n).padStart(2, '0')}-informes`;
+            const seguir = reports.locator('[data-act="seguir"]');
+            if (await seguir.isVisible().catch(() => false)) {
+                await snap(page, testInfo, `${tag}-veredicto`);
+                await seguir.click();
+            } else {
+                if (await reports.locator('[data-sealed]').textContent() === '0') await snap(page, testInfo, tag);
+                const leer = reports.locator('[data-act="leer"]');
+                if (await leer.isEnabled().catch(() => false) && /07\//.test(await reports.textContent())) await leer.click();
+                await reports.locator('[data-act="sellar"]').click();
+            }
+            await page.waitForTimeout(150);
+            continue;
+        }
+        const eidolon = page.locator('.eidolon-search');
+        if (await eidolon.isVisible().catch(() => false)) {
+            await eidolon.locator('[data-suggest]').first().click();
+            await expect(eidolon.locator('[data-result]').first()).toBeVisible();
+            await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-eidolon`);
+            await eidolon.locator('[data-act="cerrar"]').click();
+            await page.waitForTimeout(150);
+            continue;
+        }
         if (await cine.isVisible()) {
             if (!shot) { await page.waitForTimeout(600); await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-cine`); shot = true; }
             await cine.click({ position: { x: 20, y: 20 } }).catch(() => {});
