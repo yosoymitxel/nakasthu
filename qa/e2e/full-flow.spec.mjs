@@ -28,6 +28,8 @@ async function decide(page) {
     for (let i = 0; i < 3; i++) {
         await silenceArrival(page).catch(() => {});
         await page.keyboard.press(key);
+        // Agotado (horas de turno del paso 10): la primera pulsación arma "OTRA VEZ" y hay 2,5 s para confirmar
+        if (await page.getByRole('button', { name: /OTRA VEZ/ }).isVisible().catch(() => false)) await page.keyboard.press(key);
         const ok = await expect.poll(() => page.evaluate(() => window.state.processedCount), { timeout: 4_000 }).toBeGreaterThan(before).then(() => true, () => false);
         if (ok) return true;
     }
