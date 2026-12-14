@@ -9,6 +9,9 @@ import { state } from '../../../core/State.js';
 import { bus } from '../../../core/Bus.js';
 
 import { Icon } from '../../shared/Icon.js';
+import { LorePlate } from '../../components/LorePlate.js';
+import { plateForLore } from '../../../data/loreGallery.js';
+import { LoreGallery } from './LoreGallery.js';
 const { useState, useMemo } = React;
 
 const loreTitle = (id) => id.replace(/^LORE_/, '').replace(/_/g, ' ');
@@ -43,7 +46,7 @@ export const LoreScreen = () => {
             return indexA - indexB;
         });
 
-        if (filter === 'ALL') return entries;
+        if (filter === 'ALL' || filter === 'GAL') return entries;
         return entries.filter(entry => (filter === 'LORE') === Boolean(entry.loreId));
     }, [loreArchive, filter]);
 
@@ -79,11 +82,19 @@ export const LoreScreen = () => {
             </div>
 
             <div className="flex-1 flex overflow-hidden">
+                ${filter === 'GAL' && html`
+                    <div className="w-full flex flex-col min-h-0">
+                        <div className="flex-none px-4 md:px-12 pt-4">
+                            <button onClick=${() => setFilter('ALL')} className="text-[11px] uppercase tracking-[0.3em] text-cyan-500 border border-cyan-900/60 px-3 py-2">‹ Registros</button>
+                        </div>
+                        <${LoreGallery} entries=${loreArchive} onRead=${(e) => { setFilter('ALL'); setSelectedEntry(e); }} />
+                    </div>
+                `}
                 <!-- Sidebar: Lista de Entradas -->
-                <div className=${`${selectedEntry ? 'hidden md:flex' : 'flex'} w-full md:w-96 border-r border-zinc-800/30 flex-col bg-zinc-950/20`}>
+                <div className=${`${filter === 'GAL' ? 'hidden' : selectedEntry ? 'hidden md:flex' : 'flex'} w-full md:w-96 border-r border-zinc-800/30 flex-col bg-zinc-950/20`}>
                     <div className="p-4 md:p-6 space-y-4">
                         <div className="flex gap-2">
-                            ${[['ALL', 'Todo'], ['LORE', 'Lore'], ['SCAN', 'Escaneos']].map(([f, label]) => html`
+                            ${[['ALL', 'Todo'], ['LORE', 'Lore'], ['SCAN', 'Escaneos'], ['GAL', 'Galería']].map(([f, label]) => html`
                                 <button 
                                     key=${f}
                                     onClick=${() => setFilter(f)}
@@ -128,7 +139,7 @@ export const LoreScreen = () => {
                 </div>
 
                 <!-- Main Content: Visualizador -->
-                <div className=${`${selectedEntry ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 bg-black/40 flex-col relative overflow-y-auto`}>
+                <div className=${`${filter === 'GAL' ? 'hidden' : selectedEntry ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 bg-black/40 flex-col relative overflow-y-auto`}>
                     <div className="absolute inset-0 noise-texture opacity-5 pointer-events-none"></div>
                     
                     ${selectedEntry ? html`
@@ -144,6 +155,12 @@ export const LoreScreen = () => {
                                 </div>
                             </div>
 
+                            ${plateForLore(selectedEntry.loreId) && html`
+                                <figure className="mb-8 border border-zinc-800 bg-black">
+                                    <${LorePlate} loreId=${selectedEntry.loreId} />
+                                    <figcaption className="px-3 py-2 text-[10px] uppercase tracking-widest text-zinc-500">${plateForLore(selectedEntry.loreId).title}</figcaption>
+                                </figure>
+                            `}
                             <div className="space-y-8 relative">
                                 <div className="hidden md:block absolute -left-10 top-0 bottom-0 w-0.5 bg-gradient-to-b from-cyan-900/50 via-zinc-800/20 to-transparent"></div>
                                 

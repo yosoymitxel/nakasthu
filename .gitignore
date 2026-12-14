@@ -165,3 +165,6 @@ qa/playwright-results.json
 android-www/
 /android/
 offline-*.png
+
+# Salida temporal de pxl (las láminas van en assets/lore)
+art/lore/out/
