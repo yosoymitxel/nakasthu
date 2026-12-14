@@ -27,7 +27,7 @@ group("_people", ["_person", "_person", "_person2"])
 
 // ------------------------------------------------------------------ 1. Zhyr
 scene("zhyr", { w: W, h: H, bg: "p" },
-  grad(0, 0, W, 44, "pbBhH", "v", 0.6),
+  grad(0, 0, W, 44, "pbBhH", "v", 0.3),
   circ(38, 30, 6, "W"), circ(38, 30, 4, "y"),
   circ(84, 16, 3, "W"),
   // Dunas en capas, la del fondo más fría
@@ -35,7 +35,7 @@ scene("zhyr", { w: W, h: H, bg: "p" },
   poly([0, 52, 30, 46, 60, 50, 88, 45, 120, 49, 120, 72, 0, 72], "Z"),
   poly([0, 60, 40, 55, 76, 59, 120, 54, 120, 72, 0, 72], "w"),
   // Cinco crestas peinadas por el viento, siempre la misma inclinación
-  (c) => { for (let k = 0; k < 5; k++) { const y = 58 + k * 3; c.line(6 + k * 9, y + 3, 40 + k * 14, y - 2, "Z"); c.line(60 + k * 6, y + 2, 100 + k * 4, y - 3, "Z") } },
+  (c) => { for (let k = 0; k < 5; k++) { const y = 56 + k * 3; c.line(0, y + 5, W, y - 3, "Z"); c.line(0, y + 6, W, y - 2, "y") } },
   // El monolito, lejos, y tres figuras que bajan hacia él
   rect(97, 33, 2, 9, "k"), px(97, 32, "k"),
   stamp("_person", 52, 44), stamp("_person2", 57, 45), stamp("_person", 62, 44),
@@ -43,9 +43,8 @@ scene("zhyr", { w: W, h: H, bg: "p" },
 
 // ------------------------------------------------------------------ 2. El monolito
 scene("monolito", { w: W, h: H, bg: "k" },
-  grad(0, 0, W, 50, "kdDs", "v", 0.6),
-  poly([0, 50, 120, 46, 120, 72, 0, 72], "z"),
-  noise(0, 48, W, 24, "rZ", 0.06, 3),
+  grad(0, 0, W, 50, "kdDs", "v", 0.3),
+  poly([0, 50, 120, 46, 120, 72, 0, 72], "z"), grad(0, 60, W, 12, "zZ", "v", 0.2),
   // Grietas en abanicos de cinco alrededor de la base
   (c) => { for (const [ox, dir] of [[50, -1], [70, 1]]) for (let k = 0; k < 5; k++) c.line(ox, 56, ox + dir * (14 + k * 7), 58 + k * 3, "k") },
   // La piedra: negra, sin base, sin escombro
