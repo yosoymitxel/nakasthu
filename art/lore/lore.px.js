@@ -56,20 +56,33 @@ scene("monolito", { w: W, h: H, bg: "k" },
   glow("C", { r: 5, strength: 0.6 }), glow("c", { r: 3, strength: 0.3 }))
 
 // ------------------------------------------------------------------ 3. Piedad, el dron caído
+// Cuadricóptero en tres cuartos, volcado en la arena; un brazo partido y su rotor lejos.
+sprite("_dron", { w: 70, h: 30, outline: "k" },
+  line(24, 18, 10, 26, "S", 2), ellipse(10, 27, 3, 2, "s"), line(4, 25, 16, 28, "M"),
+  line(50, 18, 63, 25, "S", 2), ellipse(63, 26, 3, 2, "s"), line(57, 24, 69, 27, "M"),
+  line(26, 12, 16, 6, "S", 2), ellipse(16, 5, 3, 2, "s"), line(10, 4, 22, 6, "M"),
+  line(48, 10, 53, 7, "S", 2), px(54, 6, "m"), px(55, 5, "M"),
+  poly([20, 16, 26, 10, 46, 8, 54, 13, 50, 20, 26, 22], "S"),
+  poly([26, 11, 44, 9, 50, 13, 28, 15], "m"), line(30, 11, 42, 10, "M"),
+  poly([22, 19, 50, 19, 49, 21, 26, 22], "s"),
+  circ(38, 24, 3, "s"), circ(38, 24, 1, "k"), px(39, 23, "m"),
+  // Sensores apagados de atrás hacia delante: solo el último guarda brillo
+  px(30, 17, "D"), px(34, 17, "D"), px(38, 17, "D"), px(42, 17, "c"), px(46, 17, "C"))
 scene("piedad", { w: W, h: H, bg: "d" },
-  grad(0, 0, W, 40, "dDhH", "v", 0.5),
-  poly([0, 40, 120, 38, 120, 72, 0, 72], "Z"),
-  poly([0, 56, 120, 52, 120, 72, 0, 72], "z"),
-  // Canto de la piedra a la izquierda, cortando el cuadro
-  poly([0, 0, 22, 0, 26, 58, 0, 62], "k"),
-  layer("sombra", { shade: 2 }, ellipse(66, 57, 26, 4, "k")),
-  // Dron: cuerpo, brazos y rotores; uno doblado
-  ellipse(64, 50, 12, 5, "S"), ellipse(64, 48, 10, 3, "m"), hline(55, 50, 19, "s"),
-  line(53, 48, 42, 44, "S", 2), line(75, 48, 86, 44, "S", 2), line(54, 52, 44, 56, "S", 2), line(74, 52, 80, 58, "S", 2),
-  ellipse(40, 43, 6, 1, "M"), ellipse(88, 43, 6, 1, "M"), ellipse(42, 57, 6, 1, "M"), rect(78, 57, 8, 2, "M"),
-  // Sensores apagados de atrás hacia delante: solo el primero guarda brillo
-  px(58, 50, "D"), px(61, 50, "D"), px(64, 50, "D"), px(67, 50, "c"), px(70, 50, "C"),
-  glow("C", { r: 3, strength: 0.5 }), glow("H", { r: 10, strength: 0.2 }))
+  grad(0, 0, W, 36, "dDhH", "v", 0.5),
+  circ(70, 34, 4, "W"), circ(98, 30, 2, "H"),
+  poly([0, 36, 40, 33, 80, 36, 120, 33, 120, 72, 0, 72], "z"),
+  poly([0, 50, 50, 46, 120, 48, 120, 72, 0, 72], "Z"),
+  poly([40, 72, 120, 60, 120, 72], "w"),
+  // Canto de la piedra a la izquierda, con un símbolo que todavía se mueve
+  poly([0, 0, 20, 0, 24, 60, 0, 64], "k"), line(20, 1, 23, 58, "D"), hline(10, 30, 3, "c"), px(11, 31, "C"),
+  // Surco de cuando se arrastró
+  line(26, 60, 46, 57, "z"), line(26, 62, 46, 59, "z"),
+  layer("sombra", { shade: 2 }, ellipse(72, 59, 28, 4, "k")),
+  stamp("_dron", 35, 29),
+  // El rotor que se soltó
+  ellipse(104, 65, 3, 2, "s"), line(98, 64, 110, 67, "M"), px(96, 66, "m"), px(112, 62, "m"),
+  glow("C", { r: 4, strength: 0.6 }), glow("W", { r: 12, strength: 0.4 }))
 
 // ------------------------------------------------------------------ 4. La libreta de Alexia
 scene("libreta", { w: W, h: H, bg: "r" },
@@ -193,19 +206,37 @@ scene("galeria7", { w: W, h: H, bg: "k" },
   glow("y", { r: 8, strength: 0.5 }))
 
 // ------------------------------------------------------------------ 11. El espejo de Kamin
-scene("espejo", { w: W, h: H, bg: "p" },
-  grad(0, 0, W, H, "kpp", "v", 0.5),
-  rect(0, 56, W, 16, "d"),
-  // Espejo de cuerpo entero
-  rect(58, 4, 34, 56, "R"), rect(61, 7, 28, 50, "D"), grad(61, 7, 28, 50, "DsD", "h", 0.5),
-  // Reflejo: la boca se mueve
-  rect(71, 30, 8, 22, "S"), circ(75, 24, 5, "T"), ellipse(75, 27, 2, 1, "k"), px(73, 22, "k"), px(77, 22, "k"),
-  // Kamin real, de espaldas, quieto
-  rect(26, 34, 14, 26, "k"), circ(33, 27, 6, "k"),
-  // Vela: la única luz
-  rect(12, 52, 2, 5, "i"), px(12, 50, "y"), px(13, 51, "A"),
-  layer("luz", { light: 1, density: 0.5 }, ellipse(14, 59, 18, 3, "W")),
-  glow("y", { r: 22, strength: 0.35, color: "#d9822b" }))
+// Kamin, de espaldas y quieto. En el espejo, la cabeza ladeada y la boca a media palabra.
+scene("espejo", { w: W, h: H, bg: "d" },
+  rect(0, 0, W, 58, "d"), (c) => { for (let x = 3; x < W; x += 6) c.vline(x, 0, 58, "D") },
+  // Humedad que baja del marco
+  vline(70, 61, 0, "r"), (c) => { for (const [x, l] of [[72, 6], [76, 9], [90, 5], [95, 8]]) c.vline(x, 61, 0, "r"), c.vline(x, 61 - 0, 0, "r") },
+  rect(0, 58, W, 14, "r"), hline(0, 58, W, "k"), hline(0, 63, W, "z"), hline(0, 68, W, "z"),
+  (c) => { for (const x of [14, 46, 80, 108]) c.vline(x, 59, 4, "k"); for (const x of [30, 64, 96]) c.vline(x, 64, 4, "k") },
+  // Espejo de cuerpo entero, marco de madera
+  rect(62, 2, 38, 58, "r"), box(63, 3, 36, 56, "R"), hline(63, 3, 36, "o"),
+  rect(66, 6, 30, 50, "s"), grad(66, 6, 30, 50, "SsD", "v", 0.5),
+  // Reflejo: la vela, al fondo
+  px(69, 46, "A"), px(69, 45, "y"),
+  // Reflejo: túnica de frente con la estola
+  poly([70, 56, 72, 40, 77, 36, 87, 36, 92, 40, 94, 56], "p"), poly([87, 36, 92, 40, 94, 56, 88, 56], "k"),
+  vline(80, 38, 18, "a"), vline(84, 38, 18, "a"),
+  // Reflejo: la cabeza ladeada dentro de la capucha
+  poly([76, 36, 77, 25, 82, 20, 88, 22, 91, 30, 89, 37], "p"), poly([78, 34, 79, 26, 83, 23, 87, 25, 88, 33, 85, 36], "k"),
+  poly([80, 32, 81, 27, 84, 25, 86, 28, 86, 33, 83, 35], "t"), poly([84, 25, 86, 28, 86, 33, 84, 34], "T"),
+  px(81, 28, "k"), px(82, 28, "k"), px(84, 28, "k"), px(85, 29, "k"),
+  rect(82, 31, 3, 2, "k"), px(83, 32, "B"),
+  // Grieta y brillo del cristal
+  line(93, 8, 88, 18, "M"), line(88, 18, 91, 24, "M"), line(68, 10, 74, 6, "S"),
+  // Kamin real, de espaldas, sin moverse
+  poly([14, 72, 16, 46, 24, 39, 44, 39, 52, 46, 54, 72], "p"), poly([34, 39, 44, 39, 52, 46, 54, 72, 36, 72], "k"),
+  ellipse(34, 30, 9, 10, "p"), poly([34, 20, 43, 30, 41, 38, 34, 40], "k"), vline(34, 21, 18, "k"),
+  // Luz de vela en el borde de la figura
+  line(29, 21, 26, 25, "P"), line(26, 25, 25, 33, "P"), line(25, 33, 27, 38, "P"), line(24, 40, 17, 46, "P"), line(16, 47, 14, 71, "P"),
+  // Vela en una mesita
+  rect(2, 52, 12, 2, "R"), vline(3, 54, 4, "r"), vline(12, 54, 4, "r"),
+  rect(7, 46, 2, 6, "i"), px(7, 44, "y"), px(8, 45, "A"), px(7, 45, "y"),
+  glow("y", { r: 24, strength: 0.35, color: "#d9822b" }), glow("P", { r: 2, strength: 0.3 }))
 
 // ------------------------------------------------------------------ 12. La consola cuatro
 scene("consola", { w: W, h: H, bg: "d" },
