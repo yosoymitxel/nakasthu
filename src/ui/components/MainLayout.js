@@ -70,7 +70,8 @@ export const MainLayout = memo(({ children }) => {
         // Un tutorial que señala un panel del dock lo trae al frente
         const onHighlight = ({ areas } = {}) => { const a = areas?.find(x => DOCK_AREAS.has(x)); if (a) setDock(a); };
         // La primera línea de un personaje llega sola: en móvil, si el jugador estaba en otra pestaña (tutorial del escáner), no la veía
-        const onDialogue = () => setTab('mando');
+        // …salvo con una avería en marcha: la inducción lleva al jugador a Sistemas y el siguiente sujeto lo sacaba de allí
+        const onDialogue = () => { if (!Object.values(state.emergencies || {}).some(Boolean)) setTab('mando'); };
         bus.on('UI_FOCUS_AREA', onFocus);
         bus.on('HIGHLIGHT_MODULE', onHighlight);
         bus.on('DIALOGUE_STARTED', onDialogue);

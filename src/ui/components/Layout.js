@@ -378,7 +378,8 @@ export const Layout = () => {
     };
 
     // Clases dinámicas para alertas críticas
-    const criticalClass = (isCriticalEnergy || isCriticalStability) ? 'animate-vibrate-subtle' : '';
+    // Sin temblor de toda la app en estado crítico: movía los botones bajo el dedo
+    const criticalClass = '';
     const energyAlertClass = isCriticalEnergy ? 'shadow-[inset_0_0_100px_rgba(245,158,11,0.4)]' : '';
     const stabilityAlertClass = isCriticalStability ? 'shadow-[inset_0_0_100px_rgba(220,38,38,0.4)]' : '';
 
