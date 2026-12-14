@@ -25,4 +25,7 @@ export const scanTypeOf = (entry) => {
     return hit ? hit[0] : null;
 };
 
+// Rótulo del registro: la Trascendencia los llama auspicios
+export const scanLabel = (entry) => /AUSPICIO:/.test(String(entry?.content || entry?.text || '')) ? 'Auspicio' : 'Escaneo';
+
 export const scanIconSrc = (type) => `assets/scans/${type.toLowerCase()}.png`;
