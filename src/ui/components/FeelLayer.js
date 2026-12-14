@@ -24,10 +24,13 @@ export const setFxReduced = (on) => { try { localStorage.setItem(KEY, on ? '1' :
 // Sacudida = trauma². Los golpes suman en vez de reiniciar, y decae en tiempo real.
 let trauma = 0, raf = 0, last = 0, phase = 0;
 const root = document.documentElement;
+// La marca de rAF es el inicio del fotograma y puede ser anterior al performance.now() con que arrancó
+// la sacudida: con fotogramas lentos (móvil cargado) el dt salía negativo y el trauma subía en vez de
+// bajar, hasta 4-5 veces el tope (40 px de tablero desplazado). dt nunca negativo y trauma nunca > 1.
 const step = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    trauma = Math.max(0, trauma - 1.8 * dt);
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = Math.max(last, now);
+    trauma = Math.min(1, Math.max(0, trauma - 1.8 * dt));
     phase += dt * 30;
     const s = trauma * trauma;
     root.style.setProperty('--shake-x', `${(9 * s * Math.sin(phase * 1.7)).toFixed(2)}px`);
