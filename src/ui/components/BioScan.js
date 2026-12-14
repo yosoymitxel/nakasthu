@@ -47,7 +47,8 @@ export const BioScan = () => {
         const finalCost = calculateScanCost(type, scanCount, CONFIG.SCANNER.REPETITION_PENALTY);
 
         const canAfford = energy >= finalCost;
-        if (activeScan || !canAfford || isLocked) return;
+        // La señal es fija por sujeto: repetir un escaneo ya leído solo gastaría energía.
+        if (activeScan || !canAfford || isLocked || currentEntity?.scannedTypes?.includes(type.id)) return;
         await executeScan(type.id);
     };
 
@@ -77,6 +78,7 @@ export const BioScan = () => {
                 ${Object.values(SCAN_TYPES).map((type, idx) => {
                     const isActive = activeScan && activeScan.id === type.id;
                     const isRequired = requiredScan === type.id;
+                    const isRead = !!currentEntity?.scannedTypes?.includes(type.id);
                     const scanCount = currentEntity?.scanHistory?.[type.id] || 0;
                     const finalCost = calculateScanCost(type, scanCount, CONFIG.SCANNER.REPETITION_PENALTY);
                     
@@ -92,7 +94,7 @@ export const BioScan = () => {
                         <button 
                             key=${`scan-${type.id}`}
                             onClick=${() => startScan(type)}
-                            disabled=${activeScan || !canAfford || (isTutorialActive && tutorialStep === 2 && type.id !== 'THERMAL')}
+                            disabled=${activeScan || !canAfford || isRead || (isTutorialActive && tutorialStep === 2 && type.id !== 'THERMAL')}
                             className=${`
                                 relative shrink-0 overflow-hidden border-[0.5px] px-2 py-1 text-left transition-all duration-300 group
                                 ${isActive ? (isSectarian ? 'bg-purple-950/20 shadow-[0_0_15px_rgba(168,85,247,0.2)]' : 'border-cyan-600/50 bg-cyan-950/10') : 
@@ -143,7 +145,7 @@ export const BioScan = () => {
                                         <kbd className="key-hint">${idx + 1}</kbd>${labels.scans[type.id]}
                                     </span>
                                     <span className="text-[9px] font-mono text-zinc-500 whitespace-nowrap" title="Fiabilidad: cuántas veces acierta la señal">${Math.round((type.precision || 0.5) * 100)}%</span>
-                                    ${scanCount > 0 && html`<span className="text-[9px] font-bold text-zinc-500 whitespace-nowrap">×${scanCount}</span>`}
+                                    ${isRead && html`<span className="text-[9px] font-bold text-zinc-500 whitespace-nowrap uppercase">leído</span>`}
                                     ${(isActive || !canAfford) && html`<span className=${`text-[9px] font-mono uppercase whitespace-nowrap ${isSectarian ? 'text-purple-400/50' : 'text-zinc-400'}`}>
                                         ${isActive ? labels.scanning : labels.insufficient}
                                     </span>`}

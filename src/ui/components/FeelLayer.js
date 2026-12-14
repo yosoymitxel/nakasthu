@@ -35,9 +35,11 @@ const step = (now) => {
     if (trauma > 0) raf = requestAnimationFrame(step);
     else { raf = 0; root.style.removeProperty('--shake-x'); root.style.removeProperty('--shake-y'); }
 };
-export const shake = (amount) => {
+// `cap`: tope del golpe. Lo rutinario (escanear, sentenciar) no pasa de un temblor leve aunque se repita
+// muy seguido: con spam sumaba hasta 9 px y movía los botones bajo el dedo.
+export const shake = (amount, cap = 1) => {
     if (fxReduced()) return;
-    trauma = Math.min(1, trauma + amount);
+    trauma = Math.max(trauma, Math.min(cap, trauma + amount));
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
 };
 
@@ -57,11 +59,11 @@ export const FeelLayer = () => {
     };
 
     useEffect(() => {
-        const onScan = () => { shake(TIER.small); sfx('scanDone'); };
+        const onScan = () => { shake(TIER.small, TIER.small); sfx('scanDone'); };
         const onScanStart = () => sfx('scan');
         const onDecision = ({ action }) => {
             const kill = /SACRIF/i.test(action || '');
-            shake(kill ? TIER.medium : TIER.small);
+            shake(kill ? TIER.medium : TIER.small, kill ? TIER.medium : TIER.small);
             sfx(kill ? 'kill' : 'pass');
             dismissPortrait(document.querySelector('.mod-C_MAIN canvas.pixel-art'), kill ? 'kill' : 'pass');
             show(kill ? (sect ? 'ENTREGADO' : 'REASIGNADO') : (sect ? 'CONSAGRADO' : 'AUTORIZADO'), kill ? 'kill' : 'pass');

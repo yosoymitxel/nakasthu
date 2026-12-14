@@ -27,7 +27,7 @@ export {
 /**
  * Genera un nuevo sujeto con datos aleatorios.
  */
-export const generateSubject = () => {
+export const generateSubject = ({ honest = false } = {}) => {
     const id = `${PREFIXES[Math.floor(Math.random() * PREFIXES.length)]}-${Math.floor(Math.random() * 99)}`;
     const typeKeys = Object.keys(ENTITY_TYPES);
     const type = ENTITY_TYPES[typeKeys[Math.floor(Math.random() * typeKeys.length)]];
@@ -37,7 +37,8 @@ export const generateSubject = () => {
 
     // Motor de Veracidad: Determinar corrupción real
     const isCorrupt = Math.random() < GENERATION_CONFIG.CORRUPTION_CHANCE;
-    const tells = rollTells(isCorrupt);
+    // `honest`: en la inducción cada lectura dice la verdad, para que la guía no castigue al que la sigue.
+    const tells = rollTells(isCorrupt, honest ? () => 0 : Math.random);
 
     // Probabilidad base de ser un Eidolon (Corrupción visual)
     const corruptionLevel = type === ENTITY_TYPES.EIDOLON 

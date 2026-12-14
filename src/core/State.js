@@ -9,6 +9,7 @@ import { CONFIG } from '../data/gameConfig.js';
 import { STEPS_CONFIG } from '../data/stepsConfig.js';
 import { storageGet, storageGetInt } from '../utils/storage.js';
 import { exposeDebug } from '../utils/debug.js';
+import { coachOnStep } from '../utils/coach.js';
 
 let isBatching = false;
 
@@ -132,7 +133,7 @@ const stateManager = {
         const stepMeta = STEPS_CONFIG?.[currentStep]?.meta;
         const nextPos = (this.processedCount || 0) + 1;
 
-        let newSubject = generateSubject();
+        let newSubject = generateSubject({ honest: coachOnStep(currentStep) });
         let forcedTech = false;
         // Recurrentes: gente que vuelve en posiciones fijas de varios pasos (DialogueEngine elige su diálogo)
         const cameo = stepMeta?.cameos?.find(c => c.pos === nextPos);

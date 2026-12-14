@@ -254,6 +254,8 @@ export async function openDock(page, name) {
 export async function scanBiometric(page) {
     await expect.poll(() => page.evaluate(() => Boolean(window.state.currentEntity && !window.state.currentEntity._processed)), { timeout: 15_000 }).toBe(true);
     await page.evaluate(() => { window.state.requiredScan = 'BIOMETRIC'; });
+    // Ya leído: el botón queda deshabilitado (repetir no aporta lectura nueva).
+    if (await page.evaluate(() => !!window.state.currentEntity?.scannedTypes?.includes('BIOMETRIC'))) return;
     // Botón del panel escáner (en móvil no muestra el atajo numérico); excluye la guía "1 Escanear".
     const scanBtn = page.getByRole('button', { name: /^(REQUERIDO\s*)?(\d\s*)?BIOMÉTRICO/ });
     await revealOnMobile(page, scanBtn, 'Escáner');

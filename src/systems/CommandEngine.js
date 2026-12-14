@@ -137,6 +137,10 @@ export const processCommand = (input) => {
             );
         }
 
+        if (state.currentEntity?.scannedTypes?.includes(scanType.id)) {
+            return formatTerminalResponse("LECTURA YA REGISTRADA: LA SEÑAL DE ESTE SUJETO NO CAMBIA.", 'warning');
+        }
+
         executeScan(scanType);
         return formatTerminalResponse(
             isSectarian 
