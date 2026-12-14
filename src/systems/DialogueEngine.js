@@ -295,7 +295,7 @@ class DialogueEngine {
                 text: `[ANÁLISIS DE VOZ] ${probability > 50 ? 'Microtemblor y evasivas detectadas' : 'Respuesta coherente'} · indicio ${probability}%`,
                 type: probability > 50 ? 'ERROR' : 'INFO'
             });
-            voiceTell = `ANÁLISIS DE VOZ: ${probability > 50 ? 'microtemblor y evasivas' : 'respuesta coherente'} · indicio ${probability} %`;
+            voiceTell = `ANÁLISIS DE VOZ: ${probability > 50 ? 'microtemblor y evasivas' : 'respuesta coherente'} · indicio ${probability}%`;
             console.log(`%c[DIALOGUE] Lectura de voz: ${probability}%`, 'color: #ef4444;');
         }
         state.endBatch();

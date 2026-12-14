@@ -27,7 +27,6 @@ export const Terminal = memo(() => {
     ]);
     const [currentInput, setCurrentInput] = useState('');
     const scrollRef = useRef(null);
-    const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
     // Exponer el inputRef y el setter para MOD-10
@@ -39,9 +38,11 @@ export const Terminal = memo(() => {
         return () => delete window.__TERMINAL_INPUT__;
     }, []);
 
-    // Auto-scroll al final del historial
+    // Auto-scroll al final del historial. Solo el propio log: scrollIntoView arrastraba también
+    // la página entera hacia la terminal (en móvil, un salto lateral a otra pestaña con cada aviso).
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        const el = scrollRef.current;
+        el?.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     }, [history]);
 
     // Limpiar terminal al terminar sesión
@@ -209,7 +210,6 @@ export const Terminal = memo(() => {
                         ${renderTextWithLinks(line)}
                     </div>
                 `)}
-                <div ref=${messagesEndRef} />
             </div>
 
             <!-- Órdenes frecuentes a un toque, con lo que cuestan y lo que dan -->
