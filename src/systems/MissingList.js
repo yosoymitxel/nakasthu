@@ -18,6 +18,8 @@ const isEntry = (e) => e && typeof e === 'object' && typeof e.name === 'string' 
 const NUMBERS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const SMALL = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'en']);
+// La terminal se limpia con SESSION_TERMINATED justo después de cada decisión: lo de la lista sale detrás.
+const say = (text) => setTimeout(() => bus.emit('TERMINAL_PRINT', { text, type: 'SYSTEM' }), 0);
 const titleCase = (s) => String(s).toLowerCase().split(' ').map((w, i) => (i && SMALL.has(w) ? w : w.replace(/\p{L}/u, c => c.toUpperCase()))).join(' ');
 
 class MissingList {
@@ -68,7 +70,7 @@ class MissingList {
             const r = src?.resolve?.filter(x => narrativeFlags.matches(x.when)).pop();
             if (!r || e.resolved?.note === r.note) return e;
             changed = true;
-            if (announce) bus.emit('TERMINAL_PRINT', { text: `[LA LISTA] ${r.closed ? 'Búsqueda resuelta' : 'Búsqueda en curso'}: ${e.name}. ${r.note}`, type: 'SYSTEM' });
+            if (announce) say(`[LA LISTA] ${r.closed ? 'Búsqueda resuelta' : 'Búsqueda en curso'}: ${e.name}. ${r.note}`);
             return { ...e, resolved: { note: r.note, closed: !!r.closed } };
         });
         if (changed) this.commit(list);
@@ -112,7 +114,7 @@ class MissingList {
             struck: !!fate.struck
         };
         this.commit([...this.entries, entry]);
-        bus.emit('TERMINAL_PRINT', { text: `[LA LISTA] ${entry.tag ? `${entry.tag}: ` : ''}${name}. ${fate.note}`, type: 'SYSTEM' });
+        say(`[LA LISTA] ${entry.tag ? `${entry.tag}: ` : ''}${name}. ${fate.note}`);
     }
 
     /** Línea del parte de cierre de turno, o null si el paso no la tiene. */

@@ -54,7 +54,7 @@ describe('LA LISTA', () => {
         expect(state.missingList.filter(e => e.mine)).toHaveLength(1);
     });
 
-    it('una búsqueda se resuelve en cuanto decides con quien busca, y lo dice la terminal', () => {
+    it('una búsqueda se resuelve en cuanto decides con quien busca, y lo dice la terminal', async () => {
         const printed = [];
         const off = bus.on('TERMINAL_PRINT', ({ text }) => printed.push(text));
         open(10);
@@ -62,6 +62,9 @@ describe('LA LISTA', () => {
         expect(tessa().resolved).toBeUndefined();
         decide(10, { name: 'Ovid Ferrer', cameo: { onDecision: { authorize: { ovid: 'cruzo' } } } }, 'authorize');
         expect(tessa().resolved).toEqual({ note: expect.stringMatching(/cruzar a Ovid/), closed: true });
+        // Sale detrás de SESSION_TERMINATED, que limpia la terminal con cada decisión
+        bus.emit('SESSION_TERMINATED');
+        await new Promise(r => setTimeout(r, 0));
         expect(printed.some(t => /Búsqueda resuelta: Tessa Ferrer/.test(t))).toBe(true);
         narrativeFlags.set({ marek: 'lote' });
         expect(state.missingList.find(e => e.id === 'MAREK').resolved.closed).toBe(true);
