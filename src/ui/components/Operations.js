@@ -410,7 +410,7 @@ export const Operations = () => {
                 estimate=${currentEntity?.corruptionEstimate}
                 readings=${currentEntity?.scannedData?.corruptionHistory?.length || 0}
                 scanName=${scanName}
-                scanKey=${CONFIG.SCANNER.SCAN_KEYS.indexOf(requiredScan) + 1 || null}
+                scanKey=${Object.keys(CONFIG.SCANNER.TYPES).indexOf(requiredScan) + 1 || null}
             />`}
             <${CoachHint} hidden=${!!activeDialogue} />
 
