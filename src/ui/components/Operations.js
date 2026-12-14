@@ -240,15 +240,40 @@ export const Operations = () => {
         dialogueEngine.selectOption(index);
     };
 
-    // En táctil no hay hover: si la opción sale cortada, el primer toque la muestra entera
-    // encima de la fila y el segundo la elige.
+    // En táctil no hay hover: un toque elige la opción; mantenerla apretada la muestra entera
+    // encima de la fila mientras dura el dedo (el doble toque de antes no se explicaba y costaba un paso).
     const [peek, setPeek] = useState(null);
+    const [holdTip, setHoldTip] = useState(false);
+    const holdTimer = useRef(null);
+    const held = useRef(false);
     useEffect(() => setPeek(null), [activeDialogue]);
-    const tapOption = (index, e) => {
-        const label = e.currentTarget.querySelector('.opt-label');
-        const cut = label && label.scrollHeight > label.clientHeight + 1;
-        const touch = window.matchMedia?.('(hover: none)').matches;
-        if (touch && cut && peek !== index) return setPeek(index);
+    const isTouch = () => !!window.matchMedia?.('(hover: none)').matches;
+    // El aviso sale solo la primera vez que hay una opción cortada, hasta que el jugador la mantiene apretada.
+    useEffect(() => {
+        if (!activeDialogue || !isTouch()) return setHoldTip(false);
+        let known = false;
+        try { known = localStorage.getItem('nk_hold_read') === '1'; } catch (_) {}
+        if (known) return;
+        const t = setTimeout(() => {
+            const cut = [...document.querySelectorAll('.opt-label')].some(l => l.scrollHeight > l.clientHeight + 1);
+            setHoldTip(cut);
+        }, 50);
+        return () => clearTimeout(t);
+    }, [activeDialogue]);
+    const holdStart = (index) => {
+        held.current = false;
+        clearTimeout(holdTimer.current);
+        holdTimer.current = setTimeout(() => {
+            held.current = true;
+            setPeek(index);
+            setHoldTip(false);
+            try { localStorage.setItem('nk_hold_read', '1'); } catch (_) {}
+        }, 380);
+    };
+    const holdEnd = () => { clearTimeout(holdTimer.current); setPeek(null); };
+    const tapOption = (index) => {
+        // Soltar tras leer no elige: así se puede leer sin miedo a gastar la pregunta.
+        if (held.current) { held.current = false; return; }
         handleOptionSelect(index);
     };
 
@@ -425,10 +450,13 @@ export const Operations = () => {
                 <!-- DIALOGUE OPTIONS -->
                 <div className="h-[72px] flex p-1 gap-1 border-b border-zinc-800/30 bg-zinc-950/20 relative">
                     ${activeDialogue && peek != null && activeDialogue.options[peek] && html`
-                        <div className="opt-peek" role="tooltip" onClick=${() => setPeek(null)}>
+                        <div className="opt-peek" role="tooltip">
                             <p>${activeDialogue.options[peek].text.replace(/\*/g, '').trim()}</p>
-                            <span>Toca la opción otra vez para elegirla</span>
+                            <span>Suelta y tócala para preguntar</span>
                         </div>
+                    `}
+                    ${activeDialogue && holdTip && peek == null && html`
+                        <div className="opt-hold-tip" role="note">Mantén apretada una pregunta para leerla entera</div>
                     `}
                     ${activeDialogue ? html`
                         <div className="flex w-full gap-1">
@@ -436,9 +464,14 @@ export const Operations = () => {
                                 ${activeDialogue.options.map((opt, idx) => html`
                                     <button 
                                         key=${idx}
-                                        onClick=${(e) => tapOption(idx, e)}
+                                        onClick=${() => tapOption(idx)}
+                                        onPointerDown=${(e) => { if (e.pointerType !== 'mouse') holdStart(idx); }}
+                                        onPointerUp=${holdEnd}
+                                        onPointerLeave=${holdEnd}
+                                        onPointerCancel=${holdEnd}
+                                        onContextMenu=${(e) => e.preventDefault()}
                                         disabled=${isTyping || opt.used}
-                                        className=${`flex-1 min-w-0 border text-[11px] transition-all uppercase tracking-tighter font-bold p-1 leading-tight flex flex-col justify-center items-center text-center relative group overflow-hidden
+                                        className=${`opt-btn flex-1 min-w-0 border text-[11px] transition-all uppercase tracking-tighter font-bold p-1 leading-tight flex flex-col justify-center items-center text-center relative group overflow-hidden
                                             ${opt.used
                                                 ? 'border-zinc-800 bg-zinc-900/10 text-zinc-700 cursor-not-allowed opacity-50 shadow-none'
                                         : (isSectarian 

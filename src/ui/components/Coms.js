@@ -183,7 +183,7 @@ export const Coms = () => {
                         <span className="text-[8px] text-zinc-600 font-mono opacity-50">${msg.timestamp}</span>
                     </div>
                     
-                    <p className=${`text-[12px] leading-relaxed tracking-wide ${msg.type === 'SYSTEM'
+                    <p className=${`${msg.type === 'ACTION' ? 'text-[11px] leading-snug' : 'text-[12px] leading-relaxed tracking-wide'} ${msg.type === 'SYSTEM'
                 ? 'text-zinc-400 italic' :
                 msg.type === 'ACTION'
                     ? (isSectarian ? 'text-purple-200/50' : 'text-zinc-500') :

@@ -47,7 +47,9 @@
             --color-emerald: #10b981;
         }
 
-        * {
+        /* Base en html y no en *: con * cada span perdía el tamaño de su contenedor y salía a 12 px,
+           así que los costes de 9 px y las etiquetas de 10 px se veían igual de grandes y todo se apretaba. */
+        html {
             font-size: 12px;
         }
 
