@@ -14,7 +14,8 @@
     "test:browser:live": "QA_CDN=live playwright test --config=qa/playwright.config.mjs",
     "qa:report": "node qa/support/report.mjs",
     "qa": "npm test && (npm run test:browser; node qa/support/report.mjs)",
-    "art:lore": "npx -y github:crsolver/claude-pxl build art/lore/lore.px.js --out art/lore/out --no-preview && mkdir -p assets/lore && cp art/lore/out/scenes/*.png assets/lore/"
+    "art:lore": "npx -y github:crsolver/claude-pxl build art/lore/lore.px.js --out art/lore/out --no-preview && mkdir -p assets/lore && cp art/lore/out/scenes/*.png assets/lore/",
+    "art:scans": "npx -y github:crsolver/claude-pxl build art/scans/scans.px.js --out art/scans/out --no-preview && mkdir -p assets/scans && cp art/scans/out/sprites/*.png assets/scans/"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

@@ -7,6 +7,7 @@ import { useGameState } from '../hooks/useGameState.js';
 import { state } from '../../core/State.js';
 import { MissingListPreview, MissingListModal } from './MissingListView.js';
 import { LorePlate } from './LorePlate.js';
+import { ScanIcon } from './ScanIcon.js';
 
 const { useState } = React;
 
@@ -115,6 +116,7 @@ export const LoreArchive = () => {
                         
                         <div className="relative z-10">
                             ${entry.loreId && html`<div className="float-left w-16 mr-2 mt-0.5 border border-zinc-800"><${LorePlate} loreId=${entry.loreId} /></div>`}
+                            ${!entry.loreId && html`<${ScanIcon} entry=${entry} className="float-left w-8 h-8 mr-2 mt-0.5 border border-zinc-800" />`}
                             <p className=${`text-[12px] leading-relaxed transition-colors ${isSectarian ? 'text-zinc-400 group-hover:text-purple-200 font-serif' : 'text-zinc-400 group-hover:text-zinc-300 font-medium'}`}>
                                 ${entry.text || (isSectarian ? `SUSURRO_RECIBIDO. ORIGEN: ${entry.source || 'EL PROFETA'}.` : `ENTRADA DE LORE DESBLOQUEADA. ORIGEN: ${entry.source || 'UNKNOWN'}.`)}
                             </p>

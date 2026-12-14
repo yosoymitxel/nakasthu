@@ -11,6 +11,8 @@ import { bus } from '../../../core/Bus.js';
 import { Icon } from '../../shared/Icon.js';
 import { LorePlate } from '../../components/LorePlate.js';
 import { plateForLore } from '../../../data/loreGallery.js';
+import { ScanIcon } from '../../components/ScanIcon.js';
+import { scanTypeOf } from '../../../data/scanIcons.js';
 import { LoreGallery } from './LoreGallery.js';
 const { useState, useMemo } = React;
 
@@ -127,9 +129,12 @@ export const LoreScreen = () => {
                                     </span>
                                     <span className="text-[9px] text-zinc-700 font-bold">${new Date(entry.timestamp || entry.date).toLocaleDateString()}</span>
                                 </div>
-                                <p className="text-[11px] text-zinc-500 line-clamp-2 leading-relaxed">
-                                    ${entry.text || entry.content || 'Contenido cifrado...'}
-                                </p>
+                                <div className="flex gap-3 items-start">
+                                    <${ScanIcon} entry=${entry} className="w-8 h-8 border border-zinc-800" />
+                                    <p className="text-[11px] text-zinc-500 line-clamp-2 leading-relaxed">
+                                        ${entry.text || entry.content || 'Contenido cifrado...'}
+                                    </p>
+                                </div>
                                 ${selectedEntry?.id === entry.id && html`
                                     <div className="absolute left-0 top-0 w-1 h-full bg-cyan-500/60 shadow-[0_0_10px_rgba(6,182,212,0.5)]"></div>
                                 `}
@@ -146,9 +151,13 @@ export const LoreScreen = () => {
                         <div className="p-5 md:p-20 max-w-4xl mx-auto w-full animate-fade-in">
                             <button onClick=${() => setSelectedEntry(null)} className="md:hidden mb-6 text-[11px] uppercase tracking-[0.3em] text-cyan-500 border border-cyan-900/60 px-3 py-2">‹ Registros</button>
                             <div className="flex items-center gap-4 mb-8 md:mb-12 border-b border-zinc-800/50 pb-6 md:pb-8">
-                                <div className="hidden md:flex w-16 h-16 border border-cyan-500/20 items-center justify-center">
-                                    <span className="text-2xl text-cyan-500 font-black">?</span>
-                                </div>
+                                ${scanTypeOf(selectedEntry) ? html`
+                                    <div className="flex w-16 h-16 shrink-0 border border-cyan-500/20 bg-black"><${ScanIcon} entry=${selectedEntry} className="w-full h-full" /></div>
+                                ` : html`
+                                    <div className="hidden md:flex w-16 h-16 border border-cyan-500/20 items-center justify-center">
+                                        <span className="text-2xl text-cyan-500 font-black">?</span>
+                                    </div>
+                                `}
                                 <div>
                                     <div className="text-[10px] text-cyan-600 font-bold uppercase tracking-[0.5em] mb-1">Entrada de Archivo</div>
                                     <h2 className="text-xl md:text-3xl font-black text-zinc-100 tracking-wider uppercase break-words">${selectedEntry.loreId ? loreTitle(selectedEntry.loreId) : 'Escaneo'}</h2>

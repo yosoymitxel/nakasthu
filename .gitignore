@@ -168,3 +168,4 @@ offline-*.png
 
 # Salida temporal de pxl (las láminas van en assets/lore)
 art/lore/out/
+art/scans/out/

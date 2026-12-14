@@ -106,6 +106,7 @@ export const Analytics = memo(() => {
                 // ENVIAR A LORE (MOD-09)
                 bus.emit('LORE_DATA_EMITTED', {
                     content: dataString,
+                    scanType: data.type.id,
                     entityId: entity.id,
                     timestamp: Date.now()
                 });

@@ -61,6 +61,16 @@ for (const p of LORE_PLATES) {
     try { statSync(join(ROOT, `assets/lore/${p.id}.png`)); } catch { problems.push(`lámina ${p.id}: falta assets/lore/${p.id}.png (npm run art:lore)`); }
 }
 
+// 4c. Iconos de escaneo: uno por tipo del Bio-escáner, y el nombre impreso se reconoce.
+const { SCAN_TYPES, scanTypeOf, scanIconSrc } = await import('../src/data/scanIcons.js');
+for (const t of SCAN_TYPES) {
+    try { statSync(join(ROOT, scanIconSrc(t))); } catch { problems.push(`escaneo ${t}: falta ${scanIconSrc(t)} (npm run art:scans)`); }
+}
+const { PATH_CONFIGS } = await import('../src/data/pathConfigs.js').catch(() => ({}));
+for (const cfg of Object.values(PATH_CONFIGS || {})) for (const [t, name] of Object.entries(cfg?.bioscan?.scans || {})) {
+    if (scanTypeOf({ content: `> SCAN: ${name} | RESULT: []` }) !== t) problems.push(`escaneo ${t}: el nombre «${name}» no se reconoce en scanIcons.js`);
+}
+
 // 5. Recurrentes: cada posición apunta a diálogos que existen, marcados `cameo` y válidos en ese paso.
 const manifest = JSON.parse(read('src/data/dialogues/manifest.json'));
 const dialogues = manifest.files.flatMap((f) => JSON.parse(read(`src/data/dialogues/${f}`)).dialogues);
