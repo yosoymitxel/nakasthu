@@ -52,14 +52,14 @@ export const Operations = () => {
     const pathConfig = PATH_CONFIGS[storyPath];
     const labels = pathConfig.operations;
 
-    // Verificar si el escaneo requerido ha sido completado
-    // Si no hay entidad o no hay escaneo requerido, se considera incompleto por defecto
-    const isScanComplete = !!(currentEntity && requiredScan && currentEntity.scannedTypes?.includes(requiredScan));
-
     // Detectar si el sujeto actual es un personaje Motor del Lore
     const loreChar = currentEntity
         ? (currentEntity.isLoreCore ? currentEntity.loreCore : findLoreCharacter(currentEntity.id, currentEntity.name))
         : null;
+
+    // Escaneo requerido hecho. Los personajes del lore tienen enlace prioritario (igual que en MechanicManager):
+    // antes la UI los dejaba sin botones hasta un escaneo que el motor no pide.
+    const isScanComplete = !!loreChar || !!(currentEntity && requiredScan && currentEntity.scannedTypes?.includes(requiredScan));
 
     const [flash, setFlash] = useState(null);
 
