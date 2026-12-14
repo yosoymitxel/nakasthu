@@ -37,9 +37,28 @@ async function decide(page) {
     const onErr = (e) => logs.push(`pageerror: ${e.message}`.slice(0, 200));
     page.on('console', onLog); page.on('pageerror', onErr);
     const hint = key.toUpperCase();
-    await page.locator('button', { has: page.locator('.key-hint', { hasText: new RegExp(`^${hint}$`) }) }).first().click({ timeout: 2_000 }).catch((e) => logs.push(`click: ${e.message.split('\n')[0]}`));
+    await page.locator('button', { has: page.locator('.key-hint', { hasText: new RegExp(`^${hint}$`) }) }).first().click({ timeout: 2_000 }).catch((e) => logs.push(`click: ${e.message.slice(0, 700)}`));
     const tapped = await expect.poll(() => page.evaluate(() => window.state.processedCount), { timeout: 3_000 }).toBeGreaterThan(before).then(() => true, () => false);
     page.off('console', onLog); page.off('pageerror', onErr);
+    // 3 s de muestreo: eventos del bus y qué hay bajo el botón de sentencia
+    const sample = await page.evaluate(async (hint) => {
+        const bus = window.__SYSTEMS__.bus;
+        const seen = [];
+        const names = ['DIALOGUE_EMITTED', 'AUTHORIZE_REQUEST', 'SACRIFICE_REQUEST', 'DECISION_MADE', 'SCAN_STARTED', 'SCAN_COMPLETED'];
+        const subs = names.map(n => { const f = (d) => seen.push(`${n}:${(d?.sender || d?.target || '').toString().slice(0, 20)}`); bus.on(n, f); return [n, f]; });
+        const shots = [];
+        for (let i = 0; i < 6; i++) {
+            const b = [...document.querySelectorAll('button')].find(x => x.querySelector('.key-hint')?.textContent === hint);
+            if (b) {
+                const r = b.getBoundingClientRect();
+                const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                shots.push(`${b.disabled ? 'off' : 'on'} ${Math.round(r.top)}/${innerHeight} top=${top?.tagName}.${String(top?.className).slice(0, 40)}`);
+            } else shots.push('sin botón');
+            await new Promise(r => setTimeout(r, 500));
+        }
+        subs.forEach(([n, f]) => bus.off(n, f));
+        return { events: seen.slice(-20), shots };
+    }, hint);
     // Lo que un jugador vería en ese momento: pestaña, capas encima, estado del motor y botones de sentencia
     const why = await page.evaluate(() => {
         const s = window.state;
@@ -55,7 +74,7 @@ async function decide(page) {
             buttons: [...document.querySelectorAll('button')].filter(b => /A|S/.test(b.querySelector('.key-hint')?.textContent || '')).map(b => `${b.textContent.trim().slice(0, 30)}${b.disabled ? ' (off)' : ''}`),
         };
     });
-    throw new Error(`Sujeto bloqueado en el paso ${await step(page)}: ${JSON.stringify({ ...info, why, tapped, logs: logs.slice(-25) })}`);
+    throw new Error(`Sujeto bloqueado en el paso ${await step(page)}: ${JSON.stringify({ ...info, why, tapped, sample, logs: logs.slice(-25) })}`);
 }
 
 /** Avanza lo que haya en pantalla (cinemática, briefing, turno, resumen) hasta salir del paso `n`. */

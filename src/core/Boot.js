@@ -25,7 +25,8 @@ const systems = {
     dialogue: dialogueEngine,
     tutorial: tutorialController,
     achievements,
-    verdicts: verdictLog
+    verdicts: verdictLog,
+    bus // solo para QA: escuchar eventos sin tocar el motor
 };
 
 // Exponer state para depuración (solo dev/QA)
