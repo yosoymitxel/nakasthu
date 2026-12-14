@@ -12,7 +12,7 @@ import { Icon } from '../../shared/Icon.js';
 import { LorePlate } from '../../components/LorePlate.js';
 import { plateForLore } from '../../../data/loreGallery.js';
 import { ScanIcon } from '../../components/ScanIcon.js';
-import { scanTypeOf } from '../../../data/scanIcons.js';
+import { scanTypeOf, scanLabel } from '../../../data/scanIcons.js';
 import { LoreGallery } from './LoreGallery.js';
 const { useState, useMemo } = React;
 
@@ -125,7 +125,7 @@ export const LoreScreen = () => {
                             >
                                 <div className="flex justify-between items-start mb-2">
                                     <span className=${`text-[10px] font-black uppercase tracking-widest ${selectedEntry?.id === entry.id ? 'text-cyan-400' : 'text-zinc-500'}`}>
-                                        ${entry.loreId ? loreTitle(entry.loreId) : 'ESCANEO'}
+                                        ${entry.loreId ? loreTitle(entry.loreId) : scanLabel(entry).toUpperCase()}
                                     </span>
                                     <span className="text-[9px] text-zinc-700 font-bold">${new Date(entry.timestamp || entry.date).toLocaleDateString()}</span>
                                 </div>
@@ -160,7 +160,7 @@ export const LoreScreen = () => {
                                 `}
                                 <div>
                                     <div className="text-[10px] text-cyan-600 font-bold uppercase tracking-[0.5em] mb-1">Entrada de Archivo</div>
-                                    <h2 className="text-xl md:text-3xl font-black text-zinc-100 tracking-wider uppercase break-words">${selectedEntry.loreId ? loreTitle(selectedEntry.loreId) : 'Escaneo'}</h2>
+                                    <h2 className="text-xl md:text-3xl font-black text-zinc-100 tracking-wider uppercase break-words">${selectedEntry.loreId ? loreTitle(selectedEntry.loreId) : scanLabel(selectedEntry)}</h2>
                                 </div>
                             </div>
 

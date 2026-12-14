@@ -8,7 +8,7 @@ import { state } from '../../core/State.js';
 import { MissingListPreview, MissingListModal } from './MissingListView.js';
 import { LorePlate } from './LorePlate.js';
 import { ScanIcon } from './ScanIcon.js';
-import { scanTypeOf } from '../../data/scanIcons.js';
+import { scanTypeOf, scanLabel } from '../../data/scanIcons.js';
 
 const { useState } = React;
 
@@ -108,7 +108,7 @@ export const LoreArchive = () => {
                         
                         <div className="flex justify-between items-center mb-1.5 relative z-10">
                             <span className=${`text-[12px] font-black uppercase tracking-widest transition-colors ${isSectarian ? 'text-purple-400/60 group-hover:text-purple-400' : 'text-cyan-700/60 group-hover:text-cyan-500'}`}>
-                                ${entry.loreId || (scanTypeOf(entry) ? 'ESCANEO' : entry.id) || (isSectarian ? 'FRAGMENTO_FE' : 'DATA_FRAG')}
+                                ${entry.loreId || (scanTypeOf(entry) ? scanLabel(entry).toUpperCase() : entry.id) || (isSectarian ? 'FRAGMENTO_FE' : 'DATA_FRAG')}
                             </span>
                             <span className=${`text-[12px] font-bold tabular-nums ${isSectarian ? 'text-purple-900/60' : 'text-zinc-400'}`}>
                                 ${new Date(entry.timestamp || entry.date).toLocaleTimeString([], { hour12: false })}
