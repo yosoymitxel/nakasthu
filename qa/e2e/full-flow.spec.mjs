@@ -31,6 +31,15 @@ async function decide(page) {
         const ok = await expect.poll(() => page.evaluate(() => window.state.processedCount), { timeout: 4_000 }).toBeGreaterThan(before).then(() => true, () => false);
         if (ok) return true;
     }
+    // ¿Y con el dedo, como en el móvil? Se prueba el botón en pantalla y se recogen errores y logs de la página
+    const logs = [];
+    const onLog = (m) => logs.push(`${m.type()}: ${m.text()}`.slice(0, 160));
+    const onErr = (e) => logs.push(`pageerror: ${e.message}`.slice(0, 200));
+    page.on('console', onLog); page.on('pageerror', onErr);
+    const hint = key.toUpperCase();
+    await page.locator('button', { has: page.locator('.key-hint', { hasText: new RegExp(`^${hint}$`) }) }).first().click({ timeout: 2_000 }).catch((e) => logs.push(`click: ${e.message.split('\n')[0]}`));
+    const tapped = await expect.poll(() => page.evaluate(() => window.state.processedCount), { timeout: 3_000 }).toBeGreaterThan(before).then(() => true, () => false);
+    page.off('console', onLog); page.off('pageerror', onErr);
     // Lo que un jugador vería en ese momento: pestaña, capas encima, estado del motor y botones de sentencia
     const why = await page.evaluate(() => {
         const s = window.state;
@@ -42,10 +51,11 @@ async function decide(page) {
             entity: e && { id: e.id, processed: e._processed, scans: e.scannedTypes, returned: e.returned },
             processed: s.processedCount, quota: s.quota, need: s.requiredScan,
             dialogue: window.__SYSTEMS__?.dialogue?.currentDialogue?.id || null,
+            focus: `${document.activeElement?.tagName}.${document.activeElement?.className || ''}`.slice(0, 80),
             buttons: [...document.querySelectorAll('button')].filter(b => /A|S/.test(b.querySelector('.key-hint')?.textContent || '')).map(b => `${b.textContent.trim().slice(0, 30)}${b.disabled ? ' (off)' : ''}`),
         };
     });
-    throw new Error(`Sujeto bloqueado en el paso ${await step(page)}: ${JSON.stringify({ ...info, why })}`);
+    throw new Error(`Sujeto bloqueado en el paso ${await step(page)}: ${JSON.stringify({ ...info, why, tapped, logs: logs.slice(-25) })}`);
 }
 
 /** Avanza lo que haya en pantalla (cinemática, briefing, turno, resumen) hasta salir del paso `n`. */
