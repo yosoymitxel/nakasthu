@@ -10,7 +10,7 @@ const VARIANTS = [
     { name: 'cuota-2-cifras', patch: { quota: 15, processedCount: 14, maxErrors: 5, judgmentErrors: 4 } },
     { name: 'cuota-infinita-3-cifras', patch: { quota: Infinity, processedCount: 123, maxErrors: 3, judgmentErrors: 2 } },
     { name: 'sectario-24-almas', patch: { storyPath: 1, quota: 24, processedCount: 23, maxErrors: 8, judgmentErrors: 7 } },
-    { name: 'id-y-tipo-largos', entity: { id: 'NYX-99', type: 'infiltrado', scannedData: { neuralSync: 100 } } },
+    { name: 'id-y-tipo-largos', entity: { id: 'NYX-99', type: 'refugiado', scannedData: { neuralSync: 100 } } },
     { name: 'lore-orval', entity: { id: 'ORVAL-DREXLER', name: 'Orval Drexler', type: 'técnico', scannedData: { neuralSync: 100 } } },
 ];
 

@@ -35,7 +35,8 @@ export const Coms = () => {
                 return { type: 'ACTION', text: part.replace(/\*/g, '').trim() };
             }
             // Comillas simples del guion → «» (tipografía española)
-            const speech = part.trim().replace(/(^|[\s(¿¡])['"]([^'"]+)['"](?=[\s.,;:!?)]|$)/g, '$1«$2»');
+            // y las «» que ya venían dentro pasan a “” para no anidar «« »»
+            const speech = part.trim().replace(/(^|[\s(¿¡])['"]([^'"]+)['"](?=[\s.,;:!?)]|$)/g, (_, pre, inner) => `${pre}«${inner.replace(/«([^«»]*)»/g, '“$1”')}»`);
             return { type: 'SPEECH', text: speech };
         });
     };

@@ -14,7 +14,7 @@ export const ENTITY_ROLES = {
     TECNICO: 'técnico',
     DEVOTO: 'devoto',
     CIUDADANO: 'ciudadano',
-    INFILTRADO: 'infiltrado'
+    REFUGIADO: 'refugiado' // «infiltrado» parecía delatar la corrupción y el rol es al azar
 };
 
 export const PREFIXES = ['ZHYR', 'KRON', 'XEN', 'VAL', 'NYX'];

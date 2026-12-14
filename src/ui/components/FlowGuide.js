@@ -7,7 +7,10 @@ import { html } from '../utils/html.js';
 import { bus } from '../../core/Bus.js';
 
 import { Icon } from '../shared/Icon.js';
-export const FlowGuide = ({ isSectarian, hasSubject, scanDone, scanName, estimate, readings = 0 }) => {
+import { isTouch } from '../../utils/inputUtils.js';
+export const FlowGuide = ({ isSectarian, hasSubject, scanDone, scanName, scanKey, estimate, readings = 0 }) => {
+    // Con teclado, el número de paso chocaba con los atajos (2 lanzaba NEURAL, no Interrogar): se muestra la tecla real.
+    const badges = isTouch() ? ['1', '2', '3'] : [scanKey ? String(scanKey) : '1', 'I', 'S·A'];
     const color = isSectarian ? '#a855f7' : '#f59e0b';
     const words = isSectarian
         ? { scan: 'Revelar', talk: 'Comulgar', judge: 'Dictamen', scanDone: 'Esencia leída', talkHint: 'Opcional · gasta dogma', judgeWait: 'Falta la revelación', judgeGo: 'Entregar o consagrar', omen: 'Impureza', empty: 'Sin alma en el altar' }
@@ -41,7 +44,7 @@ export const FlowGuide = ({ isSectarian, hasSubject, scanDone, scanName, estimat
         <div className="flow-guide flex-none border-b border-zinc-800/80 bg-black/40" style=${{ '--flow-color': color }}>
             ${steps.map((s, i) => html`
                 <button key=${i} className=${`flow-step ${s.state}`} onClick=${s.go}>
-                    <span className="flow-num">${s.state === 'done' ? html`<${Icon} name="check" />` : i + 1}</span>
+                    <span className="flow-num">${s.state === 'done' ? html`<${Icon} name="check" />` : badges[i]}</span>
                     <span className="flow-text">
                         <span className="flow-name">${s.name}</span>
                         <span className="flow-hint">${s.hint}</span>
