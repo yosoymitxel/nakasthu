@@ -53,6 +53,13 @@ const lore = JSON.parse(read('src/data/lore_database.json')).entries || {};
 for (const m of read('src/ui/screens/lore/LoreScreen.js').matchAll(/"(LORE_[A-Z0-9_]+)"/g)) {
     if (!lore[m[1]]) problems.push(`lore ${m[1]}: en NARRATIVE_ORDER pero no en lore_database.json`);
 }
+// 4b. Láminas: cada entrada tiene una, y cada lámina su PNG.
+const { LORE_PLATES, plateForLore } = await import('../src/data/loreGallery.js');
+for (const id of Object.keys(lore)) if (id.startsWith('LORE_') && !plateForLore(id)) problems.push(`lore ${id}: sin lámina en loreGallery.js`);
+for (const p of LORE_PLATES) {
+    for (const id of p.lore) if (!lore[id]) problems.push(`lámina ${p.id}: ${id} no existe en lore_database.json`);
+    try { statSync(join(ROOT, `assets/lore/${p.id}.png`)); } catch { problems.push(`lámina ${p.id}: falta assets/lore/${p.id}.png (npm run art:lore)`); }
+}
 
 // 5. Recurrentes: cada posición apunta a diálogos que existen, marcados `cameo` y válidos en ese paso.
 const manifest = JSON.parse(read('src/data/dialogues/manifest.json'));
