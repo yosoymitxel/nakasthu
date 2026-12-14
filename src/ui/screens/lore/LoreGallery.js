@@ -21,12 +21,12 @@ export const LoreGallery = ({ entries, onRead }) => {
     const allText = entries.map((e) => e.text || '').join(' ').toUpperCase();
     const plates = LORE_PLATES.map((p) => ({ ...p, unlocked: p.lore.some((id) => unlockedIds.has(id)) }));
     const people = Object.entries(LORE_CORE_CHARACTERS).map(([key, c]) => ({ key, ...c, unlocked: allText.includes(MENTION[key] || key) }));
-    const seen = plates.filter((p) => p.unlocked).length + people.filter((p) => p.unlocked).length;
+    const count = (list) => `${list.filter((x) => x.unlocked).length}/${list.length}`;
 
     return html`
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-10">
             <div className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest mb-4 flex justify-between max-w-5xl mx-auto">
-                <span>Lugares y objetos</span><span className="tabular-nums">${seen}/${plates.length + people.length}</span>
+                <span>Lugares y objetos</span><span className="tabular-nums">${count(plates)}</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-5xl mx-auto">
                 ${plates.map((p) => html`
@@ -37,7 +37,9 @@ export const LoreGallery = ({ entries, onRead }) => {
                     </button>
                 `)}
             </div>
-            <div className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest mt-8 mb-4 max-w-5xl mx-auto">Personas</div>
+            <div className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest mt-8 mb-4 flex justify-between max-w-5xl mx-auto">
+                <span>Personas</span><span className="tabular-nums">${count(people)}</span>
+            </div>
             <div className="grid grid-cols-4 md:grid-cols-8 gap-3 max-w-5xl mx-auto">
                 ${people.map((c) => html`
                     <div key=${c.key} className=${`border p-1.5 ${c.unlocked ? 'border-zinc-800 bg-black/40' : 'border-zinc-900'}`} title=${c.unlocked ? c.title : ''}>

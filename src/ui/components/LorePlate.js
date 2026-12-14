@@ -9,5 +9,5 @@ export const LorePlate = ({ loreId, plate, className = '', locked = false }) => 
     const p = plate || plateForLore(loreId);
     if (!p) return null;
     return html`<img src=${plateSrc(p)} alt=${locked ? 'Lámina bloqueada' : p.title} width="120" height="72" loading="lazy" draggable="false"
-        className=${`pixel-art block w-full h-auto ${locked ? 'brightness-0 opacity-40' : ''} ${className}`} />`;
+        className=${`pixel-art block w-full h-auto ${locked ? 'grayscale brightness-[.3] blur-[1px]' : ''} ${className}`} />`;
 };
