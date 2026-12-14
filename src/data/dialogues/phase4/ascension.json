@@ -61,7 +61,7 @@
                     "consequence": "*Tarda.* 'Escribía en papel. Decía que el registro guarda lo que mide el traje y que ella apuntaba lo que le parecía'. *Se mira las manos.* 'Deyar le preguntaba de qué servía. Ella decía que de nada. Que por eso lo escribía en papel'."
                 },
                 {
-                    "text": "*Le señalas la bota izquierda.*",
+                    "text": "*Le señalas la bota izquierda, la que no abriste en cuarentena.*",
                     "if": {
                         "libreta": "guardada"
                     },

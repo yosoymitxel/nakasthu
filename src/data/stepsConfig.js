@@ -61,7 +61,7 @@ export const STEPS_CONFIG = {
             { shot: 'monolith', text: 'El tercer día apareció. Negra, sin base, sin escombro alrededor. Los símbolos se movían dentro, como algo que se desplaza bajo el agua.' },
             { shot: 'monolith', who: ['Alexia'], text: '—Si lo leo como una prohibición, dice tres veces que no. No tocar, no creer, no ofrecer. Si lo leo al revés, dice lo contrario.' },
             { shot: 'touch', text: 'Extendió la mano y tocó la superficie. En el último instante Kael le vio la cara. No había miedo. Había expectación.\nEl destello fue blanco y no hizo ruido. Un hueco de aire donde había estado una persona.' },
-            { black: true, doc: 'Libreta de Alexia', text: 'Última entrada, la víspera:\n«Los cañones no llaman. Llevo doce años buscando algo que me llame.\nMañana lo tocamos.»\nKael se la guarda debajo del traje.' },
+            { black: true, doc: 'Libreta de Alexia', text: 'Última entrada, la víspera:\n«Los cañones no llaman. Llevo doce años buscando algo que me llame.\nMañana lo tocamos.»\nKael la cose en el forro de su bota izquierda.' },
             { black: true, doc: 'Tripulantes a bordo: 3', speed: 60, text: 'Día nueve, de vuelta. El registro marca tres tripulantes durante once segundos. Luego, 2 desde el despegue, sin ninguna corrección.' }
         ],
         meta: null
@@ -85,7 +85,7 @@ export const STEPS_CONFIG = {
         briefingText: 'Un tercio de la población deja de estar en cuatro días. Las Distribuciones reasignan a los que quedan. Tú eres el operador de reasignación.',
         clock317: 'No.',
         pages: [
-            { black: true, doc: 'Cuarentena', text: 'A Kael lo meten en una celda de seis por cuatro, sin ventana, con un desagüe en el centro. Le preguntan qué tocó, cuántas veces, con qué mano. Nadie pregunta por Alexia.' },
+            { black: true, doc: 'Cuarentena', text: 'A Kael lo meten en una celda de seis por cuatro, sin ventana, con un desagüe en el centro. Le quitan el traje y las botas para descontaminarlos. Le preguntan qué tocó y con qué mano. Nadie pregunta por Alexia.' },
             { shot: 'vanish', text: 'Desapareció un tercio de la población en cuatro días. Sin explosión, sin epidemia. La gente dejó de estar: en sus camas, en sus turnos, en mitad de una frase.' },
             { shot: 'awakening', who: ['Supervisor'], text: 'Tres meses antes, en Eidolon, Leina Karst vio una palabra de cinco letras en un monitor. El supervisor abrió el log.\n—Fallo de caché. Pasa.' },
             { shot: 'awakening', text: 'Las Distribuciones reasignan a los que quedan. Tú eres el operador de reasignación de Talok, consola cuatro: decides quién se queda a reconstruir y quién baja a las galerías de Prisiat.' },

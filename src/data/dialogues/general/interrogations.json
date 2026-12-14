@@ -152,7 +152,7 @@
             "text": "'Las calles de Dispay arden. No queremos reasignaciones, queremos respuestas. ¡Nuestros seres queridos no son datos!'",
             "options": [
                 {
-                    "text": "*Activas el pulso sónico de la cámara de contención.*",
+                    "text": "*Activas el pulso sónico de la cámara de contención, el protocolo para sujetos alterados.*",
                     "energyCost": 0.5,
                     "stabilityImpact": 15,
                     "consequence": "*El sujeto se encoge con las manos en los oídos.* 'Eso es todo lo que sabéis hacer. Callarnos. Ahí fuera seguimos siendo miles'."
