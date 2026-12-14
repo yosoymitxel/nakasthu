@@ -7,6 +7,9 @@ import { STEPS_CONFIG } from '../../data/stepsConfig.js';
 import { gameSequencer } from '../../systems/GameSequencer.js';
 import { useGameState } from '../hooks/useGameState.js';
 
+// Con ?debug en la URL se abren todos los pasos, para revisar rutas avanzadas sin rejugar.
+const UNLOCK_ALL = typeof window !== 'undefined' && /[?&]debug\b/.test(window.location?.search || '');
+
 export const LevelSelectorModal = ({ isOpen, onClose }) => {
     const maxStepReached = useGameState('maxStepReached') || 1;
     
@@ -28,7 +31,7 @@ export const LevelSelectorModal = ({ isOpen, onClose }) => {
     };
 
     const renderStepButton = (step, maxStepReached, handleSelect) => {
-        const isLocked = step.id > maxStepReached;
+        const isLocked = !UNLOCK_ALL && step.id > maxStepReached;
         const isCinematic = step.type === 'cinematic';
         
         return html`
