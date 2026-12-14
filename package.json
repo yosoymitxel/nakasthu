@@ -18,7 +18,7 @@
     "art:scans": "npx -y github:crsolver/claude-pxl build art/scans/scans.px.js --out art/scans/out --no-preview && mkdir -p assets/scans && cp art/scans/out/sprites/*.png assets/scans/"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "happy-dom": "^21.0.4",
     "htm": "3.1.1",
     "motion": "11.18.2",
