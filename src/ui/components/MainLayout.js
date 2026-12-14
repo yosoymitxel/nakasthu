@@ -145,7 +145,11 @@ export const ModuleWrapper = memo(({ area, children, className = "", locked = fa
     const themeColor = isSectarian ? 'purple' : 'cyan';
 
     const focusMode = useGameState('focusMode');
-    const isShielded = focusMode && SHIELDED_IN_FOCUS.has(area);
+    const emergencies = useGameState('emergencies');
+    // Una avería que salta durante una conversación tiene que poder resolverse: en móvil el aviso lleva
+    // a Sistemas y las válvulas quedaban bloqueadas hasta cerrar el diálogo.
+    const emergencyLive = area === 'C_FOOTER' && Object.values(emergencies || {}).some(Boolean);
+    const isShielded = focusMode && SHIELDED_IN_FOCUS.has(area) && !emergencyLive;
 
     // Al desbloquearse, el módulo "arranca" en vez de aparecer sin más
     const [booting, setBooting] = useState(false);
