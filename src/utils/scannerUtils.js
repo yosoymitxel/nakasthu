@@ -60,6 +60,28 @@ export const rollTells = (isCorrupt, rand = Math.random) => {
     return tells;
 };
 
+/**
+ * Estimación de corrupción: media de las lecturas pesada por lo que acierta cada fuente
+ * (log-odds de su precisión). Así una SONDA del 95 % no queda anulada por un TÉRMICO del 65 %.
+ * Lecturas sin fuente conocida (partidas antiguas) pesan 1.
+ */
+export const readingWeight = (source) => {
+    if (!source) return 1;
+    const p = Math.min(0.99, Math.max(0.51, scanPrecision(source)));
+    return Math.log(p / (1 - p));
+};
+
+// Mantiene alineadas lectura y fuente aunque el historial venga de una partida sin fuentes.
+export const withSource = (history = [], sources = [], source) =>
+    [...Array.from({ length: history.length }, (_, i) => sources[i]), source];
+
+export const estimateCorruption = (history = [], sources = []) => {
+    if (!history.length) return undefined;
+    let sum = 0, total = 0;
+    history.forEach((v, i) => { const w = readingWeight(sources[i]); sum += v * w; total += w; });
+    return Math.round(sum / total);
+};
+
 export const analyzeSubjectProbability = (scanType, entity, currentMode) => {
     if (!entity) return 0;
     // Devueltos del portal: lectura nominal en todos los escáneres, también en eclipse

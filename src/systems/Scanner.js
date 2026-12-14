@@ -7,7 +7,7 @@ import { state } from '../core/State.js';
 import { bus } from '../core/Bus.js';
 import { CONFIG } from '../data/gameConfig.js';
 import { toInt } from '../utils/mathUtils.js';
-import { calculateScanCost, calculateAdjustedDuration, analyzeSubjectProbability } from '../utils/scannerUtils.js';
+import { calculateScanCost, calculateAdjustedDuration, analyzeSubjectProbability, estimateCorruption, withSource } from '../utils/scannerUtils.js';
 
 export const SCAN_TYPES = CONFIG.SCANNER.TYPES;
 
@@ -127,6 +127,7 @@ export const executeScan = async (typeId) => {
                     const probability = analyzeSubjectProbability(scan.id, state.currentEntity, state.mode);
                     const scannedData = state.currentEntity.scannedData || {};
                     const corruptionHistory = firstTime ? [...(scannedData.corruptionHistory || []), probability] : (scannedData.corruptionHistory || []);
+                    const corruptionSources = firstTime ? withSource(scannedData.corruptionHistory, scannedData.corruptionSources, scan.id) : (scannedData.corruptionSources || []);
                     state.currentEntity = {
                         ...state.currentEntity,
                         scannedTypes: newScans,
@@ -134,8 +135,8 @@ export const executeScan = async (typeId) => {
                             ...scanHistory,
                             [scan.id]: (scanHistory[scan.id] || 0) + 1
                         },
-                        scannedData: { ...scannedData, corruptionHistory },
-                        corruptionEstimate: Math.round(corruptionHistory.reduce((a, b) => a + b, 0) / corruptionHistory.length)
+                        scannedData: { ...scannedData, corruptionHistory, corruptionSources },
+                        corruptionEstimate: estimateCorruption(corruptionHistory, corruptionSources)
                     };
                     console.log(`%c[SCANNER] Lectura ${scan.id}: ${probability}%`, 'color: #00ff00;');
                     bus.emit('SCAN_COMPLETED', {

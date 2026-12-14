@@ -9,7 +9,7 @@ import { useGameState } from '../hooks/useGameState.js';
 import { CONFIG } from '../../data/gameConfig.js';
 import { PATH_CONFIGS } from '../../data/pathConfigs.js';
 import { STEPS_CONFIG } from '../../data/stepsConfig.js';
-import { formatScanDetail } from '../../utils/scannerUtils.js';
+import { formatScanDetail, estimateCorruption } from '../../utils/scannerUtils.js';
 
 import { Icon } from '../shared/Icon.js';
 const { useState, useEffect, useMemo, memo } = React;
@@ -46,7 +46,7 @@ export const Analytics = memo(() => {
         if (currentEntity?.scannedData?.corruptionHistory) {
             const history = currentEntity.scannedData.corruptionHistory;
             if (history.length > 0) {
-                const average = Math.floor(history.reduce((a, b) => a + b, 0) / history.length);
+                const average = estimateCorruption(history, currentEntity.scannedData.corruptionSources);
                 if (average !== corruptionProb) {
                     setPrevProb(corruptionProb);
                     setCorruptionProb(average);

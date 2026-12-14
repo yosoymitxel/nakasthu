@@ -4,6 +4,7 @@ import { bus } from '../src/core/Bus.js';
 import { loreSystem } from '../src/systems/LoreSystem.js';
 import { dialogueEngine } from '../src/systems/DialogueEngine.js';
 import { gameSequencer } from '../src/systems/GameSequencer.js';
+import { estimateCorruption } from '../src/utils/scannerUtils.js';
 
 describe('Complete Game Flow Integration (integration.test.js)', () => {
     beforeEach(async () => {
@@ -83,7 +84,7 @@ describe('Complete Game Flow Integration (integration.test.js)', () => {
         const history = state.currentEntity.scannedData.corruptionHistory;
         expect(history).toHaveLength(2);
         expect(history[1]).toBeGreaterThan(50);
-        expect(state.currentEntity.corruptionEstimate).toBe(Math.round((history[0] + history[1]) / 2));
+        expect(state.currentEntity.corruptionEstimate).toBe(estimateCorruption(history, [undefined, 'VOICE']));
 
         // Una segunda respuesta no suma otra lectura (si no, interrogar sería farmear indicios).
         dialogueEngine.currentDialogue = { id: 'test-corr-dlg-2', text: 'Test 2', options: [{ text: 'Amenazar', corruptionImpact: 20 }] };
@@ -101,5 +102,14 @@ describe('Complete Game Flow Integration (integration.test.js)', () => {
         expect(state.currentStep).toBe(initialStep + 1);
         // Verificar que se emitió el evento de cambio de paso
         // (Podríamos espiar el bus si fuera necesario, pero el cambio en state ya es prueba suficiente)
+    });
+});
+
+describe('Estimación pesada por precisión', () => {
+    it('una SONDA NAKARA limpia pesa más que un TÉRMICO anómalo', () => {
+        const est = estimateCorruption([90, 3], ['THERMAL', 'NAKARA']);
+        expect(est).toBeLessThan(30);
+        // Con la misma fuente la media es simple
+        expect(estimateCorruption([20, 60], ['NEURAL', 'NEURAL'])).toBe(40);
     });
 });

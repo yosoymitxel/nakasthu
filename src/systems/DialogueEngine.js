@@ -6,7 +6,7 @@
 import { state } from '../core/State.js';
 import { bus } from '../core/Bus.js';
 import { applyTraits } from '../services/EntityService.js';
-import { analyzeSubjectProbability } from '../utils/scannerUtils.js';
+import { analyzeSubjectProbability, estimateCorruption, withSource } from '../utils/scannerUtils.js';
 import { optionEnergyCost } from '../utils/gameplayUtils.js';
 import { narrativeFlags } from './NarrativeFlags.js';
 import { isCoachActive } from './TutorialController.js';
@@ -284,11 +284,12 @@ class DialogueEngine {
         if (subject && !subject.voiceRead) {
             const probability = analyzeSubjectProbability('VOICE', subject, state.mode);
             const history = [...(subject.scannedData?.corruptionHistory || []), probability];
+            const sources = withSource(subject.scannedData?.corruptionHistory, subject.scannedData?.corruptionSources, 'VOICE');
             state.currentEntity = {
                 ...subject,
                 voiceRead: true,
-                scannedData: { ...subject.scannedData, corruptionHistory: history },
-                corruptionEstimate: Math.round(history.reduce((x, y) => x + y, 0) / history.length)
+                scannedData: { ...subject.scannedData, corruptionHistory: history, corruptionSources: sources },
+                corruptionEstimate: estimateCorruption(history, sources)
             };
             bus.emit('TERMINAL_PRINT', {
                 text: `[ANÁLISIS DE VOZ] ${probability > 50 ? 'Microtemblor y evasivas detectadas' : 'Respuesta coherente'} · indicio ${probability}%`,
