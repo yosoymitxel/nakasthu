@@ -1,0 +1,116 @@
+/**
+ * E2E · Partida completa en móvil, como un jugador nuevo: del menú al FIN sin saltos de paso.
+ * Cinemáticas, monolito, los cuatro turnos (dos del operador y dos de la Orden), la consola de Leina
+ * y el epílogo. Deja una captura por paso en el informe para revisarlas a ojo.
+ */
+import { test, expect, bootGame, SKIP_TUTORIALS, holdMonolith, snap, silenceArrival, playLeinaConsole } from '../support/fixtures.mjs';
+
+const step = (page) => page.evaluate(() => window.state.currentStep);
+
+/** Un sujeto: escaneo pedido (salvo lore) y la sentencia correcta con la tecla, como en teclado físico. */
+async function decide(page) {
+    const info = await page.evaluate(() => {
+        const s = window.state;
+        s.emergencies = { resonance: false, oxygen: false, energy: false };
+        const e = s.currentEntity;
+        return e && !e._processed ? { lore: Boolean(e.isLoreCore), corrupt: Boolean(e.isCorrupt), need: s.requiredScan, done: e.scannedTypes || [] } : null;
+    });
+    if (!info) return false;
+    await silenceArrival(page).catch(() => {});
+    if (!info.lore && info.need && !info.done.includes(info.need)) {
+        const key = { THERMAL: '1', NEURAL: '2', NAKARA: '3', BIOMETRIC: '4', RESONANCE: '5' }[info.need];
+        await page.keyboard.press(key);
+        await expect.poll(() => page.evaluate((n) => window.state.currentEntity?.scannedTypes?.includes(n), info.need), { timeout: 15_000 }).toBe(true);
+    }
+    const before = await page.evaluate(() => window.state.processedCount);
+    const key = info.lore || !info.corrupt ? 'a' : 's';
+    // Con la energía agotada la sentencia pide una segunda pulsación ("OTRA VEZ").
+    for (let i = 0; i < 3; i++) {
+        await silenceArrival(page).catch(() => {});
+        await page.keyboard.press(key);
+        const ok = await expect.poll(() => page.evaluate(() => window.state.processedCount), { timeout: 4_000 }).toBeGreaterThan(before).then(() => true, () => false);
+        if (ok) return true;
+    }
+    throw new Error(`Sujeto bloqueado en el paso ${await step(page)}: ${JSON.stringify(info)}`);
+}
+
+/** Avanza lo que haya en pantalla (cinemática, briefing, turno, resumen) hasta salir del paso `n`. */
+async function clearStep(page, testInfo, n) {
+    const cine = page.locator('.cinematic-screen');
+    const modal = page.locator('.game-modal-overlay');
+    let shot = false;
+    for (let guard = 0; guard < 600 && await step(page) === n; guard++) {
+        if (await cine.isVisible()) {
+            if (!shot) { await page.waitForTimeout(600); await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-cine`); shot = true; }
+            await cine.click({ position: { x: 20, y: 20 } }).catch(() => {});
+            await page.waitForTimeout(150);
+            continue;
+        }
+        if (await page.locator('.special-mechanic-container .monolith').isVisible().catch(() => false)) {
+            await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-monolito`);
+            await holdMonolith(page);
+            continue;
+        }
+        if (await modal.isVisible()) {
+            const cont = modal.getByRole('button', { name: 'CONTINUAR' });
+            if (await cont.isVisible().catch(() => false)) {
+                await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-resumen`);
+                await cont.click();
+                await page.waitForTimeout(300);
+                continue;
+            }
+            const go = modal.getByRole('button', { name: /RECIBIENDO TRANSMISIÓN|INICIAR OPERACIONES/ });
+            if (await go.isVisible().catch(() => false)) {
+                if (!shot) { await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-briefing`); shot = true; }
+                await go.click();
+                await page.waitForTimeout(450);
+                continue;
+            }
+        }
+        const status = await page.evaluate(() => window.state.gameStatus);
+        if (status === 'PLAYING' && await decide(page)) {
+            const count = await page.evaluate(() => window.state.processedCount);
+            if (count === 3) await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-turno`);
+            continue;
+        }
+        if (await page.getByRole('heading', { name: 'BASTIÓN COMPROMETIDO' }).isVisible().catch(() => false)) {
+            throw new Error(`Derrota inesperada en el paso ${n}`);
+        }
+        await page.waitForTimeout(250);
+    }
+    expect(await step(page), `el paso ${n} no termina`).not.toBe(n);
+}
+
+test.describe('E2E · partida completa', () => {
+    test('menú → 11 pasos → consola de Leina → epílogo → menú, sin atascos ni errores @responsive', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile', 'Una sola pasada, en móvil');
+        test.setTimeout(20 * 60_000);
+        await bootGame(page, SKIP_TUTORIALS);
+        await page.getByRole('button', { name: 'Iniciar Juego', exact: true }).click();
+        await expect.poll(() => step(page)).toBe(1);
+
+        const seen = [];
+        for (let n = 1; n <= 11; n++) {
+            expect(await step(page), 'los pasos van en orden, sin saltarse ninguno').toBe(n);
+            seen.push(n);
+            if (n >= 7) expect(await page.evaluate(() => window.state.storyPath), `paso ${n} en la ruta de la Orden`).toBe(1);
+            if (n === 11) {
+                await snap(page, testInfo, 'flujo-11-preludio');
+                await playLeinaConsole(page, 'CERRAR');
+                break;
+            }
+            await clearStep(page, testInfo, n);
+        }
+        expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+
+        const epi = page.locator('.cinematic-screen');
+        await expect(epi.locator('.cine-seq')).toHaveText('SECUENCIA 12');
+        await snap(page, testInfo, 'flujo-12-epilogo');
+        for (let i = 0; i < 200 && await epi.isVisible(); i++) {
+            await epi.click({ position: { x: 20, y: 20 } }).catch(() => {});
+            await page.waitForTimeout(150);
+        }
+        await expect(page.getByRole('heading', { name: 'NAKASTHU' })).toBeVisible();
+        await snap(page, testInfo, 'flujo-13-menu-final');
+    });
+});
