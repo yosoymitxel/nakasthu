@@ -8,6 +8,7 @@ import { state } from '../../core/State.js';
 import { MissingListPreview, MissingListModal } from './MissingListView.js';
 import { LorePlate } from './LorePlate.js';
 import { ScanIcon } from './ScanIcon.js';
+import { scanTypeOf } from '../../data/scanIcons.js';
 
 const { useState } = React;
 
@@ -107,7 +108,7 @@ export const LoreArchive = () => {
                         
                         <div className="flex justify-between items-center mb-1.5 relative z-10">
                             <span className=${`text-[12px] font-black uppercase tracking-widest transition-colors ${isSectarian ? 'text-purple-400/60 group-hover:text-purple-400' : 'text-cyan-700/60 group-hover:text-cyan-500'}`}>
-                                ${entry.loreId || entry.id || (isSectarian ? 'FRAGMENTO_FE' : 'DATA_FRAG')}
+                                ${entry.loreId || (scanTypeOf(entry) ? 'ESCANEO' : entry.id) || (isSectarian ? 'FRAGMENTO_FE' : 'DATA_FRAG')}
                             </span>
                             <span className=${`text-[12px] font-bold tabular-nums ${isSectarian ? 'text-purple-900/60' : 'text-zinc-400'}`}>
                                 ${new Date(entry.timestamp || entry.date).toLocaleTimeString([], { hour12: false })}
@@ -118,7 +119,7 @@ export const LoreArchive = () => {
                             ${entry.loreId && html`<div className="float-left w-16 mr-2 mt-0.5 border border-zinc-800"><${LorePlate} loreId=${entry.loreId} /></div>`}
                             ${!entry.loreId && html`<${ScanIcon} entry=${entry} className="float-left w-8 h-8 mr-2 mt-0.5 border border-zinc-800" />`}
                             <p className=${`text-[12px] leading-relaxed transition-colors ${isSectarian ? 'text-zinc-400 group-hover:text-purple-200 font-serif' : 'text-zinc-400 group-hover:text-zinc-300 font-medium'}`}>
-                                ${entry.text || (isSectarian ? `SUSURRO_RECIBIDO. ORIGEN: ${entry.source || 'EL PROFETA'}.` : `ENTRADA DE LORE DESBLOQUEADA. ORIGEN: ${entry.source || 'UNKNOWN'}.`)}
+                                ${entry.text || entry.content || (isSectarian ? `SUSURRO_RECIBIDO. ORIGEN: ${entry.source || 'EL PROFETA'}.` : `ENTRADA DE LORE DESBLOQUEADA. ORIGEN: ${entry.source || 'UNKNOWN'}.`)}
                             </p>
                         </div>
 
