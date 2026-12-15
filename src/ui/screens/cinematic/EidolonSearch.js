@@ -17,7 +17,7 @@ export const EidolonSearch = memo(({ onDone }) => {
     const suggestions = [...EIDOLON.suggestions, ...mine.slice(-1)];
 
     const run = (q) => {
-        const r = searchEidolon(EIDOLON, q, mine);
+        const r = searchEidolon(EIDOLON, String(q).trim().slice(0, 40), mine);
         if (r) setResults(list => [r, ...list.filter(x => x.query.toLowerCase() !== r.query.toLowerCase())].slice(0, 4));
         setQuery('');
     };
@@ -29,8 +29,8 @@ export const EidolonSearch = memo(({ onDone }) => {
                 <p className="text-sm text-zinc-300 leading-relaxed">${EIDOLON.intro}</p>
                 <form onSubmit=${(e) => { e.preventDefault(); run(query); }} className="flex gap-2">
                     <input value=${query} onInput=${(e) => setQuery(e.target.value)} placeholder="Nombre"
-                        aria-label="Nombre" enterKeyHint="search"
-                        className="flex-1 min-h-[48px] bg-zinc-950 border border-zinc-700 px-3 text-base text-zinc-100 outline-none focus:border-zinc-400 placeholder:text-zinc-700" />
+                        aria-label="Nombre" enterKeyHint="search" maxLength=${40}
+                        className="flex-1 min-w-0 min-h-[48px] bg-zinc-950 border border-zinc-700 px-3 text-base text-zinc-100 outline-none focus:border-zinc-400 placeholder:text-zinc-700" />
                     <button type="submit" className="min-h-[48px] px-4 border border-zinc-400 text-zinc-100 text-[11px] font-bold uppercase tracking-widest hover:bg-zinc-800">Buscar</button>
                 </form>
                 <div className="flex flex-wrap gap-2">
@@ -42,7 +42,7 @@ export const EidolonSearch = memo(({ onDone }) => {
                 <div className="space-y-3 min-h-[8rem]">
                     ${results.map((r, i) => html`
                         <div key=${r.query} data-result className=${`border-l-2 pl-3 space-y-1 ${r.lot ? 'border-red-800' : 'border-zinc-700'} ${i ? 'opacity-50' : ''}`} style=${{ animation: i ? 'none' : 'fade-in 0.4s ease-out' }}>
-                            <div className="text-[10px] text-zinc-500 uppercase tracking-widest">${r.query}</div>
+                            <div className="text-[10px] text-zinc-500 uppercase tracking-widest break-words">${r.query}</div>
                             ${r.lines.map(l => html`<p key=${l} className="text-[13px] text-zinc-200 leading-relaxed">${l}</p>`)}
                         </div>
                     `)}
