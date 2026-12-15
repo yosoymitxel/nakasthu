@@ -23,6 +23,7 @@ export const setFxReduced = (on) => { try { localStorage.setItem(KEY, on ? '1' :
 
 // Sacudida = trauma². Los golpes suman en vez de reiniciar, y decae en tiempo real.
 let trauma = 0, raf = 0, last = 0, phase = 0;
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
 const root = document.documentElement;
 // La marca de rAF es el inicio del fotograma y puede ser anterior al performance.now() con que arrancó
 // la sacudida: con fotogramas lentos (móvil cargado) el dt salía negativo y el trauma subía en vez de
@@ -33,8 +34,9 @@ const step = (now) => {
     trauma = Math.min(1, Math.max(0, trauma - 1.8 * dt));
     phase += dt * 30;
     const s = trauma * trauma;
-    root.style.setProperty('--shake-x', `${(9 * s * Math.sin(phase * 1.7)).toFixed(2)}px`);
-    root.style.setProperty('--shake-y', `${(6 * s * Math.sin(phase * 2.3)).toFixed(2)}px`);
+    const amp = TOUCH ? 0.5 : 1; // en un teléfono la pantalla es chica: medio recorrido basta
+    root.style.setProperty('--shake-x', `${(9 * amp * s * Math.sin(phase * 1.7)).toFixed(2)}px`);
+    root.style.setProperty('--shake-y', `${(6 * amp * s * Math.sin(phase * 2.3)).toFixed(2)}px`);
     if (trauma > 0) raf = requestAnimationFrame(step);
     else { raf = 0; root.style.removeProperty('--shake-x'); root.style.removeProperty('--shake-y'); }
 };
@@ -46,7 +48,7 @@ export const shake = (amount, cap = 1) => {
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
 };
 
-const TIER = { small: 0.3, medium: 0.5, large: 0.85 };
+const TIER = { medium: 0.5, large: 0.85 };
 
 export const FeelLayer = () => {
     const storyPath = useGameState('storyPath') || 0;
@@ -62,11 +64,12 @@ export const FeelLayer = () => {
     };
 
     useEffect(() => {
-        const onScan = () => { shake(TIER.small, TIER.small); sfx('scanDone'); };
+        // Lo rutinario (escanear, decidir) no mueve el tablero: el sello, el sonido y el retrato ya lo marcan.
+        // Con cada dictamen el tablero entero temblaba y en móvil se sentía como si se cayera.
+        const onScan = () => sfx('scanDone');
         const onScanStart = () => sfx('scan');
         const onDecision = ({ action }) => {
             const kill = /SACRIF/i.test(action || '');
-            shake(kill ? TIER.medium : TIER.small, kill ? TIER.medium : TIER.small);
             sfx(kill ? 'kill' : 'pass');
             dismissPortrait(document.querySelector('.mod-C_MAIN canvas.pixel-art'), kill ? 'kill' : 'pass');
             show(kill ? (sect ? 'ENTREGADO' : 'REASIGNADO') : (sect ? 'CONSAGRADO' : 'AUTORIZADO'), kill ? 'kill' : 'pass');
