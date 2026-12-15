@@ -33,4 +33,21 @@ describe('personajes de lore al llegar', () => {
         }
         expect(lore).toBeGreaterThan(0);
     });
+
+    it('terminar y volver a interrogar no lo convierte en otro personaje', () => {
+        for (const step of [4, 6, 8, 10]) {
+            state.currentStep = step;
+            for (let i = 0; i < 25; i++) {
+                state.processedCount = 0;
+                state.nextSubject();
+                const { id, name } = state.currentEntity;
+                for (let round = 0; round < 3; round++) {
+                    dialogueEngine.triggerRandomDialogue();
+                    expect(state.currentEntity.id).toBe(id);
+                    expect(state.currentEntity.name).toBe(name);
+                    dialogueEngine.closeDialogue();
+                }
+            }
+        }
+    });
 });

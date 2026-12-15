@@ -151,7 +151,9 @@ class DialogueEngine {
     triggerRandomDialogue() {
         const reserved = this.reserved?.entityId === state.currentEntity?.id ? this.reserved.dialogue : null;
         this.reserved = null;
-        const dialogue = reserved || this.pickDialogue(state.currentEntity);
+        // Al reinterrogar no se elige un diálogo que lo convierta en otro personaje: tras TERMINAR,
+        // INTERROGAR cambiaba a VAL-90 por Kael delante del operador.
+        const dialogue = reserved || this.pickDialogue(state.currentEntity, { keepIdentity: true });
         if (dialogue) this.startDialogue(dialogue);
     }
 
@@ -162,13 +164,14 @@ class DialogueEngine {
     }
 
     /** Elige el diálogo para un sujeto sin abrirlo. Los de recurrentes (`cameo`) sólo salen en su posición. */
-    pickDialogue(entity) {
+    pickDialogue(entity, { keepIdentity = false } = {}) {
         if (this.dialogues.length === 0) return null;
 
         const currentStep = state.currentStep || 1;
         const coach = isCoachActive();
         const eligible = this.dialogues.filter(d => !d.cameo && allowed(d) && fitsEntity(d, entity)
-            && !(coach && (d.priority || d.npcTraits)));
+            && !(coach && (d.priority || d.npcTraits))
+            && !(keepIdentity && d.npcTraits && entity?.traitsFrom !== d.id));
         if (eligible.length === 0) return null;
 
         // 1. Filtrar diálogos por el paso actual (minStep/maxStep)
