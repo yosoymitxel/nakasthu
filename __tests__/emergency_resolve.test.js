@@ -80,6 +80,19 @@ describe('Emergencias y cierre de turno', () => {
         expect(starts).toEqual(['resonance']);
     });
 
+    it('ninguna avería al azar se adelanta a la inicial del paso 6', () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0); // el azar diría que sí
+        state.currentStep = 6;
+        state.processedCount = 0;
+        state.openingEmergency = 'resonance';
+        state.turnSeconds = 1;
+        gameLoop.checkEmergencies();
+        expect(starts).toEqual([]);
+        state.turnSeconds = 2;
+        gameLoop.checkEmergencies();
+        expect(starts).toEqual(['resonance']);
+    });
+
     it('la avería inicial se arma al llegar al paso 6 y al reiniciarlo, y en ningún otro turno', () => {
         gameSequencer.finalizeStepTransition(4);
         expect(state.openingEmergency).toBeNull();

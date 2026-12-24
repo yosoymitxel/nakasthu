@@ -146,7 +146,8 @@ class GameLoop {
         }
 
         // 0. Avería espontánea: con los recursos sanos también hay crisis que atender
-        const quiet = !Object.values(state.emergencies).some(Boolean);
+        // (y nunca antes de la avería inicial: el paso 6 empezaba a veces con dos juntas)
+        const quiet = !state.openingEmergency && !Object.values(state.emergencies).some(Boolean);
         // Arranca suave en el primer turno jugable (paso 4) y llega al máximo en el 8
         const ramp = Math.min(1, ((state.currentStep || 1) - 3) / 5);
         if (quiet && ramp > 0 && Math.random() < thresholds.spontaneousEmergencyChance * ramp) {
