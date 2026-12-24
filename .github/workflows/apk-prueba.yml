@@ -1,0 +1,92 @@
+name: APK prueba (no publica)
+on:
+  push:
+    branches: [flujos-apk-prueba]
+permissions:
+  contents: read
+concurrency:
+  group: nakasthu-apk-prueba-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    name: APK offline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      # Copia el juego y baja modelos 3D, sonidos, texturas y addons de three para que no use red
+      - name: Empaquetar el juego sin dependencias de red
+        run: node tools/build-offline.mjs android-www
+      - run: npx playwright install --with-deps chromium
+      - name: Probar que carga sin red
+        run: node tools/check-offline.mjs android-www
+      - name: Capturas sin red en el log
+        if: always()
+        run: |
+          for f in offline-*.png; do [ -f "$f" ] && { echo "@@PNG $f"; base64 -w0 "$f"; echo; echo "@@END"; }; done; true
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Proyecto Android con Capacitor
+        run: |
+          npm install --no-save @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9
+          npx cap add android
+          # Icono del Monolito (resources/) en todas las densidades
+          npx --yes @capacitor/assets@4 generate --android --assetPath resources
+          npx cap sync android
+          # Pantalla completa inmersiva (sin barras del sistema)
+          cp android-src/MainActivity.java android/app/src/main/java/io/github/yosoymitxel/nakasthu/MainActivity.java
+      - name: Compilar APK
+        working-directory: android
+        env:
+          KEYSTORE_B64: ''
+          KEYSTORE_PASSWORD: ''
+          KEY_ALIAS: ''
+          KEY_PASSWORD: ''
+        run: |
+          # Versión creciente para que Android lo tome como actualización
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
+          grep -E "versionCode|versionName" app/build.gradle
+          if [ -n "$KEYSTORE_B64" ]; then
+            # Firma privada guardada en los secretos del repo: nadie más puede publicar una actualización
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            ./gradlew assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            rm -f "$RUNNER_TEMP/release.jks"
+            cp app/build/outputs/apk/release/app-release.apk ../nakasthu.apk
+          else
+            # Sin secretos todavía: firma con la clave de depuración del repo (pública)
+            echo "::warning::Faltan los secretos ANDROID_KEYSTORE_*; el APK se firma con la clave pública del repo."
+            mkdir -p ~/.android && cp ../android-src/debug.keystore ~/.android/debug.keystore
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../nakasthu.apk
+          fi
+      # Prueba visual en un emulador Android: la captura queda en el log (no bloquea la release)
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir el APK en un emulador
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          script: |
+            adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall || true
+            adb install -r nakasthu.apk
+            # Fuente del sistema grande, como MIUI por defecto: la interfaz no debe crecer con ella
+            adb shell settings put system font_scale 1.3
+            adb shell am start -n io.github.yosoymitxel.nakasthu/.MainActivity
+            sleep 30
+            adb exec-out screencap -p > emulador.png
+            echo "@@PNG emulador.png" && base64 -w0 emulador.png && echo && echo "@@END"
+            adb shell wm size
+            # Botones del menú: se toca «Iniciar Juego» por coordenadas del centro de la captura
+            python3 qa/apk-atras.py
