@@ -64,3 +64,29 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Detecta roturas reales de CDN (versiones flotantes como react@18) que el espejo oculta.
       - run: QA_CDN=live npx playwright test --config=qa/playwright.config.mjs --project=smoke
+      # A mano: la misma prueba contra la web publicada (consola, archivos que faltan, modelos y texturas reales)
+      - name: Web publicada
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          QA_CDN: live
+          BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          code=0
+          npx playwright test --config=qa/playwright.config.mjs --project=smoke || code=$?
+          node qa/support/report.mjs || true
+          cat test-results/QA_REPORT.md || true
+          exit $code
+
+  # El APK solo se arma desde main: esto avisa en la rama si el empaquetado se rompió, sin publicar nada
+  offline:
+    name: Paquete sin red del APK
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: node tools/build-offline.mjs android-www
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/check-offline.mjs android-www

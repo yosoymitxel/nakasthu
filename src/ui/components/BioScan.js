@@ -9,6 +9,7 @@ import { CONFIG } from '../../data/gameConfig.js';
 import { calculateScanCost } from '../../utils/scannerUtils.js';
 import { PATH_CONFIGS } from '../../data/pathConfigs.js';
 import { state } from '../../core/State.js';
+import { isTyping } from '../../utils/inputUtils.js';
 
 import { Icon } from '../shared/Icon.js';
 const { useRef, useEffect } = React;
@@ -34,7 +35,7 @@ export const BioScan = () => {
     scanKeys.current = (n) => { const t = Object.values(SCAN_TYPES)[n - 1]; if (t) startScan(t); };
     useEffect(() => {
         const onKey = (e) => {
-            if (e.repeat || /INPUT|TEXTAREA/.test(e.target.tagName) || !/^[1-5]$/.test(e.key)) return;
+            if (e.repeat || isTyping(e.target) || !/^[1-5]$/.test(e.key)) return;
             if (state.isModalOpen || state.isPaused || document.querySelector('.modal-overlay, .game-modal-overlay')) return;
             scanKeys.current(Number(e.key));
         };

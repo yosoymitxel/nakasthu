@@ -39,11 +39,20 @@ async function walk(dir) {
 async function download(url) {
     const dest = path.join(OUT, localPath(url));
     if (existsSync(dest)) return dest;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${res.status} al bajar ${url}`);
-    await mkdir(path.dirname(dest), { recursive: true });
-    await writeFile(dest, Buffer.from(await res.arrayBuffer()));
-    return dest;
+    // Un tropiezo del CDN (520 el 14/12) tumbaba el APK entero: se reintenta; un 403 o 404 no va a cambiar
+    for (let attempt = 1; ; attempt++) {
+        try {
+            const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+            if (!res.ok) throw Object.assign(new Error(`${res.status} al bajar ${url}`), { fatal: res.status < 500 && res.status !== 429 });
+            const body = Buffer.from(await res.arrayBuffer());
+            await mkdir(path.dirname(dest), { recursive: true });
+            await writeFile(dest, body);
+            return dest;
+        } catch (e) {
+            if (e.fatal || attempt === 4) throw e;
+            await new Promise(r => setTimeout(r, attempt * 3000));
+        }
+    }
 }
 
 // Copia un addon de three y, recursivamente, los archivos que importa por ruta relativa
