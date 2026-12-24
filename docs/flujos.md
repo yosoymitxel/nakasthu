@@ -38,6 +38,6 @@ Recorrido en la web publicada (773c0a8) a 500×900 y 1440×900. «Código» = vi
 
 ## Fases
 
-- **A (rama `flujos-a`):** todo lo de la tabla.
+- **A (publicada el 24/12/2026):** todo lo de la tabla.
 - **B (propuesta):** quitar de Configuración el «Selector de Nivel [DEV]», que abre los 13 pasos a cualquiera; confirmar «Reiniciar Nivel»; pasar al español los rótulos que quedan (BRIEFING_INIT, POWER GRID, LOCKED_ACCESS); que el protocolo O2 no diga «CRÍTICO» sin avería.
 - **C (propuesta):** guardar a mitad de turno; volumen gradual en lugar de sí/no; sincronizar la partida entre dispositivos.
