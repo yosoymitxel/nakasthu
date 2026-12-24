@@ -44,7 +44,7 @@ Recorrido en la web publicada (773c0a8) a 500×900 y 1440×900. «Código» = vi
 
 # Flujos de los minijuegos
 
-Cada fila M1–M10 tiene su prueba en `qa/regression/minigames.spec.mjs`, en PC y en móvil.
+Cada fila M1–M12 tiene su prueba en `qa/regression/minigames.spec.mjs`, en PC y en móvil.
 
 ## Recorrido
 
@@ -61,7 +61,7 @@ Cada fila M1–M10 tiene su prueba en `qa/regression/minigames.spec.mjs`, en PC 
 
 ## Auditoría del 24/12/2026
 
-Sobre la versión publicada (c08d929): M1 a M5, M7 y M8 con las pruebas en PC y Pixel 7; M6 con las pruebas y a mano; M10 a mano en 500×900 (el clic automático, visto en el código). Fallaban nueve de diez.
+Sobre la versión publicada (c08d929): M1 a M5, M7 y M8 con las pruebas en PC y Pixel 7; M6 con las pruebas y a mano; M10 a mano en 500×900 (el clic automático, visto en el código). M12 salió en la vuelta de validación. Fallaban diez de once.
 
 | # | Flujo | Esperado | Real | Severidad |
 |---|---|---|---|---|
@@ -75,6 +75,7 @@ Sobre la versión publicada (c08d929): M1 a M5, M7 y M8 con las pruebas en PC y 
 | M8 | Buscador: escribir «Elara» | Busca a Elara | La «l» abría el Archivo de Lore y sacaba de la escena | Crítica |
 | M9 | Consola de Leina | Comandos y pausa a la vista | Bien | — |
 | M10 | Pozo | Quieto en pausa | Intro seguía bombeando en pausa, y mantenerlo era un clic automático | Media |
+| M12 | Aviso de avería en móvil | Deja sentenciar | Tapaba AUTORIZAR y REASIGNAR: había que ir a repararla primero | Alta |
 | — | Mandos y botones con el dedo | 32 a 40 px | 8 px los mandos de resonancia, unos 20 los botones del Pozo | Media |
 | — | Rótulos | Dicen el estado | «STATUS: CRÍTICO» sin avería y «LINK_ESTABLISHED» con la red cortada | Baja |
 

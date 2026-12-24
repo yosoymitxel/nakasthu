@@ -211,6 +211,20 @@ test.describe('REGRESIÓN · minijuegos', () => {
         expect(await total()).toBeLessThan(one + 2.5);
     });
 
+    test('M12 móvil: el aviso de avería no tapa la sentencia @responsive', async ({ page }, testInfo) => {
+        await play(page, 4);
+        test.skip(!(await isMobile(page)), 'el aviso solo existe en pantalla estrecha');
+        await emit(page, 'EMERGENCY_START', { type: 'energy' });
+        const banner = page.getByRole('button', { name: /AVERÍA ACTIVA/ });
+        await expect(banner).toBeVisible();
+        await snap(page, testInfo, 'ops-mini-aviso');
+        const sentence = await page.getByRole('button', { name: /SE REQUIERE ESCANEO/i }).boundingBox();
+        const alert = await banner.boundingBox();
+        expect(alert.y, 'el aviso va debajo').toBeGreaterThanOrEqual(sentence.y + sentence.height - 1);
+        await banner.click();
+        await expect(page.locator('[data-cell="0"]')).toBeVisible();
+    });
+
     test('M11 selector de nivel de desarrollo: apagado por defecto y activable @responsive', async ({ page }, testInfo) => {
         await bootGame(page);
         await page.getByRole('button', { name: 'Configuración', exact: true }).click();

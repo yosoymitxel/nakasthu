@@ -427,7 +427,11 @@ body {
     .ops-subject, .ops-quota { width: 50% !important; }
     .mobile-tabs button.tab-pause { flex: 0 0 48px; letter-spacing: 0; border-right: 0; color: #a1a1aa; }
     .mobile-tabs .tab-dot.alert { background: #ef4444; animation-duration: 0.7s; }
-    .mobile-tabs button.em-banner { position: absolute; left: 0; right: 0; bottom: 100%; height: 34px; flex: none; border: 0; border-top: 1px solid #ef4444; background: rgba(127, 29, 29, 0.92); color: #fecaca; letter-spacing: 0.12em; animation: pulse-slow 1.1s ease-in-out infinite; }
+    /* El aviso de avería ocupa su propia fila sobre las pestañas: flotando tapaba AUTORIZAR y REASIGNAR */
+    .mobile-tabs:has(.em-banner) { flex-wrap: wrap; height: 82px; }
+    .mobile-tabs:has(.em-banner) button { height: 48px; }
+    .main-layout-grid[data-emergency="1"][data-tab="mando"] > .mod-C_MAIN { height: max(480px, calc(100dvh - 216px)); }
+    .mobile-tabs button.em-banner { order: -1; height: 34px; flex: 1 0 100%; border: 0; border-top: 1px solid #ef4444; background: rgba(127, 29, 29, 0.92); color: #fecaca; letter-spacing: 0.12em; animation: pulse-slow 1.1s ease-in-out infinite; }
     .main-layout-grid[data-story-path="1"] .mobile-tabs button.em-banner { background: rgba(59, 7, 100, 0.92); border-top-color: #a855f7; color: #e9d5ff; }
     .mobile-tabs .tab-dot { position: absolute; top: 8px; right: 14%; width: 6px; height: 6px; background: #f59e0b; animation: pulse-slow 1.2s ease-in-out infinite; }
 }
