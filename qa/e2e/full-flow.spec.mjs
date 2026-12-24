@@ -123,6 +123,8 @@ async function clearStep(page, testInfo, n) {
         if (await page.locator('.special-mechanic-container .monolith').isVisible().catch(() => false)) {
             await snap(page, testInfo, `flujo-${String(n).padStart(2, '0')}-monolito`);
             await holdMonolith(page);
+            // Al completarse se desvanece: sin esperar, la vuelta siguiente lo veía y lo buscaba ya ido
+            await expect(page.locator('.special-mechanic-container')).toBeHidden();
             continue;
         }
         if (await modal.isVisible()) {
