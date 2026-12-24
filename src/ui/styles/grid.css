@@ -902,8 +902,8 @@ button:not(:disabled):active { scale: 0.97; }
 
 /* PAUSA fuera del turno: cinemáticas y mecánicas no tienen barra de pestañas ni panel de control */
 .story-pause {
-    position: fixed; z-index: 600; left: 50%; translate: -50% 0;
-    top: max(calc(5.5vh - 22px), 2px, env(safe-area-inset-top));
+    /* Bajo la franja y a la derecha: arriba al centro está la cámara del teléfono y a la izquierda el título */
+    position: fixed; z-index: 600; right: clamp(16px, 5vw, 64px); top: calc(max(11vh, 48px) + 8px);
     width: 44px; height: 44px; display: grid; place-items: center;
     color: #a1a1aa; border: 1px solid #27272a; background: rgba(9, 9, 11, 0.8);
 }
