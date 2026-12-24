@@ -84,6 +84,6 @@ M11: el selector de nivel de desarrollo queda en Configuración, apagado por def
 ## Fases
 
 - **A (publicada el 24/12/2026):** todo lo de la tabla.
-- **B:** el paso 6 empieza con una avería de resonancia a los dos segundos de turno, cuando nadie habla (rama `averia-paso-6`, prueba M13).
+- **B:** el paso 6 empieza con una avería de resonancia a los dos segundos de turno, cuando nadie habla (hecho, prueba M13).
 - **B (propuesta, cambia la dificultad):** en el paso 6 el circuito da +15 de energía sin avería, las veces que se quiera.
 - **C (propuesta):** jugar el circuito con las flechas del teclado.
