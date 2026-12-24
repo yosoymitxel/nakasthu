@@ -3,6 +3,7 @@
  * Cinemática 7: doce informes con el mensajero en camino. Sellar o leer; el séptimo es la galería siete.
  */
 import { html } from '../../utils/html.js';
+import { useGameState } from '../../hooks/useGameState.js';
 import { REPORTS } from '../../../data/interludes.js';
 import { createReportsRun, readReport, sealReport, timeoutReports, reportsVerdict } from '../../../systems/Interludes.js';
 
@@ -12,19 +13,20 @@ const pad = (n) => String(n).padStart(2, '0');
 export const ReportsInterlude = memo(({ onDone }) => {
     const [run, setRun] = useState(() => createReportsRun(REPORTS));
     const [left, setLeft] = useState(REPORTS.seconds);
+    const paused = useGameState('isPaused');
 
     useEffect(() => {
-        if (run.done) return;
+        if (run.done || paused) return;
         if (left <= 0) { setRun(timeoutReports); return; }
         const t = setTimeout(() => setLeft(l => l - 1), 1000);
         return () => clearTimeout(t);
-    }, [left, run.done]);
+    }, [left, run.done, paused]);
 
     const item = REPORTS.items[run.index];
     const isRead = run.read.includes(run.index);
 
     return html`
-        <div className="reports-interlude fixed inset-0 z-[700] bg-black overflow-y-auto font-mono" onClick=${(e) => e.stopPropagation()}>
+        <div className="reports-interlude fixed inset-0 z-[450] bg-black overflow-y-auto font-mono" onClick=${(e) => e.stopPropagation()}>
             <div className="w-full max-w-xl mx-auto p-4 sm:p-8 flex flex-col gap-4 min-h-full justify-center">
                 <div className="text-[10px] text-zinc-500 tracking-[0.4em] uppercase">${REPORTS.head}</div>
                 <p className="text-sm text-zinc-300 leading-relaxed">${REPORTS.intro}</p>

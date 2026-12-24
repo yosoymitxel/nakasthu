@@ -103,10 +103,14 @@ export const SpecialMechanic = memo(({ onComplete, syncKey = ' ' }) => {
 
         window.addEventListener('keydown', handleKeyDown);
         window.addEventListener('keyup', handleKeyUp);
+        // Cambiar de ventana se come el keyup: sin esto seguía sincronizando sola
+        const release = () => setIsHolding(false);
+        window.addEventListener('blur', release);
 
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
             window.removeEventListener('keyup', handleKeyUp);
+            window.removeEventListener('blur', release);
         };
     }, [syncKey, isComplete]);
 
@@ -226,6 +230,8 @@ export const SpecialMechanic = memo(({ onComplete, syncKey = ' ' }) => {
                     onMouseLeave=${() => setIsHolding(false)}
                     onTouchStart=${() => !isComplete && setIsHolding(true)}
                     onTouchEnd=${() => setIsHolding(false)}
+                    onTouchCancel=${() => setIsHolding(false)}
+                    onContextMenu=${(e) => e.preventDefault()}
                 >
                 <!-- Superficie del monolito -->
                 <div className=${`absolute inset-0 bg-gradient-to-b from-zinc-900 via-black to-zinc-950 border ${isSectarian ? 'border-purple-500/40 rounded-sm overflow-hidden shadow-[0_0_30px_rgba(147,51,234,0.3)]' : 'border-cyan-900/30'}`}>

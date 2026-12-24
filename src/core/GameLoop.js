@@ -185,7 +185,7 @@ class GameLoop {
         }
 
         // 2. Actualizar mecánicas activas
-        MechanicManager.updateResonance();
+        MechanicManager.updateResonance({ tick: true });
 
         // 3. Si estamos en tutorial o mecánica pura, saltar drenaje de vitales
         if (state.gameStatus === 'MECHANIC' || state.isTutorialActive) {

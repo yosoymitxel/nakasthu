@@ -149,10 +149,6 @@ MainLayout.displayName = 'MainLayout';
  * El "Embudo" Nivel 2: El Bloque Modular
  * Maneja bordes, sombras y estados visuales (Highlight/Lock)
  */
-// El escáner no se apaga: la consola pide el escaneo durante la charla y con teclado ya se podía hacer.
-// El panel de control tampoco: ahí están el manual y la pausa.
-const SHIELDED_IN_FOCUS = new Set(['C_FOOTER']);
-
 export const ModuleWrapper = memo(({ area, children, className = "", locked = false, highlighted = false }) => {
     const storyPath = useGameState('storyPath');
     const labels = useStoryLabels();
@@ -160,11 +156,6 @@ export const ModuleWrapper = memo(({ area, children, className = "", locked = fa
     const themeColor = isSectarian ? 'purple' : 'cyan';
 
     const focusMode = useGameState('focusMode');
-    const emergencies = useGameState('emergencies');
-    // Una avería que salta durante una conversación tiene que poder resolverse: en móvil el aviso lleva
-    // a Sistemas y las válvulas quedaban bloqueadas hasta cerrar el diálogo.
-    const emergencyLive = area === 'C_FOOTER' && Object.values(emergencies || {}).some(Boolean);
-    const isShielded = focusMode && SHIELDED_IN_FOCUS.has(area) && !emergencyLive;
 
     // Al desbloquearse, el módulo "arranca" en vez de aparecer sin más
     const [booting, setBooting] = useState(false);
@@ -215,11 +206,11 @@ export const ModuleWrapper = memo(({ area, children, className = "", locked = fa
         <div
             style=${highlightStyle}
             className=${`
-                mod-container mod-${area} ${locked && !isShielded ? 'mod-locked' : ''} ${focusColor ? 'mod-focus' : ''} ${booting ? 'mod-boot' : ''}
+                mod-container mod-${area} ${locked ? 'mod-locked' : ''} ${focusColor ? 'mod-focus' : ''} ${booting ? 'mod-boot' : ''}
 
                 border transition-all duration-[1200ms] ease-in-out
                 ${isSectarian ? 'border-indigo-900/20' : 'border-zinc-800/50'}
-                ${locked ? 'opacity-50 pointer-events-none grayscale' : isShielded ? 'opacity-60 pointer-events-none' : 'opacity-100'}
+                ${locked ? 'opacity-50 pointer-events-none grayscale' : 'opacity-100'}
                 ${highlighted ? `border-${themeColor}-500/60 ring-1 ring-${themeColor}-500/30 ${isSectarian ? 'bg-indigo-950/10' : 'bg-cyan-950/5'} animate-pulse-slow` : 'bg-transparent'}
                                 ${className}
             `}
@@ -244,7 +235,7 @@ export const ModuleWrapper = memo(({ area, children, className = "", locked = fa
             <div className=${`absolute inset-0 pointer-events-none shadow-[inset_0_0_15px_rgba(0,0,0,0.5)] z-20`}></div>
             
             <!-- Indicador de Bloqueo -->
-            ${locked && !isShielded && html`
+            ${locked && html`
                 <div className="absolute inset-0 flex items-center justify-center z-40 bg-black/40 backdrop-blur-[1px]">
                     <div className=${`border bg-black/80 px-4 py-1 ${isSectarian ? 'border-purple-900/50 shadow-[0_0_10px_rgba(147,51,234,0.1)]' : 'border-red-900/50'}`}>
                         <span className=${`text-[10px] font-black tracking-[0.2em] uppercase ${isSectarian ? 'text-purple-400' : 'text-red-500'}`}>

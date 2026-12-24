@@ -12,7 +12,7 @@ import { persistenceManager } from '../../systems/PersistenceManager.js';
 import { STEPS_CONFIG } from '../../data/stepsConfig.js';
 import { openManual } from './ControlPanel.js';
 
-const { useState } = React;
+const { useState, useEffect, useRef } = React;
 
 const TONES = {
     amber: 'border-amber-900/30 text-amber-600 hover:bg-amber-900/10',
@@ -34,12 +34,15 @@ export const PauseMenu = ({ onAchievements }) => {
     const currentStep = useGameState('currentStep');
     const talking = !!useGameState('activeDialogue');
     const [saved, setSaved] = useState(false);
+    // El foco entra en la pausa: si se quedaba en el botón de detrás, Intro seguía jugando (el Pozo bombeaba)
+    const box = useRef(null);
+    useEffect(() => { box.current?.focus({ preventScroll: true }); }, []);
     const inShift = STEPS_CONFIG[currentStep]?.type === 'gameplay' && !state.stepIntro;
     const resume = () => { state.isPaused = false; };
 
     return html`
         <div className="modal-overlay">
-            <div className="pause-menu bg-zinc-950 border border-cyan-900/50 p-6 sm:p-10 w-[420px] max-w-[94vw] max-h-[94dvh] overflow-y-auto text-center space-y-5" role="dialog" aria-modal="true" aria-label="Pausa">
+            <div ref=${box} tabIndex="-1" className="pause-menu outline-none bg-zinc-950 border border-cyan-900/50 p-6 sm:p-10 w-[420px] max-w-[94vw] max-h-[94dvh] overflow-y-auto text-center space-y-5" role="dialog" aria-modal="true" aria-label="Pausa">
                 <h2 className="text-cyan-500 font-mono text-xl tracking-[0.3em]">SISTEMA EN ESPERA</h2>
                 <button onClick=${resume} className="w-full px-8 py-3 border border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 transition-all uppercase tracking-[0.3em] text-xs">
                     Reanudar Conexión

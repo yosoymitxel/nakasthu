@@ -295,8 +295,9 @@ export const MechanicManager = {
     /**
      * Puente para la mecánica de sincronía
      * Ahora es persistente y se calcula siempre que el módulo esté activo.
+     * `tick`: solo el reloj del juego cobra o paga estabilidad; mover el mando solo recalcula la lectura.
      */
-    updateResonance() {
+    updateResonance({ tick = false } = {}) {
         // En el tutorial permitimos que funcione siempre para poder avanzar
         if (state.gameStatus !== 'PLAYING' && state.gameStatus !== 'MECHANIC' && !state.isTutorialActive) {
             return state.resonanceSync;
@@ -336,7 +337,7 @@ export const MechanicManager = {
 
         // Aplicar efectos a la estabilidad si no estamos en tutorial de inicio
         const isTutorialStep = state.isTutorialActive && state.tutorialStep > 0 && state.tutorialStep < 7;
-        if (!isTutorialStep && state.gameStatus === 'PLAYING') {
+        if (tick && !isTutorialStep && state.gameStatus === 'PLAYING') {
             const stabilityChange = calculateSyncStabilityEffect(syncPercent, CONFIG);
             if (stabilityChange !== 0) {
                 state.stability = Math.max(0, Math.min(100, state.stability + stabilityChange));

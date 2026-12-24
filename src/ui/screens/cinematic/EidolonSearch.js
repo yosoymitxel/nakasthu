@@ -23,7 +23,7 @@ export const EidolonSearch = memo(({ onDone }) => {
     };
 
     return html`
-        <div className="eidolon-search fixed inset-0 z-[700] bg-black overflow-y-auto font-mono">
+        <div className="eidolon-search fixed inset-0 z-[450] bg-black overflow-y-auto font-mono">
             <div className="w-full max-w-xl mx-auto p-4 sm:p-8 flex flex-col gap-4 min-h-full justify-center">
                 <div className="text-[10px] text-zinc-500 tracking-[0.4em] uppercase">${EIDOLON.head}</div>
                 <p className="text-sm text-zinc-300 leading-relaxed">${EIDOLON.intro}</p>

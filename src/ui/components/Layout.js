@@ -37,7 +37,7 @@ import { tutorialProposalContent, tutorialProposalFooter } from './TutorialPropo
 import { tutorialController } from '../../systems/TutorialController.js';
 import { PauseMenu, openSettings } from './PauseMenu.js';
 import { useBackGuard } from '../hooks/useBackGuard.js';
-import { storageGet } from '../../utils/storage.js';
+import { storageGet, storageSet } from '../../utils/storage.js';
 
 import { Icon } from '../shared/Icon.js';
 const { useState, useEffect, useMemo } = React;
@@ -49,6 +49,9 @@ const AREA_TO_MODULE = CONFIG.UI.AREA_TO_MODULE;
 // y se quedaba creyendo que la ventana seguía abierta.
 const closeModal = () => bus.emit('UI_MODAL_CLOSE');
 const tutorialsSkipped = () => storageGet('nakasthu_skip_tutorials') === 'true';
+// Herramienta de desarrollo: apagada salvo que se encienda en Configuración
+const DEV_LEVELS_KEY = 'nakasthu_dev_levels';
+const devLevels = () => storageGet(DEV_LEVELS_KEY) === '1';
 
 export const Layout = () => {
     // Suscribirse a valores globales para efectos de Layout
@@ -371,7 +374,9 @@ export const Layout = () => {
 
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (e.key === 'Escape') goBack();
+            if (e.key === 'Escape' && !e.repeat) goBack();
+            // Escribiendo en un campo (el buscador de Eidolon), la «l» es una letra
+            if (/INPUT|TEXTAREA/.test(e.target?.tagName)) return;
 
             if (e.key.toLowerCase() === 'l' && gameStatus === 'PLAYING' && !state.isPaused && !state.focusMode) {
                 state.gameStatus = 'LORE_ARCHIVE';
@@ -662,14 +667,24 @@ export const Layout = () => {
                                             ${tutorialsSkipped() ? 'Omitidos' : 'Activos'}
                                         </button>
                                     </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-zinc-500 uppercase tracking-widest text-[10px]">Selector de nivel (desarrollo)</span>
+                                        <button
+                                            onClick=${() => { storageSet(DEV_LEVELS_KEY, devLevels() ? '0' : '1'); setModal({ ...modal }); }}
+                                            aria-label=${`Selector de nivel: ${devLevels() ? 'encendido' : 'apagado'}`}
+                                            className="px-4 py-1 border border-cyan-900/50 text-cyan-500 text-[10px] hover:bg-cyan-500/10 transition-all uppercase tracking-widest"
+                                        >
+                                            ${devLevels() ? 'Encendido' : 'Apagado'}
+                                        </button>
+                                    </div>
                                     <div className="flex justify-between items-center opacity-50">
                                         <span className="text-zinc-600 uppercase tracking-widest text-[10px]">Calidad_Neural</span>
                                         <span className="text-zinc-700 text-[10px]">MÁXIMA</span>
                                     </div>
                                 </div>
                                 
-                                <div className="mt-6 p-4 border border-zinc-800 bg-black/40 space-y-4">
-                                    <h3 className="text-zinc-500 uppercase tracking-widest text-[10px] border-b border-zinc-800 pb-2 mb-2">Selector de Nivel [DEV]</h3>
+                                ${devLevels() && html`<div className="mt-6 p-4 border border-zinc-800 bg-black/40 space-y-4">
+                                    <h3 className="text-zinc-500 uppercase tracking-widest text-[10px] border-b border-zinc-800 pb-2 mb-2">Ir a un nivel</h3>
                                     <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scrollbar">
                                         ${React.Children.toArray(Object.entries(STEPS_CONFIG).map(([id, config]) => html`
                                             <button 
@@ -684,7 +699,7 @@ export const Layout = () => {
                                             </button>
                                         `))}
                                     </div>
-                                </div>
+                                </div>`}
                                 </div>
                             `}
                         </div>

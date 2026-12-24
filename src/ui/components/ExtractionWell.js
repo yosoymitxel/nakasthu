@@ -135,6 +135,7 @@ export const ExtractionWell = memo(() => {
                 <button
                     ref=${pumpRef}
                     onClick=${pump}
+                    onKeyDown=${(e) => { if (e.repeat) e.preventDefault(); }}
                     className=${`shrink-0 w-24 py-1.5 flex flex-col items-center justify-center border ${tone.pump}`}
                     aria-label="Bombear el pozo"
                 >

@@ -907,12 +907,16 @@ button:not(:disabled):active { scale: 0.97; }
     width: 44px; height: 44px; display: grid; place-items: center;
     color: #a1a1aa; border: 1px solid #27272a; background: rgba(9, 9, 11, 0.8);
 }
-/* La consola de Leina llena la pantalla del móvil: el único hueco es su esquina superior */
-@media (max-width: 820px) { :root:has(.leina-console) .story-pause { top: 6px; right: 6px; } }
+/* La consola de Leina y las escenas de papeles llenan la pantalla del móvil: el único hueco es su esquina superior */
+@media (max-width: 820px) { :root:has(.leina-console, .reports-interlude, .eidolon-search) .story-pause { top: 6px; right: 6px; } }
 .story-pause:hover, .story-pause:focus-visible { color: #f4f4f5; border-color: #52525b; }
 
 /* Con el dedo, 44 px de alto como mínimo en menú, pausa y ventanas */
 @media (pointer: coarse) {
     .menu-buttons > button, .pause-menu button, .modal-overlay button { min-height: 44px; }
     .modal-overlay button[aria-label="Cerrar"] { min-width: 44px; }
+    /* Minijuegos: los mandos de resonancia medían 8 px de alto y los botones del Pozo unos 20 */
+    .em-dial input { box-sizing: content-box; padding: 12px 0; margin: -12px 0; background-clip: content-box; }
+    [data-testid="extraction-well"] button { min-height: 40px; }
+    [data-testid="extraction-well"] [role="group"] button { min-width: 44px; }
 }

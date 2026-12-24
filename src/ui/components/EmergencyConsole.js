@@ -8,6 +8,7 @@ import { state as engineState } from '../../core/State.js';
 import { bus } from '../../core/Bus.js';
 import { MechanicManager } from '../../services/MechanicManager.js';
 import { CONFIG } from '../../data/gameConfig.js';
+import { createBurned, stepPath, dragPath, isStart, isEnd } from '../../systems/PowerGrid.js';
 import { PATH_CONFIGS } from '../../data/pathConfigs.js';
 
 import { Icon } from '../shared/Icon.js';
@@ -225,6 +226,7 @@ const ResonanceModule = ({ isActive, storyPath }) => {
  * MÓDULO DE OXÍGENO (MOD-02)
  * Minijuego de Válvulas.
  */
+let o2Timer = null; // fuera del componente: el módulo se desmonta al resolver y los 10 s siguen
 const OxygenModule = ({ isActive, storyPath }) => {
     const currentStep = useGameState('currentStep');
     const pathConfig = PATH_CONFIGS[storyPath || 0];
@@ -243,15 +245,32 @@ const OxygenModule = ({ isActive, storyPath }) => {
     const [preview, setPreview] = useState(-1);
     const [guided, setGuided] = useState(true);
     const timers = useRef([]);
-    const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+    const clearTimers = () => { timers.current.forEach(id => { clearTimeout(id); clearInterval(id); }); timers.current = []; };
     useEffect(() => clearTimers, []);
     useEffect(() => { if (isActive && sequence.length === 0) startMinigame(); }, [isActive]);
 
+    // La secuencia se enseña una sola vez: el reloj espera si hay pausa o el panel no está a la vista
+    // (en móvil la avería salta con el jugador en Mando y el orden se perdía)
+    const rootRef = useRef(null);
+    const watching = () => {
+        const box = rootRef.current;
+        if (!box?.offsetParent || engineState.isPaused || engineState.isModalOpen) return false;
+        const { top, bottom } = box.getBoundingClientRect();
+        return bottom > 80 && top < window.innerHeight - 80;
+    };
     const playPreview = (seq) => {
         clearTimers();
-        seq.forEach((_, i) => timers.current.push(setTimeout(() => setPreview(i), 300 + i * 500)));
-        timers.current.push(setTimeout(() => setPreview(-1), 300 + seq.length * 500));
         setPreview(-2); // -2: preparando, entradas bloqueadas
+        let t = -300;
+        const id = setInterval(() => {
+            if (!watching()) return;
+            t += 100;
+            if (t < 0) return;
+            const i = Math.floor(t / 500);
+            setPreview(i < seq.length ? i : -1);
+            if (i >= seq.length) clearInterval(id);
+        }, 100);
+        timers.current.push(id);
     };
 
     const startMinigame = () => {
@@ -293,12 +312,13 @@ const OxygenModule = ({ isActive, storyPath }) => {
             engineState.o2Stabilized = true;
             bus.emit('O2_STABILIZED', { duration: 10000 });
             bus.emit('EMERGENCY_END', { type: 'oxygen' });
-            setTimeout(() => { engineState.o2Stabilized = false; }, 10000);
+            clearTimeout(o2Timer);
+            o2Timer = setTimeout(() => { engineState.o2Stabilized = false; }, 10000);
         }
     };
 
     const symbols = config.labels;
-    const statusText = engineState.o2Stabilized ? config.status[1] : config.status[0];
+    const statusText = config.status[isActive ? 0 : 1];
 
     const primaryColorClass = primary === 'purple' ? 'border-purple-500/20 bg-purple-950/5 shadow-[inset_0_0_15px_rgba(168,85,247,0.05)]' : 'border-red-500/20 bg-red-950/5 shadow-[inset_0_0_15px_rgba(239,68,68,0.05)]';
     const textColorClass = primary === 'purple' ? 'text-purple-600' : 'text-red-600';
@@ -309,7 +329,7 @@ const OxygenModule = ({ isActive, storyPath }) => {
     const mainButtonColorClass = primary === 'purple' ? 'border-purple-700 bg-purple-900/30 text-purple-500 hover:bg-purple-500/30 hover:text-purple-400' : 'border-red-700 bg-red-900/30 text-red-500 hover:bg-red-500/30 hover:text-red-400';
 
     return html`
-        <div className=${`flex flex-col h-full p-2 justify-between border relative overflow-hidden group ${!forceActive ? 'grayscale opacity-40' : 'animate-flicker'} ${primaryColorClass}`}>
+        <div ref=${rootRef} className=${`flex flex-col h-full p-2 justify-between border relative overflow-hidden group ${!forceActive ? 'grayscale opacity-40' : 'animate-flicker'} ${primaryColorClass}`}>
             <!-- Warning stripe detail -->
             ${isSectarian ? html`
                 <div className="absolute top-0 left-0 w-full h-1 bg-[repeating-linear-gradient(45deg,#2e1065,#2e1065_10px,#4c1d95_10px,#4c1d95_20px)] opacity-40"></div>
@@ -418,100 +438,57 @@ const PowerGridModule = ({ isActive, storyPath }) => {
     const forceActive = isLevel6 || isActive;
 
     const [path, setPath] = useState([]);
-    const [burned, setBurned] = useState(new Set());
-    const [isDragging, setIsDragging] = useState(false);
+    const [burned, setBurned] = useState(() => new Set());
     const [done, setDone] = useState(false);
+    // El puntero manda varios eventos entre dos pintados: el camino se lee de aquí, no del último render
+    const live = useRef({ path: [], burned: new Set(), dragging: false, done: false });
 
+    const show = (next) => { live.current.path = next; setPath(next); };
     const initGrid = () => {
-        const newBurned = new Set();
-        const maxBurned = isSectarian ? 6 : 10; 
-        
-        while (newBurned.size < maxBurned) {
-            const idx = Math.floor(Math.random() * 72);
-            if (idx % 12 !== 0 && idx % 12 !== 11) {
-                newBurned.add(idx);
-            }
-        }
-        // Un tablero sin camino de IN a OUT no se puede ganar: se vuelve a tirar
-        const open = (i) => i >= 0 && i < 72 && !newBurned.has(i);
-        const seen = new Set(), queue = [0, 12, 24, 36, 48, 60];
-        let solvable = false;
-        while (queue.length && !solvable) {
-            const i = queue.pop();
-            if (seen.has(i)) continue;
-            seen.add(i);
-            if (i % 12 === 11) solvable = true;
-            for (const j of [i - 12, i + 12, i % 12 ? i - 1 : -1, i % 12 < 11 ? i + 1 : -1]) if (open(j)) queue.push(j);
-        }
-        if (!solvable) return initGrid();
-        setBurned(newBurned);
-
-        // Empezar con un nodo aleatorio en la primera columna
-        const startIdx = Math.floor(Math.random() * 6) * 12;
-        setPath([startIdx]);
+        live.current.burned = createBurned(isSectarian ? 6 : 10);
+        setBurned(live.current.burned);
+        show([Math.floor(Math.random() * 6) * 12]);
     };
+    const resetTimer = useRef(null);
+    useEffect(() => { initGrid(); return () => clearTimeout(resetTimer.current); }, []);
 
-    useEffect(() => { initGrid(); }, []);
-
-    const handleInteraction = (idx) => {
-        if (!forceActive || burned.has(idx)) return;
-
-        const lastIdx = path[path.length - 1];
-        if (idx === lastIdx) return;
-
-        // Verificar si el nodo es adyacente al último
-        const r1 = Math.floor(lastIdx / 12), c1 = lastIdx % 12;
-        const r2 = Math.floor(idx / 12), c2 = idx % 12;
-        const isAdjacent = (Math.abs(r1 - r2) === 1 && c1 === c2) || (Math.abs(c1 - c2) === 1 && r1 === r2);
-
-        if (isAdjacent) {
-            const existingIdx = path.indexOf(idx);
-            if (existingIdx !== -1) {
-                setPath(path.slice(0, existingIdx + 1));
-            } else {
-                const newPath = [...path, idx];
-                setPath(newPath);
-
-                if (idx % 12 === 11) {
-                    bus.emit('TERMINAL_PRINT', { text: config.success, type: 'SUCCESS' });
-                    // El aviso promete +15%: antes no se sumaba nada y la avería volvía enseguida
-                    engineState.energy = Math.min(CONFIG.ENERGY.MAX, (engineState.energy || 0) + 15);
-                    bus.emit('EMERGENCY_END', { type: 'energy' });
-                    setDone(true);
-                    setTimeout(() => { setDone(false); initGrid(); }, 1000);
-                    setIsDragging(false);
-                }
-            }
-        } else if (idx % 12 === 0) {
-            setPath([idx]);
-        }
+    const move = (next) => {
+        const g = live.current;
+        if (!forceActive || g.done || next === g.path) return;
+        show(next);
+        if (!isEnd(next[next.length - 1])) return;
+        // Cerrado hasta el tablero siguiente: seguir por la columna OUT volvía a cobrar el premio
+        g.done = true;
+        g.dragging = false;
+        setDone(true);
+        bus.emit('TERMINAL_PRINT', { text: config.success, type: 'SUCCESS' });
+        // El aviso promete +15%: antes no se sumaba nada y la avería volvía enseguida
+        engineState.energy = Math.min(CONFIG.ENERGY.MAX, (engineState.energy || 0) + 15);
+        bus.emit('EMERGENCY_END', { type: 'energy' });
+        resetTimer.current = setTimeout(() => { g.done = false; setDone(false); initGrid(); }, 1000);
     };
+    const tapCell = (idx) => move(stepPath(live.current.path, idx, live.current.burned));
+    const dragTo = (idx) => { if (live.current.dragging) move(dragPath(live.current.path, idx, live.current.burned)); };
 
-    const handleMouseDown = (idx) => {
-        if (path[path.length - 1] === idx || idx % 12 === 0) {
-            setIsDragging(true);
-            if (idx % 12 === 0) setPath([idx]);
-        }
+    // Se arrastra desde la punta del camino o desde cualquier celda de entrada
+    const startDrag = (idx) => {
+        const g = live.current;
+        if (g.done || !forceActive || !(g.path[g.path.length - 1] === idx || isStart(idx))) return;
+        g.dragging = true;
+        if (isStart(idx)) show([idx]);
     };
-
-    const handleMouseEnter = (idx) => {
-        if (isDragging) handleInteraction(idx);
-    };
-
-    const handleMouseUp = () => {
-        setIsDragging(false);
-    };
-
-    // Con el dedo no hay mouseenter: se mira qué celda queda debajo
-    const handleTouchMove = (e) => {
-        const t = e.touches[0];
+    const cellAt = (t) => {
         const cell = document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-cell]');
-        if (cell) handleInteraction(Number(cell.dataset.cell));
+        return cell ? Number(cell.dataset.cell) : null;
     };
+    // Con el dedo no hay mouseenter: se mira qué celda queda debajo
+    const onTouch = (e, act) => { const idx = cellAt(e.touches[0]); if (idx !== null) act(idx); };
 
     useEffect(() => {
-        window.addEventListener('mouseup', handleMouseUp);
-        return () => window.removeEventListener('mouseup', handleMouseUp);
+        const stop = () => { live.current.dragging = false; };
+        const events = ['mouseup', 'touchend', 'touchcancel', 'blur'];
+        events.forEach(ev => window.addEventListener(ev, stop));
+        return () => events.forEach(ev => window.removeEventListener(ev, stop));
     }, []);
 
     const getArrowDirection = (from, to) => {
@@ -537,19 +514,18 @@ const PowerGridModule = ({ isActive, storyPath }) => {
                     ${config.name}
                 </span>
                 <div className="flex gap-1 items-center">
-                    <span className="text-[8px] text-zinc-600 font-mono mr-1">LINK_ESTABLISHED</span>
+                    <span className="text-[8px] text-zinc-600 font-mono mr-1">${config.status[isActive ? 0 : 1]}</span>
                     <div className=${`w-1.5 h-1.5 rounded-full ${path.length > 1 ? 'animate-pulse ' + statusColorClass : 'bg-zinc-800'}`}></div>
                 </div>
             </div>
 
-            <div onTouchMove=${handleTouchMove} style=${{ touchAction: 'none' }} className="grid grid-cols-12 grid-rows-6 gap-0.5 flex-1 min-h-0 bg-black/80 p-1 border border-zinc-800/50 relative">
+            <div onTouchStart=${(e) => onTouch(e, startDrag)} onTouchMove=${(e) => onTouch(e, dragTo)} style=${{ touchAction: 'none' }} className="grid grid-cols-12 grid-rows-6 gap-0.5 flex-1 min-h-0 bg-black/80 p-1 border border-zinc-800/50 relative">
                 ${Array.from({ length: 72 }).map((_, i) => {
                     const pathIndex = path.indexOf(i);
                     const isActive = pathIndex !== -1;
                     const isLast = pathIndex === path.length - 1 && path.length > 0;
                     const isBurned = burned.has(i);
-                    const isStart = i % 12 === 0;
-                    const isEnd = i % 12 === 11;
+                    const atStart = isStart(i), atEnd = isEnd(i);
 
                     let arrow = '';
                     if (isActive && !isLast) {
@@ -560,27 +536,27 @@ const PowerGridModule = ({ isActive, storyPath }) => {
                         <div 
                             key=${i}
                             data-cell=${i}
-                            onClick=${() => handleInteraction(i)}
-                            onMouseDown=${() => handleMouseDown(i)}
-                            onMouseEnter=${() => handleMouseEnter(i)}
+                            onClick=${() => tapCell(i)}
+                            onMouseDown=${() => startDrag(i)}
+                            onMouseEnter=${() => dragTo(i)}
                             className=${`
                                 w-full h-full min-h-0 overflow-hidden cursor-crosshair transition-all duration-200 border flex items-center justify-center font-bold text-[12px] leading-none relative
                                 ${isBurned ? 'em-burned cursor-not-allowed' : 
                                   isActive ? cellActiveColorClass + (done ? ' em-done' : '') : 
-                                  isStart ? 'bg-zinc-900 border-zinc-700 text-zinc-500 hover:bg-zinc-800' :
-                                  isEnd ? 'bg-zinc-900 border-zinc-700 text-zinc-500 hover:bg-zinc-800' :
+                                  atStart ? 'bg-zinc-900 border-zinc-700 text-zinc-500 hover:bg-zinc-800' :
+                                  atEnd ? 'bg-zinc-900 border-zinc-700 text-zinc-500 hover:bg-zinc-800' :
                                   'bg-zinc-950 border-zinc-900 hover:bg-zinc-900'}
                                 ${isLast && !isBurned ? 'ring-1 ring-white/50 z-20 scale-105' : ''}
-                                ${isEnd && !isActive && !isBurned && forceActive ? 'em-socket' : ''}
+                                ${atEnd && !isActive && !isBurned && forceActive ? 'em-socket' : ''}
                             `}
                         >
                             ${isActive && html`
                                 <span className=${`z-10 ${isLast ? 'animate-bounce' : ''}`}>
-                                    <${Icon} name=${isLast ? (isEnd ? 'check' : (path.length === 1 ? 'zap' : 'circle')) : (arrow || 'circle')} />
+                                    <${Icon} name=${isLast ? (atEnd ? 'check' : (path.length === 1 ? 'zap' : 'circle')) : (arrow || 'circle')} />
                                 </span>
                             `}
                             ${isBurned && html`<span className="text-[9px]"><${Icon} name="close" /></span>`}
-                            ${isEnd && !isActive && !isBurned && html`<span className="text-[10px]"><${Icon} name="bullseye" /></span>`}
+                            ${atEnd && !isActive && !isBurned && html`<span className="text-[10px]"><${Icon} name="bullseye" /></span>`}
                         </div>
                     `;
                 })}

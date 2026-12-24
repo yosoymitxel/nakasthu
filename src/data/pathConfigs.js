@@ -47,7 +47,7 @@ export const PATH_CONFIGS = {
                 warning: '>>> WARNING: CRITICAL_POWER_LEVEL - SISTEMAS DE SOPORTE AL LÍMITE.',
                 success: '[SISTEMA] GRID DE ENERGÍA REESTABLECIDO (+15%)',
                 action: 'RECONECTAR',
-                status: ['DOWN', 'NOMINAL']
+                status: ['RED CORTADA', 'RED EN LÍNEA']
             },
             stability: {
                 warning: '>>> ALERTA: INESTABILIDAD NEURAL CRÍTICA - BASTIÓN COMPROMETIDO.'
