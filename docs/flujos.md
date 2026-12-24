@@ -83,6 +83,6 @@ M11: el selector de nivel de desarrollo queda en Configuración, apagado por def
 
 ## Fases
 
-- **A (rama `flujos-minijuegos`):** todo lo de la tabla.
+- **A (publicada el 24/12/2026):** todo lo de la tabla.
 - **B (propuesta, cambia la dificultad):** el paso 6 debía empezar con una avería de resonancia y nunca salta al llegar jugando; en ese mismo paso el circuito da +15 de energía sin avería, las veces que se quiera.
 - **C (propuesta):** jugar el circuito con las flechas del teclado.
