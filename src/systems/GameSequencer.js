@@ -116,19 +116,6 @@ class GameSequencer {
         } else {
             state.coreColorOverride = null;
         }
-
-        // Caso especial: Paso 6 "La Urgencia" - Forzar emergencia inicial
-        if (this.currentStep === 6 && state.gameStatus === 'PLAYING') {
-            setTimeout(() => {
-                if (state.currentStep === 6) {
-                    bus.emit('EMERGENCY_START', { type: 'resonance' });
-                    bus.emit('TERMINAL_PRINT', {
-                        text: '[ALERTA] PASO 6: LA URGENCIA - PROTOCOLO DE RESONANCIA REQUERIDO.',
-                        type: 'SYSTEM'
-                    });
-                }
-            }, 2000);
-        }
     }
 
     /**
@@ -248,6 +235,7 @@ class GameSequencer {
         state.quota = currentConfig.subjectCount || currentConfig.quota || CONFIG.DEFAULT_QUOTA;
         state.maxErrors = errorBudget(state.quota);
         state.turnSeconds = 0;
+        state.openingEmergency = currentConfig.meta?.openingEmergency || null;
         state.returnedProcessed = 0;
         state.siegeNotices = 0;
 
@@ -330,6 +318,7 @@ class GameSequencer {
         state.quota = currentConfig.subjectCount || CONFIG.DEFAULT_QUOTA;
         state.maxErrors = errorBudget(state.quota);
         state.turnSeconds = 0;
+        state.openingEmergency = currentConfig.meta?.openingEmergency || null;
         state.returnedProcessed = 0;
         state.siegeNotices = 0;
         if (currentConfig.type === 'gameplay') state.energy = fatigueStartEnergy(state.shiftHours);

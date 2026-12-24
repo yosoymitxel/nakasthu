@@ -62,4 +62,31 @@ describe('Emergencias y cierre de turno', () => {
         gameLoop.checkEmergencies();
         expect(starts.length).toBeGreaterThan(0);
     });
+
+    it('el paso 6 empieza con su avería: una sola vez y cuando nadie habla', () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.99); // sin averías al azar
+        state.processedCount = 0;
+        state.openingEmergency = 'resonance';
+        state.turnSeconds = 1;
+        gameLoop.checkEmergencies();
+        expect(starts).toEqual([]);
+        state.turnSeconds = 2;
+        state.activeDialogue = { id: 'X', options: [] };
+        gameLoop.checkEmergencies();
+        expect(starts).toEqual([]);
+        state.activeDialogue = null;
+        gameLoop.checkEmergencies();
+        gameLoop.checkEmergencies();
+        expect(starts).toEqual(['resonance']);
+    });
+
+    it('la avería inicial se arma al llegar al paso 6 y al reiniciarlo, y en ningún otro turno', () => {
+        gameSequencer.finalizeStepTransition(4);
+        expect(state.openingEmergency).toBeNull();
+        gameSequencer.finalizeStepTransition(6);
+        expect(state.openingEmergency).toBe('resonance');
+        state.openingEmergency = null;
+        gameSequencer.resetLevel();
+        expect(state.openingEmergency).toBe('resonance');
+    });
 });

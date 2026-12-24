@@ -145,6 +145,7 @@ export const STEPS_CONFIG = {
                 { pos: 2, dialogues: ['DLG_P2_OVID'] },
                 { pos: 4, dialogues: ['DLG_R_TOBI_OBRA', 'DLG_R_TOBI_RAMPA'] }
             ],
+            openingEmergency: 'resonance', // el turno empieza con esta avería (GameLoop)
             timeMultiplier: 1.5, // la energía se gasta 1,5 veces más rápido (GameLoop)
             shiftHours: 14,
             coreColorOverride: 'orange'

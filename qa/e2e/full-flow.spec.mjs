@@ -163,6 +163,11 @@ test.describe('E2E · partida completa', () => {
         await page.getByRole('button', { name: 'Iniciar Juego', exact: true }).click();
         await expect.poll(() => step(page)).toBe(1);
 
+        // Averías tal como saltan jugando: la del paso 6 tiene que ser la primera de su turno
+        await page.evaluate(() => {
+            window.__qaAverias = [];
+            window.__SYSTEMS__.bus.on('EMERGENCY_START', ({ type }) => window.__qaAverias.push({ step: window.state.currentStep, type, second: window.state.turnSeconds }));
+        });
         const seen = [];
         for (let n = 1; n <= 11; n++) {
             expect(await step(page), 'los pasos van en orden, sin saltarse ninguno').toBe(n);
@@ -174,6 +179,7 @@ test.describe('E2E · partida completa', () => {
                 break;
             }
             await clearStep(page, testInfo, n);
+            if (n === 6) expect(await page.evaluate(() => window.__qaAverias.find((a) => a.step === 6)), 'La Urgencia empieza con avería').toMatchObject({ type: 'resonance' });
         }
         expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 

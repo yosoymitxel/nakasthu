@@ -242,4 +242,90 @@ test.describe('REGRESIÓN · minijuegos', () => {
     });
 });
 
+test('M13 paso 6 llegando desde el 4: empieza con la avería y se supera jugando @responsive', async ({ page }, testInfo) => {
+    test.setTimeout(240_000);
+    await play(page, 4);
+    await page.evaluate(() => { window.state.currentEntity = null; window.state.processedCount = window.state.quota; window.__NAKASTHU_SEQUENCER__.checkGameStatus(); });
+    await page.locator('.game-modal-overlay').getByRole('button', { name: 'CONTINUAR' }).click();
+    const cine = page.locator('.cinematic-screen');
+    for (let i = 0; i < 120 && await S(page, 'currentStep') !== 6; i++) { await cine.click({ position: { x: 20, y: 20 }, timeout: 1_000 }).catch(() => {}); await page.waitForTimeout(150); }
+    expect(await S(page, 'currentStep')).toBe(6);
+    const briefing = page.locator('.game-modal-overlay');
+    await expect(briefing).toBeVisible();
+    expect(await page.evaluate(() => window.state.emergencies.resonance), 'no salta detrás del briefing').toBe(false);
+    await expect(async () => {
+        await briefing.getByRole('button', { name: /RECIBIENDO TRANSMISIÓN|INICIAR OPERACIONES/ }).click({ timeout: 1_000 }).catch(() => {});
+        await expect(briefing).toBeHidden({ timeout: 700 });
+    }).toPass({ timeout: 15_000 });
+
+    const closeTalk = () => page.evaluate(() => { const d = window.__SYSTEMS__.dialogue; if (d.currentDialogue) d.closeDialogue(); });
+    await expect.poll(async () => { await closeTalk(); return page.evaluate(() => window.state.emergencies.resonance); }, { timeout: 15_000 }).toBe(true);
+    if (await isMobile(page)) await expect(page.getByRole('button', { name: /AVERÍA ACTIVA/ })).toBeVisible();
+    await systems(page);
+    await expect(page.locator('.em-cause')).toBeVisible();
+    await snap(page, testInfo, 'ops-mini-paso6');
+
+    // Turno entero con sus averías, resueltas con los mandos de la pantalla
+    const mando = async () => { if (await isMobile(page)) await page.locator('.mobile-tabs').getByRole('button', { name: /^Mando/ }).click(); };
+    let solved = 0;
+    for (let guard = 0; guard < 400 && !(await briefing.isVisible()) && await S(page, 'gameStatus') === 'PLAYING'; guard++) {
+        await closeTalk();
+        const now = await page.evaluate(() => {
+            const s = window.state, e = s.currentEntity;
+            return { bad: Object.keys(s.emergencies).find((k) => s.emergencies[k]), need: s.requiredScan, busy: !!s.activeScan,
+                e: e && !e._processed && { corrupt: e.isCorrupt, lore: !!e.isLoreCore || /kamin/i.test(e.name || e.id), done: e.scannedTypes?.includes(s.requiredScan) } };
+        });
+        if (now.bad) { await systems(page); await solve(page, now.bad); solved++; continue; }
+        if (now.e && !now.busy) {
+            await mando();
+            if (!now.e.done && !now.e.lore) await page.keyboard.press({ THERMAL: '1', NEURAL: '2', NAKARA: '3', BIOMETRIC: '4', RESONANCE: '5' }[now.need]);
+            else await page.keyboard.press(now.e.lore || !now.e.corrupt ? 'a' : 's');
+        }
+        await page.waitForTimeout(300);
+    }
+    expect(solved).toBeGreaterThan(0);
+    expect(await S(page, 'gameStatus'), 'no se pierde el turno').not.toBe('GAME_OVER');
+    await expect(briefing.getByRole('heading', { name: /Turno cerrado/ })).toBeVisible();
+    const left = await page.evaluate(() => ({ energy: Math.round(window.state.energy), stability: Math.round(window.state.stability) }));
+    console.log(`PASO6 ${testInfo.project.name} averías resueltas=${solved} energía=${left.energy} estabilidad=${left.stability}`);
+});
+
+/** Repara una avería con los controles que ve el jugador. */
+async function solve(page, type) {
+    const over = () => expect.poll(() => page.evaluate((t) => window.state.emergencies[t], type), { timeout: 8_000 }).toBe(false);
+    if (type === 'resonance') {
+        const t = await page.evaluate(() => ({ f: window.state.targetFrequency, p: window.state.targetPhase }));
+        await page.locator('.em-dial input').first().fill(Math.max(0.1, t.f).toFixed(1));
+        await page.locator('.em-dial input').last().fill(Math.min(6.2, t.p).toFixed(1));
+    } else if (type === 'oxygen') {
+        await page.locator('.em-seq').scrollIntoViewIfNeeded();
+        const order = [];
+        const restart = page.getByRole('button', { name: 'REINICIAR_FLUJO', exact: true });
+        await restart.click();
+        for (let i = 0; i < 80 && order.length < 4; i++) {
+            const n = await page.evaluate(() => document.querySelector('.em-order')?.closest('button')?.textContent.match(/V-(\d)/)?.[1]);
+            if (n && order.at(-1) !== n) order.push(n);
+            await page.waitForTimeout(50);
+        }
+        await expect(page.locator('.em-order')).toHaveCount(0);
+        for (const n of order) await page.getByRole('button', { name: `V-${n}` }).click();
+    } else {
+        await page.evaluate(async () => {
+            const cell = (i) => document.querySelector(`[data-cell="${i}"]`);
+            const start = [0, 12, 24, 36, 48, 60].find((i) => cell(i).className.includes('bg-emerald-600'));
+            const prev = new Map([[start, null]]), queue = [start];
+            let end;
+            while (queue.length) {
+                const i = queue.shift(), c = i % 12;
+                if (c === 11) { end = i; break; }
+                for (const j of [i - 12, i + 12, c ? i - 1 : -1, i + 1]) if (j >= 0 && j < 72 && !prev.has(j) && !cell(j).classList.contains('em-burned')) { prev.set(j, i); queue.push(j); }
+            }
+            const path = [];
+            for (let i = end; i !== null; i = prev.get(i)) path.unshift(i);
+            for (const i of path.slice(1)) { cell(i).click(); await new Promise((r) => setTimeout(r, 30)); }
+        });
+    }
+    await over();
+}
+
 async function isTouch(page) { return page.evaluate(() => matchMedia('(pointer: coarse)').matches); }

@@ -61,6 +61,7 @@ const initialState = {
     runStats: { processed: 0, errors: 0 },
     shiftHours: 0,       // horas de turno acumuladas (CONFIG.FATIGUE); el cambio de paso no las toca
     turnSeconds: 0,      // segundos jugados en este turno: alargan las horas que suma al cerrarse
+    openingEmergency: null, // avería con la que empieza el turno, hasta que salta (GameLoop)
     returnedProcessed: 0, // devueltos del portal pasados por la mesa en este turno
     siegeNotices: 0,     // partes del cerco dados en este turno
     cineShot: null, // plano 3D de la página de cinemática actual

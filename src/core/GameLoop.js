@@ -15,6 +15,8 @@ import { isCoachActive } from '../utils/coach.js';
 
 // Segundos de calma tras resolver una emergencia antes de que vuelva la misma
 const EMERGENCY_COOLDOWN_MS = 25000;
+// Segundos de turno antes de la avería inicial del paso, si la tiene
+const OPENING_DELAY_S = 2;
 
 class GameLoop {
     constructor() {
@@ -107,6 +109,17 @@ class GameLoop {
         const cooling = (type) => now - (this.emergencyEndedAt?.[type] || 0) < EMERGENCY_COOLDOWN_MS;
 
         const pathConfig = PATH_CONFIGS[state.storyPath || 0];
+
+        // Avería con la que empieza el turno (paso 6, «La Urgencia»): una vez, con la consola ya a la vista
+        const opening = state.openingEmergency;
+        if (opening && (state.turnSeconds || 0) >= OPENING_DELAY_S) {
+            state.openingEmergency = null;
+            if (state.emergencies[opening]) return;
+            bus.emit('EMERGENCY_START', { type: opening });
+            bus.emit('TERMINAL_PRINT', { text: pathConfig.emergencies[opening].alert, type: 'ERROR' });
+            return;
+        }
+
         const thresholds = pathConfig.thresholds;
         const CHANCE = thresholds.emergencyChance;
 
