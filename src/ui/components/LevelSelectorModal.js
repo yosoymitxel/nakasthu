@@ -88,14 +88,14 @@ export const LevelSelectorModal = ({ isOpen, onClose }) => {
 
     return html`
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4">
-            <div className="bg-zinc-950 border border-zinc-800 w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden shadow-2xl">
+            <div role="dialog" aria-modal="true" aria-label="Selector de Secuencias" className="bg-zinc-950 border border-zinc-800 w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden shadow-2xl">
                 <!-- Header -->
                 <header className="p-6 border-b border-zinc-800 flex justify-between items-center bg-zinc-900/20">
                     <div className="space-y-1">
                         <h2 className="text-zinc-100 font-bold tracking-[0.3em] uppercase text-sm">Selector de Secuencias</h2>
                         <p className="text-zinc-500 text-[10px] tracking-widest uppercase">Base de Datos de Despliegue Bastión</p>
                     </div>
-                    <button onClick=${onClose} className="text-zinc-500 hover:text-zinc-100 transition-colors">
+                    <button onClick=${onClose} aria-label="Cerrar" className="p-3 -m-3 text-zinc-500 hover:text-zinc-100 transition-colors">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M18 6L6 18M6 6l12 12" />
                         </svg>

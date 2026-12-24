@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -31,6 +32,15 @@ public class MainActivity extends BridgeActivity {
         }
         getWindow().getDecorView().setBackgroundColor(Color.parseColor("#07080c"));
         hideSystemBars();
+        // «Atrás» cierra la ventana abierta o pausa (useBackGuard.js); en el menú inicial, minimiza.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() == null) { moveTaskToBack(true); return; }
+                getBridge().getWebView().evaluateJavascript("!!(window.__nakasthuBack && window.__nakasthuBack())",
+                    handled -> { if (!"true".equals(handled)) moveTaskToBack(true); });
+            }
+        });
     }
 
     @Override

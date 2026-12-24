@@ -40,6 +40,7 @@ export const SpecialMechanic = memo(({ onComplete, syncKey = ' ' }) => {
         if (!lastTimeRef.current) lastTimeRef.current = timestamp;
         const delta = (timestamp - lastTimeRef.current) / 16.67; // Normalizar a ~60fps
         lastTimeRef.current = timestamp;
+        if (state.isPaused) { animationRef.current = requestAnimationFrame(animate); return; }
 
         setProgress(prev => {
             if (isHolding) {
@@ -87,7 +88,7 @@ export const SpecialMechanic = memo(({ onComplete, syncKey = ' ' }) => {
     // Manejadores de teclado
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (isComplete) return;
+            if (isComplete || state.isPaused) return;
             if (e.key === syncKey || e.code === 'Space') {
                 e.preventDefault();
                 setIsHolding(true);

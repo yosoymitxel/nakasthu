@@ -94,7 +94,7 @@ class DialogueEngine {
         if (state.gameStatus !== 'PLAYING' || state.isModalOpen || this.uiModal || state.isTutorialActive || state.isPaused) return false;
         if (this.currentDialogue || state.activeDialogue) return false;
         this.reserved = null;
-        this.startDialogue(reserved.dialogue);
+        this.startDialogue(reserved.dialogue, { arrival: true });
         return true;
     }
 
@@ -207,7 +207,7 @@ class DialogueEngine {
     }
 
     /** Abre un diálogo concreto (también lo usan los tests que recorren todas las ramas). */
-    startDialogue(dialogue) {
+    startDialogue(dialogue, { arrival = false } = {}) {
         this.currentDialogue = { ...dialogue, options: visibleOptions(dialogue.options) };
 
         // Registrar como usado
@@ -238,7 +238,8 @@ class DialogueEngine {
             options: this.currentDialogue.options.map(opt => ({ ...opt, used: false }))
         };
 
-        bus.emit('DIALOGUE_STARTED', { ...this.currentDialogue, speaker });
+        // `arrival`: habló el sujeto al entrar, no lo interrogó el operador
+        bus.emit('DIALOGUE_STARTED', { ...this.currentDialogue, speaker, arrival });
     }
 
     /**

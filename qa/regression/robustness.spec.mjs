@@ -137,10 +137,8 @@ test.describe('REGRESIÓN · doble ejecución de acciones', () => {
         await bootGame(page, { ...SKIP_TUTORIALS, nakasthu_max_step: '4' });
         await jumpToStep(page, 4);
         await startOperations(page);
-        for (let i = 0; i < 2; i++) {
-            await openPause(page);
-            await page.getByRole('button', { name: 'Guardar Partida', exact: true }).click();
-        }
+        await openPause(page);
+        await page.getByRole('button', { name: 'Guardar Partida', exact: true }).dblclick();
         const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('nakasthu_save')));
         expect(keys).toEqual(['nakasthu_save_v1']);
     });

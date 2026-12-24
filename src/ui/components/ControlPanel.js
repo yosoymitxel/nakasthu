@@ -10,6 +10,32 @@ import { PATH_CONFIGS } from '../../data/pathConfigs.js';
 import { useGameState } from '../hooks/useGameState.js';
 
 import { Icon } from '../shared/Icon.js';
+/** Manual de la ruta actual: lo abren el botón «M» y el menú de pausa. */
+export const openManual = () => {
+    const isSectarian = state.storyPath === 1;
+    const labels = PATH_CONFIGS[state.storyPath || 0].controlPanel;
+    bus.emit('UI_MODAL_OPEN', {
+        title: labels.manualTitle,
+        content: html`
+            <div className="space-y-4 text-zinc-400 font-mono text-[11px] max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                <p><strong className=${isSectarian ? 'text-purple-400' : 'text-cyan-500'}>${labels.manual.objective.label}</strong> ${labels.manual.objective.text}</p>
+                <p><strong className=${isSectarian ? 'text-indigo-400' : 'text-emerald-500'}>${labels.manual.authorize.label}</strong> ${labels.manual.authorize.text}</p>
+                <p><strong className="text-red-500">${labels.manual.sacrifice.label}</strong> ${labels.manual.sacrifice.text}</p>
+                <p><strong className=${isSectarian ? 'text-purple-600' : 'text-amber-500'}>${labels.manual.resonance.label}</strong> ${labels.manual.resonance.text}</p>
+                <p><strong className=${isSectarian ? 'text-indigo-500' : 'text-blue-500'}>${labels.manual.scanning.label}</strong> ${labels.manual.scanning.text}</p>
+                <p><strong className="text-zinc-500">${labels.manual.resources.label}</strong> ${labels.manual.resources.text}</p>
+                <p><strong className=${isSectarian ? 'text-purple-900' : 'text-emerald-700'}>${labels.manual.economy.label}</strong> ${labels.manual.economy.text}</p>
+    
+                <div className="mt-6 pt-4 border-t border-zinc-800/50">
+                    <p className="text-[9px] text-zinc-600 italic">
+                        ${labels.manualQuote}
+                    </p>
+                </div>
+            </div>
+        `
+    });
+};
+
 export const ControlPanel = () => {
     const isPaused = useGameState('isPaused');
     const isTutorialActive = useGameState('isTutorialActive');
@@ -30,29 +56,6 @@ export const ControlPanel = () => {
         bus.emit('TERMINAL_PRINT', {
             text: labels.skipTutorialMsg,
             type: 'SYSTEM'
-        });
-    };
-
-    const handleManual = () => {
-        bus.emit('UI_MODAL_OPEN', {
-            title: labels.manualTitle,
-            content: html`
-                <div className="space-y-4 text-zinc-400 font-mono text-[11px] max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
-                    <p><strong className=${isSectarian ? 'text-purple-400' : 'text-cyan-500'}>${labels.manual.objective.label}</strong> ${labels.manual.objective.text}</p>
-                    <p><strong className=${isSectarian ? 'text-indigo-400' : 'text-emerald-500'}>${labels.manual.authorize.label}</strong> ${labels.manual.authorize.text}</p>
-                    <p><strong className="text-red-500">${labels.manual.sacrifice.label}</strong> ${labels.manual.sacrifice.text}</p>
-                    <p><strong className=${isSectarian ? 'text-purple-600' : 'text-amber-500'}>${labels.manual.resonance.label}</strong> ${labels.manual.resonance.text}</p>
-                    <p><strong className=${isSectarian ? 'text-indigo-500' : 'text-blue-500'}>${labels.manual.scanning.label}</strong> ${labels.manual.scanning.text}</p>
-                    <p><strong className="text-zinc-500">${labels.manual.resources.label}</strong> ${labels.manual.resources.text}</p>
-                    <p><strong className=${isSectarian ? 'text-purple-900' : 'text-emerald-700'}>${labels.manual.economy.label}</strong> ${labels.manual.economy.text}</p>
-                    
-                    <div className="mt-6 pt-4 border-t border-zinc-800/50">
-                        <p className="text-[9px] text-zinc-600 italic">
-                            ${labels.manualQuote}
-                        </p>
-                    </div>
-                </div>
-            `
         });
     };
 
@@ -78,7 +81,7 @@ export const ControlPanel = () => {
             <!-- BOTONES DE CONTROL (Strict Block 7) -->
             <div className="flex gap-4 mb-2 relative z-10">
                 <button 
-                    onClick=${handleManual}
+                    onClick=${openManual}
                     className=${`w-12 h-12 border flex items-center justify-center text-[16px] font-black transition-all ${isSectarian ? 'border-purple-500/40 bg-purple-950/30 text-purple-400 hover:bg-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.2)]' : 'border-amber-900/50 bg-amber-950/20 text-amber-500 hover:bg-amber-500/20'}`}
                     title=${isSectarian ? 'DOGMA' : 'MANUAL'}
                 >

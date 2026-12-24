@@ -82,7 +82,7 @@ describe('Modular TutorialController Tests (tutorial_controller.test.js)', () =>
         expect(tutorialController.isModalOpen).toBe(false);
         expect(spy).toHaveBeenCalledWith('UI_MODAL_CLOSE');
         expect(spy).toHaveBeenCalledWith('TERMINAL_PRINT', expect.objectContaining({
-            text: expect.stringMatching(/COMPLETED/)
+            text: expect.stringMatching(/COMPLETADA/)
         }));
     });
 

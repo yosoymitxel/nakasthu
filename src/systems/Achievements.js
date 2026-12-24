@@ -89,10 +89,13 @@ class Achievements {
     init() {
         bus.on('SCAN_COMPLETED', () => this.award('primer_escaneo'));
 
-        bus.on('DIALOGUE_STARTED', () => {
+        // Que el sujeto hable al entrar no es interrogarlo: regalaba «Enlace neural» y hacía imposible «Sin preguntas»
+        const talked = () => {
             this.talkedThisLevel = true;
             this.award('primer_enlace');
-        });
+        };
+        bus.on('DIALOGUE_STARTED', ({ arrival } = {}) => { if (!arrival) talked(); });
+        bus.on('DIALOGUE_OPTION_SELECTED', talked);
 
         bus.on('DECISION_MADE', ({ subject, action }) => {
             this.award('primer_veredicto');

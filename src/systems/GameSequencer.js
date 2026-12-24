@@ -218,7 +218,9 @@ class GameSequencer {
         }
 
         // Autoguardado al entrar en cada paso: "Continuar Partida" retoma desde aquí.
-        if (this.currentStep < 12) persistenceManager.saveGame(state, { silent: true });
+        // Rejugar un paso viejo desde el selector no lo hace retroceder; una partida nueva borra el guardado (init).
+        const savedStep = persistenceManager.loadGame()?.currentStep || 0;
+        if (this.currentStep < 12 && this.currentStep >= savedStep) persistenceManager.saveGame(state, { silent: true });
 
         const stepData = this.getCurrentStepData();
 
@@ -340,6 +342,14 @@ class GameSequencer {
         };
         state.o2Stabilized = false;
         state.currentEntity = null; // Limpiar entidad actual antes de pedir nueva
+
+        // Desde el resumen («Reiniciar día») el turno ya estaba cerrado: se reabre y se deshace lo que cobró el cierre
+        if (this.pendingAdvance) {
+            state.shiftHours = this.shiftHoursBefore ?? state.shiftHours;
+            state.energy = fatigueStartEnergy(state.shiftHours);
+            this.turnCarry = null;
+            state.gameStatus = 'PLAYING';
+        }
 
         // Sincronizar QuotaTracker
         quotaTracker.setQuota(state.quota);
@@ -577,6 +587,7 @@ class GameSequencer {
     /** Suma las horas del turno que se cierra y devuelve la línea del resumen. */
     closeShift(config) {
         const before = state.shiftHours || 0;
+        this.shiftHoursBefore = before;
         const after = before + turnShiftHours(config.meta, state.turnSeconds);
         state.shiftHours = after;
         const F = CONFIG.FATIGUE;
@@ -660,7 +671,10 @@ class GameSequencer {
 export const gameSequencer = new GameSequencer();
 
 // Inicializar cuando el juego comienza
-bus.on('GAME_START', () => gameSequencer.init());
+bus.on('GAME_START', () => {
+    persistenceManager.clearSave();
+    gameSequencer.init();
+});
 
 // Comandos de desarrollo
 exposeDebug('__NAKASTHU_SEQUENCER__', gameSequencer);

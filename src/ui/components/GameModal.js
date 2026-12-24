@@ -10,6 +10,7 @@ import { bus } from '../../core/Bus.js';
 import { state } from '../../core/State.js';
 import { CONFIG } from '../../data/gameConfig.js';
 import { STEPS_CONFIG } from '../../data/stepsConfig.js';
+import { gameSequencer } from '../../systems/GameSequencer.js';
 import { getRandomFragment, calculateRank } from '../../utils/systemUtils.js';
 import { getStepObjective } from '../../utils/objectiveUtils.js';
 
@@ -28,7 +29,6 @@ export const GameModal = memo(({
     content = '',
     stats = null,
     onContinue = null,
-    onRestart = null,
     visible = false,
     isTutorial = false,
     clock = null,
@@ -308,7 +308,6 @@ export const GameModal = memo(({
                             <button 
                                 key="btn-restart"
                                 onClick=${() => {
-                if (onRestart) onRestart();
                 gameSequencer.resetLevel();
                 bus.emit('STORY_MODAL_CLOSE', {});
             }}

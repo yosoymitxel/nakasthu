@@ -169,7 +169,7 @@ const TUTORIAL_CONTENT_SECTARIAN = {
     }
 };
 
-import { storageGet, storageSet } from '../utils/storage.js';
+import { storageGet, storageSet, storageRemove } from '../utils/storage.js';
 
 // Guía en vivo del primer turno jugable: vive en utils/coach.js para que el motor la use sin ciclos
 export { COACH_STEP, COACH_KEY, isCoachActive } from '../utils/coach.js';
@@ -365,7 +365,7 @@ class TutorialController {
             },
             onSkip: () => {
                 bus.emit('UI_MODAL_CLOSE');
-                bus.emit('TERMINAL_PRINT', { text: `> Tutorial skipped for ${moduleName}. Use /help to review.`, type: 'INFO' });
+                bus.emit('TERMINAL_PRINT', { text: `> Instrucción omitida: ${moduleName}. El manual está en la pausa.`, type: 'INFO' });
             },
             onSkipAll: () => {
                 bus.emit('TUTORIAL_SKIP_ALL', {});
@@ -406,7 +406,7 @@ class TutorialController {
 
         // Feedback visual de completado
         bus.emit('TERMINAL_PRINT', {
-            text: '>>> TUTORIAL MODULE COMPLETED. SYSTEM OPTIMIZED.',
+            text: '>>> INSTRUCCIÓN COMPLETADA.',
             type: 'SUCCESS'
         });
     }
@@ -469,7 +469,14 @@ class TutorialController {
         bus.emit('UI_MODAL_CLOSE');
     }
 
-    // Método para reiniciar tutoriales desde settings (Futuro)
+    /** Configuración: vuelve a ofrecer las instrucciones y la guía del primer turno. */
+    reactivate() {
+        ['nakasthu_skip_tutorials', 'nakasthu_tutorial_seen', COACH_KEY].forEach(storageRemove);
+        this.coachDecisions = 0;
+        state.hasSeenTutorial = false;
+    }
+
+    // Reabre la instrucción de un módulo concreto
     replayTutorial(moduleId) {
         const module = Object.values(MODULES).find(m => m.id === moduleId);
         if (module && module.tutorial) {

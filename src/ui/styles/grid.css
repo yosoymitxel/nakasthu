@@ -899,3 +899,18 @@ button:not(:disabled):active { scale: 0.97; }
     .start-menu.active .menu-buttons > *, .start-menu.active .title-boot li { animation: none !important; opacity: 1; transform: none; }
 }
 .em-seq-error { color: #f87171; }
+
+/* PAUSA fuera del turno: cinemáticas y mecánicas no tienen barra de pestañas ni panel de control */
+.story-pause {
+    position: fixed; z-index: 600; left: 50%; translate: -50% 0;
+    top: max(calc(5.5vh - 22px), 2px, env(safe-area-inset-top));
+    width: 44px; height: 44px; display: grid; place-items: center;
+    color: #a1a1aa; border: 1px solid #27272a; background: rgba(9, 9, 11, 0.8);
+}
+.story-pause:hover, .story-pause:focus-visible { color: #f4f4f5; border-color: #52525b; }
+
+/* Con el dedo, 44 px de alto como mínimo en menú, pausa y ventanas */
+@media (pointer: coarse) {
+    .menu-buttons > button, .pause-menu button, .modal-overlay button { min-height: 44px; }
+    .modal-overlay button[aria-label="Cerrar"] { min-width: 44px; }
+}

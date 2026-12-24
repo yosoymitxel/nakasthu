@@ -48,6 +48,12 @@ export const MainLayout = memo(({ children }) => {
     // Pestañas (solo visibles en pantalla estrecha, ver grid.css)
     const [tab, setTab] = useState('mando');
     const [dock, setDock] = useState('R_MIDDLE');
+    // Si tras decidir el jugador ya eligió pestaña, el siguiente sujeto no se la cambia: marca Mando con un punto
+    const [mandoUnread, setMandoUnread] = useState(false);
+    const lastPick = React.useRef(0);
+    const lastDecision = React.useRef(0);
+    const pickTab = (id) => { lastPick.current = Date.now(); setTab(id); };
+    useEffect(() => { if (tab === 'mando') setMandoUnread(false); }, [tab]);
     const requiredScan = useGameState('requiredScan');
     const currentEntity = useGameState('currentEntity');
     const scanPending = !!(currentEntity && requiredScan && !currentEntity.scannedTypes?.includes(requiredScan));
@@ -71,11 +77,17 @@ export const MainLayout = memo(({ children }) => {
         const onHighlight = ({ areas } = {}) => { const a = areas?.find(x => DOCK_AREAS.has(x)); if (a) setDock(a); };
         // La primera línea de un personaje llega sola: en móvil, si el jugador estaba en otra pestaña (tutorial del escáner), no la veía
         // …salvo con una avería en marcha: la inducción lleva al jugador a Sistemas y el siguiente sujeto lo sacaba de allí
-        const onDialogue = () => { if (!Object.values(state.emergencies || {}).some(Boolean)) setTab('mando'); };
+        const onDialogue = ({ arrival } = {}) => {
+            if (Object.values(state.emergencies || {}).some(Boolean)) return;
+            if (arrival && lastPick.current > lastDecision.current) setMandoUnread(true);
+            else setTab('mando');
+        };
+        const onDecision = () => { lastDecision.current = Date.now(); };
+        bus.on('DECISION_MADE', onDecision);
         bus.on('UI_FOCUS_AREA', onFocus);
         bus.on('HIGHLIGHT_MODULE', onHighlight);
         bus.on('DIALOGUE_STARTED', onDialogue);
-        return () => { bus.off('UI_FOCUS_AREA', onFocus); bus.off('HIGHLIGHT_MODULE', onHighlight); bus.off('DIALOGUE_STARTED', onDialogue); };
+        return () => { bus.off('UI_FOCUS_AREA', onFocus); bus.off('HIGHLIGHT_MODULE', onHighlight); bus.off('DIALOGUE_STARTED', onDialogue); bus.off('DECISION_MADE', onDecision); };
     }, []);
 
     const sect = storyPath === 1;
@@ -109,14 +121,15 @@ export const MainLayout = memo(({ children }) => {
             </nav>
             <nav className="mobile-tabs" style=${{ '--tab-color': sect ? '#a855f7' : '#22d3ee' }}>
                 ${tabs.map(([id, label]) => html`
-                    <button key=${id} className=${tab === id ? 'on' : ''} onClick=${() => setTab(id)}>
+                    <button key=${id} className=${tab === id ? 'on' : ''} onClick=${() => pickTab(id)}>
                         ${label}
+                        ${id === 'mando' && mandoUnread && tab !== id && html`<span className="tab-dot"></span>`}
                         ${id === 'escaner' && scanPending && tab !== id && html`<span className="tab-dot"></span>`}
                         ${id === 'sistemas' && emergencyActive && tab !== id && html`<span className="tab-dot alert"></span>`}
                     </button>
                 `)}
                 ${emergencyActive && tab !== 'sistemas' && html`
-                    <button className="em-banner" onClick=${() => setTab('sistemas')}>
+                    <button className="em-banner" onClick=${() => pickTab('sistemas')}>
                         <${Icon} name="alert" /> ${sect ? 'RITO ROTO · TOQUE PARA IR A RITOS' : 'AVERÍA ACTIVA · TOQUE PARA IR A SISTEMAS'}
                     </button>
                 `}
@@ -136,7 +149,9 @@ MainLayout.displayName = 'MainLayout';
  * El "Embudo" Nivel 2: El Bloque Modular
  * Maneja bordes, sombras y estados visuales (Highlight/Lock)
  */
-const SHIELDED_IN_FOCUS = new Set(['L_UPPER', 'R_TOP', 'C_FOOTER']);
+// El escáner no se apaga: la consola pide el escaneo durante la charla y con teclado ya se podía hacer.
+// El panel de control tampoco: ahí están el manual y la pausa.
+const SHIELDED_IN_FOCUS = new Set(['C_FOOTER']);
 
 export const ModuleWrapper = memo(({ area, children, className = "", locked = false, highlighted = false }) => {
     const storyPath = useGameState('storyPath');

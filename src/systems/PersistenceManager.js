@@ -36,6 +36,11 @@ class PersistenceManager {
         return storageGetJSON(this.SAVE_KEY, null, isValidSave);
     }
 
+    /** Partida nueva: se olvida el paso guardado; lore, logros y pasos abiertos quedan. */
+    clearSave() {
+        storageRemove(this.SAVE_KEY);
+    }
+
     /**
      * Guarda un fragmento de lore desbloqueado.
      */

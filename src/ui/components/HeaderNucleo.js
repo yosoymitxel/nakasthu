@@ -100,7 +100,7 @@ export const HeaderNucleo = () => {
             >
                 <div className="flex items-baseline justify-between gap-2 w-[164px] shrink-0">
                     <span className=${`text-[9px] font-black uppercase tracking-[0.1em] whitespace-nowrap transition-colors ${activeHighlights.energy ? (isSectarian ? 'text-purple-400' : 'text-amber-400') : (isSectarian ? 'text-purple-700' : 'text-amber-700')}`}>
-                        ${isSectarian ? 'Esencia_Vital' : 'System_Power'}
+                        ${isSectarian ? 'Esencia_Vital' : 'Energía'}
                     </span>
                     <span data-stat="energy" className=${`text-[12px] font-mono font-bold leading-none whitespace-nowrap ${SEV_TEXT[sev(energy)] || ''} ${activeHighlights.energy ? (isSectarian ? 'text-purple-300' : 'text-amber-300') : (isSectarian ? 'text-purple-600' : 'text-amber-600')}`}>
                         <${Icon} name=${isSectarian ? 'moon-stars' : 'zap'} tone=${isSectarian ? 'sect' : 'energy'} /> ${Math.floor(energy)}%
@@ -128,7 +128,7 @@ export const HeaderNucleo = () => {
             >
                 <div className="flex items-baseline justify-between gap-2 w-[164px] shrink-0">
                     <span className=${`text-[9px] font-black uppercase tracking-[0.1em] whitespace-nowrap transition-colors ${activeHighlights.stability ? (isSectarian ? 'text-purple-400' : 'text-red-500') : (isSectarian ? 'text-purple-800' : 'text-red-900')}`}>
-                        ${isSectarian ? 'Paz_Espiritual' : 'Neural_Integrity'}
+                        ${isSectarian ? 'Paz_Espiritual' : 'Estabilidad'}
                     </span>
                     <span data-stat="stability" className=${`text-[12px] font-mono font-bold leading-none whitespace-nowrap ${SEV_TEXT[sev(stability)] || ''} ${activeHighlights.stability ? (isSectarian ? 'text-purple-300' : 'text-red-400') : (isSectarian ? 'text-purple-600' : 'text-red-600')}`}>
                         <${Icon} name=${isSectarian ? 'shield' : 'anchor'} tone=${isSectarian ? 'sect' : 'stability'} /> ${Math.floor(stability)}%

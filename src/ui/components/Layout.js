@@ -34,12 +34,21 @@ import { soundOn, setSoundOn } from '../juice.js';
 import { AchievementToast, AchievementsPanel } from './AchievementsUI.js';
 import { persistenceManager } from '../../systems/PersistenceManager.js';
 import { tutorialProposalContent, tutorialProposalFooter } from './TutorialProposal.js';
+import { tutorialController } from '../../systems/TutorialController.js';
+import { PauseMenu, openSettings } from './PauseMenu.js';
+import { useBackGuard } from '../hooks/useBackGuard.js';
+import { storageGet } from '../../utils/storage.js';
 
 import { Icon } from '../shared/Icon.js';
 const { useState, useEffect, useMemo } = React;
 
 // Mapeo de Áreas de Grid a IDs de Módulo para el sistema de bloqueo
 const AREA_TO_MODULE = CONFIG.UI.AREA_TO_MODULE;
+
+// Cerrar por el Bus y no con setModal(null): el motor (diálogos, cola de tutoriales) espera el aviso
+// y se quedaba creyendo que la ventana seguía abierta.
+const closeModal = () => bus.emit('UI_MODAL_CLOSE');
+const tutorialsSkipped = () => storageGet('nakasthu_skip_tutorials') === 'true';
 
 export const Layout = () => {
     // Suscribirse a valores globales para efectos de Layout
@@ -291,7 +300,10 @@ export const Layout = () => {
     const savedGame = useMemo(() => (isStartMenu ? persistenceManager.loadGame() : null), [isStartMenu]);
 
     const isLoreArchive = gameStatus === 'LORE_ARCHIVE';
-    const isPaused = state.isPaused;
+    const isPaused = useGameState('isPaused');
+    const stepIntro = useGameState('stepIntro');
+    // Fuera del turno no hay barra ni panel de control: la pausa va en la propia pantalla
+    const isStory = gameStatus === 'CINEMATIC' || gameStatus === 'MECHANIC' || (gameStatus === 'PLAYING' && !!stepIntro);
     // Cinemáticas y mecánicas piden su plano de cámara a la escena 3D
     const cineShot = useGameState('cineShot');
     const sceneShot = (!isStartMenu && !isGameOver && !isLoreArchive && stepConfig?.type !== 'gameplay') ? (cineShot || stepConfig?.shot) : null;
@@ -336,28 +348,30 @@ export const Layout = () => {
         }
     }, [isGameOver, deathStats, deathReason]);
 
-    // Listener para pausa y Lore (Escape key)
+    // Escape y «atrás»: cierra lo que esté encima y, sin nada encima, pausa o reanuda
+    const goBack = () => {
+        // La ventana de sistema (Configuración, Manual) tiene prioridad: cerrarla no debe pausar.
+        if (modal) return closeModal();
+        if (isLevelSelectorOpen) return setIsLevelSelectorOpen(false);
+        // Briefing y resumen tapan la pausa: se sale con sus botones
+        if (gameModalState.visible && !gameModalState.isTutorial) return;
+        // Volver a donde se abrió el archivo: desde el menú, forzar PLAYING montaba un nivel sin partida.
+        if (gameStatus === 'LORE_ARCHIVE') {
+            const back = state.previousGameStatus;
+            state.gameStatus = back && back !== 'LORE_ARCHIVE' ? back : 'START_MENU';
+            return;
+        }
+        if (gameStatus === 'PLAYING' || gameStatus === 'CINEMATIC' || gameStatus === 'MECHANIC') {
+            const newPauseState = !state.isPaused;
+            state.isPaused = newPauseState;
+            bus.emit('GAME_PAUSE', { paused: newPauseState });
+        }
+    };
+    useBackGuard(gameStatus !== 'START_MENU' || !!modal || isAchievementsOpen || isLevelSelectorOpen);
+
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (e.key === 'Escape') {
-                // El modal de sistema (Configuración) tiene prioridad: cerrarlo no debe pausar.
-                if (modal) {
-                    setModal(null);
-                    return;
-                }
-                // Volver a donde se abrió el archivo: desde el menú, forzar PLAYING montaba un nivel sin partida.
-                if (gameStatus === 'LORE_ARCHIVE') {
-                    const back = state.previousGameStatus;
-                    state.gameStatus = back && back !== 'LORE_ARCHIVE' ? back : 'START_MENU';
-                    return;
-                }
-
-                if (gameStatus === 'PLAYING') {
-                    const newPauseState = !state.isPaused;
-                    state.isPaused = newPauseState;
-                    bus.emit('GAME_PAUSE', { paused: newPauseState });
-                }
-            }
+            if (e.key === 'Escape') goBack();
 
             if (e.key.toLowerCase() === 'l' && gameStatus === 'PLAYING' && !state.isPaused && !state.focusMode) {
                 state.gameStatus = 'LORE_ARCHIVE';
@@ -365,7 +379,7 @@ export const Layout = () => {
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [gameStatus, modal]);
+    }, [gameStatus, modal, isLevelSelectorOpen, gameModalState]);
 
 
     const rank = calculateRank(rankInput);
@@ -437,6 +451,7 @@ export const Layout = () => {
                         `}
                         <button 
                             onClick=${() => {
+            if (savedGame) return bus.emit('UI_MODAL_OPEN', { title: 'PARTIDA NUEVA', kind: 'NEW_GAME' });
             enterFullScreenOnTouch();
             bus.emit('GAME_START');
         }}
@@ -468,7 +483,7 @@ export const Layout = () => {
                         </button>
 
                         <button 
-                            onClick=${() => bus.emit('UI_MODAL_OPEN', { title: 'CONFIGURACIÓN', content: 'AJUSTES TÉCNICOS DEL NÚCLEO BASTIÓN.' })}
+                            onClick=${openSettings}
                             className="border border-zinc-800 bg-zinc-900/60 px-8 py-2 text-zinc-400 font-mono text-xs hover:text-zinc-200 transition-all uppercase tracking-widest"
                         >
                             Configuración
@@ -570,77 +585,10 @@ export const Layout = () => {
                 `}
             </div>
 
-            <!-- Modal de Pausa -->
-            ${isPaused && html`
-                <div className="modal-overlay z-[700]">
-                    <div className="bg-zinc-950 border border-cyan-900/50 p-6 sm:p-12 max-w-[94vw] text-center space-y-6">
-                        <h2 className="text-cyan-500 font-mono text-2xl tracking-[0.5em] animate-pulse">SISTEMA EN ESPERA</h2>
-                        <p className="text-zinc-500 text-[10px] tracking-widest uppercase">INTERRUPCIÓN DE FLUJO NEURAL DETECTADA</p>
-                        <button 
-                            onClick=${() => state.isPaused = false}
-                            className="px-8 py-3 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 transition-all uppercase tracking-[0.3em] text-xs"
-                        >
-                            Reanudar Conexión
-                        </button>
-
-                        <div className="grid grid-cols-2 gap-3 pt-6 border-t border-cyan-900/30">
-                            <button 
-                                onClick=${() => {
-                gameSequencer.resetLevel();
-                state.isPaused = false;
-            }}
-                                className="px-4 py-2 border border-amber-900/30 text-amber-600 hover:bg-amber-900/10 transition-all uppercase tracking-widest text-[10px]"
-                            >
-                                Reiniciar Nivel
-                            </button>
-                            <button 
-                                onClick=${() => {
-                persistenceManager.saveGame(state);
-                state.isPaused = false;
-            }}
-                                className="px-4 py-2 border border-emerald-900/30 text-emerald-600 hover:bg-emerald-900/10 transition-all uppercase tracking-widest text-[10px]"
-                            >
-                                Guardar Partida
-                            </button>
-                            <button 
-                                onClick=${() => {
-                bus.emit('SYSTEM_FORCE_RESET');
-                state.resetState();
-                state.isPaused = false;
-            }}
-                                className="px-4 py-2 border border-zinc-800 text-zinc-500 hover:bg-zinc-900/40 transition-all uppercase tracking-widest text-[10px]"
-                            >
-                                Reiniciar Juego
-                            </button>
-                            <button 
-                                onClick=${() => {
-                bus.emit('SYSTEM_FORCE_RESET');
-                state.resetState();
-                state.gameStatus = 'START_MENU';
-                state.isPaused = false;
-            }}
-                                className="px-4 py-2 border border-red-900/30 text-red-700 hover:bg-red-900/10 transition-all uppercase tracking-widest text-[10px]"
-                            >
-                                Salir al Menú
-                            </button>
-                        </div>
-
-                        <button 
-                            onClick=${() => setIsAchievementsOpen(true)}
-                            className="w-full mt-4 px-6 py-2 border border-zinc-800 text-zinc-500 hover:text-amber-500 hover:border-amber-500/30 transition-all uppercase tracking-widest text-[10px]"
-                        >
-                            Expediente (logros)
-                        </button>
-
-                        <button 
-                            onClick=${toggleFullScreen}
-                            className="w-full mt-2 px-6 py-2 border border-zinc-800 text-zinc-500 hover:text-cyan-500 hover:border-cyan-500/30 transition-all uppercase tracking-widest text-[10px]"
-                        >
-                            ${isFS ? 'Desactivar Fullscreen' : 'Activar Fullscreen'}
-                        </button>
-                    </div>
-                </div>
+            ${isStory && !isPaused && html`
+                <button className="story-pause" aria-label="Pausa" title="Pausa (Esc)" onClick=${goBack}><${Icon} name="pause" /></button>
             `}
+            ${isPaused && !isLoreArchive && html`<${PauseMenu} onAchievements=${() => setIsAchievementsOpen(true)} />`}
 
             <${LevelSelectorModal} 
                 isOpen=${isLevelSelectorOpen} 
@@ -664,14 +612,16 @@ export const Layout = () => {
 
             <!-- Sistema de Modales Antiguo (Compatibilidad UI) -->
             ${modal && !gameModalState.visible && html`
-                <div className="modal-overlay" onClick=${() => setModal(null)}>
+                <div className="modal-overlay" onClick=${closeModal}>
                     <div className="bg-[#1a1a1c] border border-zinc-800 p-6 w-[500px] max-w-[94vw] max-h-[90dvh] overflow-y-auto shadow-2xl relative" onClick=${e => e.stopPropagation()}>
                         <div className="flex justify-between items-center border-b border-zinc-800 pb-4">
                             <h2 className="text-zinc-300 font-bold tracking-widest uppercase text-sm">${modal.title}</h2>
-                            <button onClick=${() => setModal(null)} aria-label="Cerrar" className="text-zinc-500 hover:text-zinc-300"><${Icon} name="close" /></button>
+                            <button onClick=${closeModal} aria-label="Cerrar" className="text-zinc-500 hover:text-zinc-300"><${Icon} name="close" /></button>
                         </div>
                         <div className="text-zinc-400 font-mono text-[12px] leading-relaxed my-4">
-                            ${modal.kind === 'TUTORIAL_PROPOSAL' ? tutorialProposalContent(modal) : modal.content}
+                            ${modal.kind === 'TUTORIAL_PROPOSAL' ? tutorialProposalContent(modal)
+                                : modal.kind === 'NEW_GAME' ? html`<p>Tienes una partida en el paso ${String(savedGame?.currentStep).padStart(2, '0')}. Empezar de cero borra ese guardado y La lista. Se conservan los pasos abiertos, el archivo de lore y los logros.</p>`
+                                : modal.content}
                             ${modal.title === 'CONFIGURACIÓN' && html`
                                 <!-- Un único nodo raíz: htm devuelve un array sin keys si hay hermanos en la raíz -->
                                 <div>
@@ -703,6 +653,15 @@ export const Layout = () => {
                                             ${soundOn() ? 'Activado' : 'Silencio'}
                                         </button>
                                     </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-zinc-500 uppercase tracking-widest text-[10px]">Tutoriales</span>
+                                        <button
+                                            onClick=${() => { if (tutorialsSkipped()) tutorialController.reactivate(); else bus.emit('TUTORIAL_SKIP_ALL'); setModal({ ...modal }); }}
+                                            className="px-4 py-1 border border-cyan-900/50 text-cyan-500 text-[10px] hover:bg-cyan-500/10 transition-all uppercase tracking-widest"
+                                        >
+                                            ${tutorialsSkipped() ? 'Omitidos' : 'Activos'}
+                                        </button>
+                                    </div>
                                     <div className="flex justify-between items-center opacity-50">
                                         <span className="text-zinc-600 uppercase tracking-widest text-[10px]">Calidad_Neural</span>
                                         <span className="text-zinc-700 text-[10px]">MÁXIMA</span>
@@ -717,7 +676,7 @@ export const Layout = () => {
                                                 key=${`dev-step-${id}`}
                                                 onClick=${() => {
                 gameSequencer.jumpToStep(parseInt(id));
-                setModal(null);
+                closeModal();
             }}
                                                 className="px-2 py-2 border border-zinc-800 text-zinc-500 hover:text-cyan-400 hover:border-cyan-900/50 transition-all uppercase tracking-widest text-[9px] text-left truncate"
                                             >
@@ -729,9 +688,20 @@ export const Layout = () => {
                                 </div>
                             `}
                         </div>
-                        ${modal.kind === 'TUTORIAL_PROPOSAL' ? tutorialProposalFooter(modal) : modal.footer ? modal.footer : html`
+                        ${modal.kind === 'TUTORIAL_PROPOSAL' ? tutorialProposalFooter(modal) : modal.kind === 'NEW_GAME' ? html`
+                            <div className="flex flex-col gap-2">
+                                <button onClick=${() => { closeModal(); enterFullScreenOnTouch(); gameSequencer.jumpToStep(savedGame.currentStep); }}
+                                    className="w-full py-3 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 transition-all uppercase text-[11px] tracking-widest">
+                                    ${`Seguir en el paso ${String(savedGame?.currentStep).padStart(2, '0')}`}
+                                </button>
+                                <button onClick=${() => { closeModal(); enterFullScreenOnTouch(); bus.emit('GAME_START'); }}
+                                    className="w-full py-3 border border-red-900/50 text-red-400 hover:bg-red-900/10 transition-all uppercase text-[11px] tracking-widest">
+                                    Empezar de cero
+                                </button>
+                            </div>
+                        ` : modal.footer ? modal.footer : html`
                             <button 
-                                onClick=${() => setModal(null)}
+                                onClick=${closeModal}
                                 className="w-full py-2 bg-zinc-900 border border-zinc-800 text-zinc-400 hover:bg-zinc-800 transition-all uppercase text-[12px] tracking-widest"
                             >
                                 Cerrar Registro

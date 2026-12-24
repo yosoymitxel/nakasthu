@@ -62,6 +62,19 @@ describe('Achievements Tests (achievements.test.js)', () => {
         expect(achievements.has('sin_preguntas')).toBe(true);
     });
 
+    it('que el sujeto hable al entrar no cuenta como interrogarlo; contestarle sí', () => {
+        bus.emit('DIALOGUE_STARTED', { arrival: true });
+        expect(achievements.has('primer_enlace')).toBe(false);
+        bus.emit('QUOTA_MET', {});
+        expect(achievements.has('sin_preguntas')).toBe(true);
+
+        achievements.reset();
+        bus.emit('DIALOGUE_OPTION_SELECTED', {});
+        expect(achievements.has('primer_enlace')).toBe(true);
+        bus.emit('QUOTA_MET', {});
+        expect(achievements.has('sin_preguntas')).toBe(false);
+    });
+
     it('el secreto de Kamin solo sale al autorizarlo', () => {
         decide('sacrifice', { id: 'KAMIN' });
         expect(achievements.has('mensajero')).toBe(false);

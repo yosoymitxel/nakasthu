@@ -49,6 +49,7 @@ const LEAVE_MS = 450;
 export const CinematicScreen = memo(({ config, pages: introPages = null, onDone = null }) => {
     const currentStep = useGameState('currentStep');
     const endingFaction = useGameState('endingFaction');
+    const paused = useGameState('isPaused');
     // Página y caracteres visibles cambian juntos: nunca se pinta la página nueva con el texto de la anterior
     const [cursor, setCursor] = useState({ page: 0, shown: 0 });
     const [leaving, setLeaving] = useState(false);
@@ -87,6 +88,7 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
         let n = 0;
         const step = () => {
             if (n >= raw.length) return;
+            if (state.isPaused) { typing.current = setTimeout(step, 200); return; }
             const ch = raw[n++];
             if (ch === PAUSE) { typing.current = setTimeout(step, 1000); return; }
             setCursor(c => (c.page === page ? { page, shown: Math.min(content.length, c.shown + 1) } : c));
@@ -97,6 +99,9 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
     }, [page, raw, !!Play]);
 
     const completedAt = useRef(0);
+    // Salir al menú durante el fundido no debe arrancar el paso siguiente
+    const leaveTimer = useRef(null);
+    useEffect(() => () => clearTimeout(leaveTimer.current), []);
     const finish = () => {
         // Tras el FIN del epílogo se vuelve al inicio, sin pantalla de balance
         if (current.black && !current.clock && last && config.meta?.endings) { bus.emit('SYSTEM_FORCE_RESET'); return state.resetState(); }
@@ -113,7 +118,7 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
         if (!last) return setCursor({ page: page + 1, shown: 0 });
         setLeaving(true);
         state.cineShot = null;
-        setTimeout(finish, LEAVE_MS);
+        leaveTimer.current = setTimeout(finish, LEAVE_MS);
     };
 
     // «Saltar todo»: fuera la secuencia entera, con el mismo fundido que al terminar
@@ -123,19 +128,19 @@ export const CinematicScreen = memo(({ config, pages: introPages = null, onDone 
         clearTimeout(typing.current);
         setLeaving(true);
         state.cineShot = null;
-        setTimeout(finish, LEAVE_MS);
+        leaveTimer.current = setTimeout(finish, LEAVE_MS);
     };
 
     // Páginas sin botón: pasan solas
     useEffect(() => {
-        if (!done || !current.auto) return;
+        if (!done || !current.auto || paused) return;
         const t = setTimeout(advance, current.auto);
         return () => clearTimeout(t);
-    }, [done, page]);
+    }, [done, page, paused]);
 
     useEffect(() => {
         // Con una escena jugable delante, las teclas son suyas (Intro envía, el espacio escribe)
-        const onKey = (e) => { if (Play) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advance(); } };
+        const onKey = (e) => { if (Play || state.isPaused) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advance(); } };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [done, content, last, page, leaving, !!Play]);
