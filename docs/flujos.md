@@ -39,5 +39,49 @@ Recorrido en la web publicada (773c0a8) a 500×900 y 1440×900. «Código» = vi
 ## Fases
 
 - **A (publicada el 24/12/2026):** todo lo de la tabla.
-- **B (propuesta):** quitar de Configuración el «Selector de Nivel [DEV]», que abre los 13 pasos a cualquiera; confirmar «Reiniciar Nivel»; pasar al español los rótulos que quedan (BRIEFING_INIT, POWER GRID, LOCKED_ACCESS); que el protocolo O2 no diga «CRÍTICO» sin avería.
+- **B (propuesta):** confirmar «Reiniciar Nivel»; pasar al español los rótulos que quedan (BRIEFING_INIT, POWER GRID, LOCKED_ACCESS).
 - **C (propuesta):** guardar a mitad de turno; volumen gradual en lugar de sí/no; sincronizar la partida entre dispositivos.
+
+# Flujos de los minijuegos
+
+Cada fila M1–M10 tiene su prueba en `qa/regression/minigames.spec.mjs`, en PC y en móvil.
+
+## Recorrido
+
+| Minijuego | Dónde | Qué ve | Qué toca | Resultado | Error posible |
+|---|---|---|---|---|---|
+| Monolito | Paso 2 | La piedra y una barra | Mantiene el dedo o Espacio unos 2,5 s | 100 % y paso 3 | Soltar: la barra baja |
+| Resonancia | Avería, desde el paso 4 | Dos ondas y dos mandos con muesca | Lleva cada mando a su muesca | Se cierra sola, +10 estabilidad | Desviada, baja la estabilidad |
+| Válvulas O2 | Avería | Cuatro válvulas; el orden se enciende una vez | Repite el orden | O2 estable 10 s | Orden incorrecto: se vuelve a mostrar |
+| Circuito | Avería | Tablero 12×6 con celdas quemadas | Arrastra o toca de IN a OUT | +15 energía | Celda quemada: se detiene ahí |
+| Pozo | Desde el paso 6, Sistemas o Monitor | Residuo y extractores | Bombea, compra, inyecta | Energía a cambio de estabilidad | Sin residuo: botones apagados |
+| Informes | Paso 7 | Doce informes y un reloj de 18 s | Lee o sella | Frase según lo que leyó | Se acaba el tiempo: los sella el supervisor |
+| Buscador de Eidolon | Paso 10 | Campo y nombres sugeridos | Escribe o toca un nombre | Ficha | Sin coincidencias: lo dice |
+| Consola de Leina | Paso 11 | Cuatro comandos y la chuleta | 1 2 3 4 o 4 3 2 1 | Uno de los dos finales | Fuera de orden: la secuencia se anula |
+
+## Auditoría del 24/12/2026
+
+Sobre la versión publicada (c08d929): M1 a M5, M7 y M8 con las pruebas en PC y Pixel 7; M6 con las pruebas y a mano; M10 a mano en 500×900 (el clic automático, visto en el código). Fallaban nueve de diez.
+
+| # | Flujo | Esperado | Real | Severidad |
+|---|---|---|---|---|
+| M1 | Monolito: perder el dedo o la ventana | Deja de sincronizar | Se completaba solo | Media |
+| M2 | Resonancia: mover el mando | Solo cobra el reloj | Cada movimiento cobraba estabilidad: arreglarla la bajaba | Alta |
+| M3 | Válvulas: ver el orden | Se muestra al mirarlas | En móvil pasaba con el jugador en Mando, y en PC detrás de la pausa: primer intento a ciegas | Alta |
+| M4 | Circuito: arrastre rápido | Sigue al dedo | Se cortaba en la primera celda saltada | Alta |
+| M5 | Circuito: premio | +15 una vez | Otra celda de salida en el mismo segundo pagaba de nuevo | Media |
+| M6 | Paso 6: módulos siempre abiertos | Responden | Muertos mientras alguien hablaba | Alta |
+| M7 | Informes: pausa | Botón a la vista y reloj quieto | Botón y menú tapados, el mensajero seguía corriendo | Alta |
+| M8 | Buscador: escribir «Elara» | Busca a Elara | La «l» abría el Archivo de Lore y sacaba de la escena | Crítica |
+| M9 | Consola de Leina | Comandos y pausa a la vista | Bien | — |
+| M10 | Pozo | Quieto en pausa | Intro seguía bombeando en pausa, y mantenerlo era un clic automático | Media |
+| — | Mandos y botones con el dedo | 32 a 40 px | 8 px los mandos de resonancia, unos 20 los botones del Pozo | Media |
+| — | Rótulos | Dicen el estado | «STATUS: CRÍTICO» sin avería y «LINK_ESTABLISHED» con la red cortada | Baja |
+
+M11: el selector de nivel de desarrollo queda en Configuración, apagado por defecto y activable.
+
+## Fases
+
+- **A (rama `flujos-minijuegos`):** todo lo de la tabla.
+- **B (propuesta, cambia la dificultad):** el paso 6 debía empezar con una avería de resonancia y nunca salta al llegar jugando; en ese mismo paso el circuito da +15 de energía sin avería, las veces que se quiera.
+- **C (propuesta):** jugar el circuito con las flechas del teclado.

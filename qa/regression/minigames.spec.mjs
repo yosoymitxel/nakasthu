@@ -2,7 +2,7 @@
  * REGRESIÓN · Minijuegos (docs/flujos.md, tabla M): monolito, resonancia, válvulas, circuito, pozo,
  * informes, buscador de Eidolon y consola de Leina. En PC y en móvil.
  */
-import { test, expect, bootGame, SKIP_TUTORIALS, jumpToStep, startOperations, snap } from '../support/fixtures.mjs';
+import { test, expect, bootGame, SKIP_TUTORIALS, jumpToStep, startOperations, openDock, snap } from '../support/fixtures.mjs';
 
 const S = (page, key) => page.evaluate((k) => window.state[k], key);
 const emit = (page, ev, data) => page.evaluate(([e, d]) => window.__SYSTEMS__.bus.emit(e, d), [ev, data]);
@@ -193,6 +193,7 @@ test.describe('REGRESIÓN · minijuegos', () => {
 
     test('M10 pozo: en pausa no se bombea y mantener Intro no es un clic automático', async ({ page }, testInfo) => {
         await play(page, 6);
+        await openDock(page, 'Monitor');
         await page.getByRole('tab', { name: 'Pozo' }).click();
         const pump = page.getByRole('button', { name: 'Bombear el pozo' });
         await pump.click();
