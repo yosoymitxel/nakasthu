@@ -24,7 +24,7 @@ import { findLoreCharacter } from '../../data/loreCharactersConfig.js';
 import { fatigueTier, fatigueFactor } from '../../utils/pressureUtils.js';
 
 import { Icon } from '../shared/Icon.js';
-import { isTyping } from '../../utils/inputUtils.js';
+import { isTextField } from '../../utils/inputUtils.js';
 import { optionEnergyCost } from '../../utils/gameplayUtils.js';
 const { useState, useEffect, useRef } = React;
 
@@ -70,7 +70,7 @@ export const Operations = () => {
     keyActions.current = { a: () => handleAction('AUTHORIZE'), s: () => handleAction('SACRIFICE'), i: () => handleDialogueAction('INTERROGAR') };
     useEffect(() => {
         const onKey = (e) => {
-            if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+            if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTextField(e.target)) return;
             if (state.isModalOpen || state.isPaused || document.querySelector('.modal-overlay, .game-modal-overlay')) return;
             // En pantalla estrecha solo con Mando a la vista: no se sentencia a ciegas desde otra pestaña
             const tabs = document.querySelector('.mobile-tabs');

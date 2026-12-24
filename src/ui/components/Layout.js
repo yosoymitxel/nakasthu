@@ -38,7 +38,7 @@ import { tutorialController } from '../../systems/TutorialController.js';
 import { PauseMenu, openSettings } from './PauseMenu.js';
 import { useBackGuard } from '../hooks/useBackGuard.js';
 import { storageGet, storageSet } from '../../utils/storage.js';
-import { isTyping } from '../../utils/inputUtils.js';
+import { isTextField } from '../../utils/inputUtils.js';
 
 import { Icon } from '../shared/Icon.js';
 const { useState, useEffect, useMemo } = React;
@@ -377,7 +377,7 @@ export const Layout = () => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape' && !e.repeat) goBack();
             // Escribiendo en un campo (el buscador de Eidolon), la «l» es una letra
-            if (isTyping(e.target)) return;
+            if (isTextField(e.target)) return;
 
             if (e.key.toLowerCase() === 'l' && gameStatus === 'PLAYING' && !state.isPaused && !state.focusMode) {
                 state.gameStatus = 'LORE_ARCHIVE';
