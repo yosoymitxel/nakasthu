@@ -90,6 +90,7 @@ test.describe('REGRESIÓN · minijuegos', () => {
         await systems(page);
         await expect(page.locator('[data-cell="0"]')).toBeVisible();
         await page.locator('[data-cell="71"]').scrollIntoViewIfNeeded();
+        await page.waitForTimeout(700); // el tablero crece al saltar la avería: medir con las celdas ya quietas
         const row = await page.evaluate(() => [0, 1, 2, 3, 4, 5].find((r) => [1, 2, 3].every((c) => !document.querySelector(`[data-cell="${r * 12 + c}"]`).classList.contains('em-burned'))));
         const at = async (c) => { const b = await page.locator(`[data-cell="${row * 12 + c}"]`).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
         const a = await at(0), b = await at(3);
