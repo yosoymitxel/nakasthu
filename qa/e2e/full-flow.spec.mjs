@@ -11,7 +11,10 @@ const step = (page) => page.evaluate(() => window.state.currentStep);
 async function decide(page) {
     const info = await page.evaluate(() => {
         const s = window.state;
+        // Con su evento, como al resolverla de verdad: si la avería saltó en la última sentencia, es lo que cierra el turno
+        const broken = Object.keys(s.emergencies || {}).filter((t) => s.emergencies[t]);
         s.emergencies = { resonance: false, oxygen: false, energy: false };
+        broken.forEach((type) => window.__SYSTEMS__.bus.emit('EMERGENCY_END', { type }));
         const e = s.currentEntity;
         return e && !e._processed ? { lore: Boolean(e.isLoreCore), corrupt: Boolean(e.isCorrupt), need: s.requiredScan, done: e.scannedTypes || [] } : null;
     });
