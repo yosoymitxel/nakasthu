@@ -1,59 +1,34 @@
 <img src="resources/icon-only.png" width="96" align="right" alt="Icono de Nakasthu">
 
-# NAKASTHU OS
+# Nakasthu
 
-Simulador de gestión y control de acceso con estética de terminal industrial. Sos el Operador del Bastión: escaneás a cada sujeto, lo interrogás y decidís si entra o se sacrifica, mientras el núcleo pierde energía y la grieta del Monolito no deja de crecer.
+Sos el Operador del Bastión. Escaneás a cada persona que llega, la interrogás y decidís si entra, mientras el núcleo pierde energía y la grieta del Monolito crece. Todo desde una terminal industrial.
 
-**Jugar en el navegador:** https://yosoymitxel.github.io/nakasthu/
-**APK para Android (sin internet):** [descargar la última versión](https://github.com/yosoymitxel/nakasthu/releases/download/apk/nakasthu.apk)
+**[Jugar en el navegador](https://yosoymitxel.github.io/nakasthu/)** · [APK para Android, sin internet](https://github.com/yosoymitxel/nakasthu/releases/download/apk/nakasthu.apk)
 
 ![Consola de mando en escritorio](docs/screenshots/ops-escritorio.webp)
 
-## Qué se juega
+- **Cuatro escáneres** que gastan energía, y reglas de admisión que cambian con la historia.
+- **Dos rutas**, la técnica y la de la Orden, con textos, colores y recursos propios.
+- **El Pozo:** sacás residuo de la grieta y comprás extractores, pero cada gota empuja hacia el Caos.
+- **Emergencias** que hay que estabilizar a tiempo.
 
-- **Escanear, interrogar, sentenciar.** Cuatro escáneres (térmico, neural, Nakara, biométrico) cuestan energía; las reglas de admisión cambian en cada paso de la historia.
-- **Dos rutas.** La técnica, con Drexler y el casco del Bastión, y la de la Orden, con Kamin y el altar. Cada una cambia textos, colores y recursos.
-- **El Pozo.** Una capa de extracción en el Monitor: bombeás residuo de la grieta, comprás extractores y cada gota inclina la balanza hacia el Caos.
-- **Emergencias.** Resonancia, protocolos y red eléctrica fallan bajo presión y hay que estabilizarlos a tiempo.
-
-| Ruta técnica: el Pozo tras unas compras | Ruta de la Orden: ofrendas en el altar |
+| El Pozo en la ruta técnica | Las ofrendas en la ruta de la Orden |
 |---|---|
 | ![Pozo en la ruta técnica](docs/screenshots/pozo-tras-compras-escritorio.webp) | ![Pozo en la ruta de la Orden](docs/screenshots/pozo-orden-escritorio.webp) |
 
-| Móvil: consola | Móvil: Pozo | Móvil: Orden |
-|---|---|---|
-| ![Consola en móvil](docs/screenshots/ops-movil.webp) | ![Pozo en móvil](docs/screenshots/pozo-abierto-movil.webp) | ![Orden en móvil](docs/screenshots/pozo-orden-movil.webp) |
-
-Las capturas salen de las pruebas de navegador en GitHub Actions.
-
 ## Correrlo en tu máquina
 
-No tiene paso de compilación: es HTML, JS y CSS estáticos.
+No se compila:
 
 ```bash
-python3 run_game.py        # o cualquier servidor estático en la raíz
+git clone https://github.com/yosoymitxel/nakasthu
+cd nakasthu
+python3 run_game.py
 ```
 
-## Pruebas
+Para las pruebas: `npm install` y `npm test`. Las de navegador son `npm run test:browser`, después de `npx playwright install chromium`. Si cambiás clases de Tailwind, corré `npm run build:css`.
 
-```bash
-npm install
-npm test                   # sintaxis, registro, CSS compilado y vitest
-npx playwright install chromium
-npm run test:browser       # smoke, e2e, regresión y móvil con Playwright
-```
+Está hecho con JavaScript, React, Three.js y Tailwind. El APK se arma con GitHub Actions y Android pide permitir apps de origen desconocido para instalarlo.
 
-Si cambiás clases de Tailwind, regenerá el CSS con `npm run build:css`.
-
-## APK
-
-El workflow `android-apk.yml` arma el APK en cada push a `main` y lo publica en la release [`apk`](https://github.com/yosoymitxel/nakasthu/releases/tag/apk). Un tag `v*` crea además una release con ese nombre.
-
-El APK trae todo adentro (modelos 3D, música y texturas; los efectos se sintetizan), así que funciona sin conexión. Es un APK de depuración: para instalarlo, Android pide permitir apps de origen desconocido.
-
-## Documentación
-
-- [Diseño del juego](docs/GAME_DESIGN.md)
-- [Mecánicas](docs/MECHANICS.md) y [detalle](docs/MECHANICS_DETAIL.md)
-- [Historia completa](docs/HistoriaCompleta.md) y [lore](docs/LORE.md)
-- [Estructura](docs/STRUCTURE.md) y [especificación técnica](docs/TECHNICAL_SPEC.md)
+Más en [diseño del juego](docs/GAME_DESIGN.md), [mecánicas](docs/MECHANICS.md), [historia](docs/HistoriaCompleta.md) y [estructura](docs/STRUCTURE.md).
